@@ -1,0 +1,63 @@
+<div class="dlg-encabezado">
+  <span class="icono-titulo"><mat-icon>near_me</mat-icon></span>
+  <div class="flex-1">
+    <h2 class="dlg-titulo">Cómo llegar</h2>
+    <p class="dlg-subtitulo">{{ data.tour }} · {{ aFecha(data.fecha_hora_inicio) | date:'dd/MM/yyyy h:mm a' }}</p>
+  </div>
+  <button mat-icon-button type="button" class="dlg-cerrar" (click)="dialogRef.close()" aria-label="Cerrar">
+    <mat-icon>close</mat-icon>
+  </button>
+</div>
+
+<mat-dialog-content class="dlg-contenido">
+  <div class="grid gap-3 pt-3">
+    <div class="punto">
+      <mat-icon>place</mat-icon>
+      <div>
+        <div class="etiqueta">Punto de encuentro</div>
+        <div class="font-semibold">{{ data.punto_encuentro }}</div>
+        @if (tieneCoordenadas) {
+          <div class="text-xs text-[#352D39]/60">{{ data.latitud }}, {{ data.longitud }}</div>
+        }
+      </div>
+    </div>
+
+    @if (buscando()) {
+      <div class="buscando">
+        <mat-progress-spinner mode="indeterminate" diameter="28"></mat-progress-spinner>
+        Obteniendo la ubicación del dispositivo...
+      </div>
+    } @else if (error() !== '') {
+      <p class="aviso-gps"><mat-icon>location_off</mat-icon>{{ error() }}</p>
+    } @else if (ubicacion(); as actual) {
+      <div class="punto">
+        <mat-icon class="actual">my_location</mat-icon>
+        <div>
+          <div class="etiqueta">Su ubicación (GPS)</div>
+          <div class="font-semibold">{{ actual.latitud | number:'1.5-5' }}, {{ actual.longitud | number:'1.5-5' }}</div>
+          <div class="text-xs text-[#352D39]/60">Precisión de {{ actual.precision | number:'1.0-0' }} m</div>
+        </div>
+      </div>
+
+      @if (distancia() !== null) {
+        <div class="distancia">
+          <span>Distancia en línea recta</span>
+          <strong>{{ distancia() | number:'1.1-1' }} km</strong>
+        </div>
+      } @else {
+        <p class="aviso-gps"><mat-icon>info</mat-icon>El punto de encuentro no tiene coordenadas; la ruta se busca por su nombre.</p>
+      }
+    }
+  </div>
+</mat-dialog-content>
+
+<div class="dlg-pie">
+  @if (!buscando() && error() !== '') {
+    <button type="button" class="boton-borde" (click)="ubicar()"><mat-icon>refresh</mat-icon>Reintentar</button>
+  } @else {
+    <button type="button" class="boton-borde" (click)="dialogRef.close()">Cerrar</button>
+  }
+  <button type="button" class="boton-lleno" [disabled]="buscando()" (click)="abrirRuta()">
+    <mat-icon>directions</mat-icon>{{ ubicacion() ? 'Abrir ruta' : 'Abrir mapa' }}
+  </button>
+</div>

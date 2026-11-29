@@ -13,6 +13,8 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { form, FormField } from '@angular/forms/signals';
 import { TourProgramadoService } from '../../shared/services/tour-programado-service';
 import { GuiaService } from '../../shared/services/guia-service';
+import { TourService } from '../../shared/services/tour-service';
+import { FrmComoLlegar } from '../forms/frm-como-llegar/frm-como-llegar';
 import { TourProgramadoInput, TourProgramadoModel } from '../../shared/models/tour-programado-model';
 import { FrmTourProgramado } from '../forms/frm-tour-programado/frm-tour-programado';
 import { DialogoGeneral } from '../forms/dialogo-general/dialogo-general';
@@ -38,6 +40,7 @@ export class TourProgramadoComponent implements OnInit {
 
   srvProgramado = inject(TourProgramadoService);
   srvGuia = inject(GuiaService);
+  srvTour = inject(TourService);
   dialog = inject(MatDialog);
 
   buscarID = signal<number | null>(null);
@@ -217,7 +220,25 @@ export class TourProgramadoComponent implements OnInit {
     }
   }
 
+  onComoLlegar(programado: TourProgramadoModel): void {
+    const tour = (this.srvTour.todos.value()?.data ?? []).find((opcion) => Number(opcion.id) === Number(programado.tour_id));
+    this.dialog.open(FrmComoLlegar, {
+      width: '92vw',
+      maxWidth: '30rem',
+      panelClass: 'dialogo-hotel',
+      autoFocus: false,
+      data: {
+        tour: programado.tour_nombre ?? tour?.nombre ?? '',
+        fecha_hora_inicio: programado.fecha_hora_inicio,
+        punto_encuentro: tour?.punto_encuentro ?? programado.punto_encuentro ?? '',
+        latitud: tour?.latitud ?? null,
+        longitud: tour?.longitud ?? null,
+      },
+    });
+  }
+
   ngOnInit(): void {
+    this.srvTour.todos.reload();
     this.srvGuia.guias.reload();
     this.objFilter.set({ tour: '', fecha: '', guia_id: '', estado: '' });
   }

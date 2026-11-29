@@ -1,0 +1,66 @@
+.punto {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid #E6E9E4;
+    border-radius: 12px;
+    background: #F7F9F6;
+    color: #352D39;
+}
+
+.punto > mat-icon {
+    color: #A72608;
+}
+
+.punto > mat-icon.actual {
+    color: #1E9C99;
+}
+
+.etiqueta {
+    font-size: 0.75rem;
+    color: rgba(53, 45, 57, 0.6);
+}
+
+.buscando {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 4px;
+    color: rgba(53, 45, 57, 0.7);
+    font-size: 0.9rem;
+}
+
+.distancia {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: rgba(21, 86, 0, 0.08);
+    color: #352D39;
+}
+
+.distancia strong {
+    font-size: 1.2rem;
+    color: #155600;
+}
+
+.aviso-gps {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.85rem;
+    color: #6B5500;
+}
+
+.aviso-gps mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+}
+
+.boton-lleno:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
