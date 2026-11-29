@@ -2,22 +2,21 @@ FROM node:24-alpine AS build
 
 WORKDIR /app
 
-RUN corepack enable && corepack prepare pnpm@12.9.1 --activate
+RUN corepack enable
 
-COPY package*.json pnpm-lock.yaml pnpm-workspace.yaml ./
-
-RUN pnpm install --frozen-lockfile
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN corepack install && pnpm install --frozen-lockfile
 
 COPY . .
+RUN pnpm run build
 
-RUN pnpm build
+FROM nginx:1.29-alpine
 
-FROM nginx:alpine
-COPY nginx.conf /etc/nginx/conf.d/default.conf
-
-
+COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=build /app/dist/gestion_hotel/browser/ /usr/share/nginx/html/
 
-EXPOSE 80
+ENV PORT=80 \
+    BUSINESS_URL=http://webnegocio \
+    NGINX_ENTRYPOINT_LOCAL_RESOLVERS=1
 
-CMD ["nginx", "-g", "daemon off;"]
+EXPOSE 80

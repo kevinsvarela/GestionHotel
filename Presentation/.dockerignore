@@ -2,4 +2,8 @@ node_modules
 dist
 .angular
 .git
+.github
 .vscode
+android
+coverage
+*.log
