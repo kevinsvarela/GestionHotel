@@ -21,7 +21,7 @@
             <button mat-menu-item [routerLink]="['/login']" [hidden]="this.authService.isLoggedIn()">Iniciar sesión</button>
             <button mat-menu-item (click)="loggout()" [hidden]="!this.authService.isLoggedIn()">Cerrar sesión</button>
             <mat-divider></mat-divider>
-            <button mat-menu-item [hidden]="!this.authService.isLoggedIn()">Cambiar contraseña</button>
+            <button mat-menu-item (click)="cambiarClave()" [hidden]="!this.authService.isLoggedIn()">Cambiar contraseña</button>
         </mat-menu>
     </mat-toolbar>
 

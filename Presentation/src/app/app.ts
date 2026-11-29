@@ -4,6 +4,8 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map } from 'rxjs';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { DialogoGeneral } from './components/forms/dialogo-general/dialogo-general';
+import { CambioClave, FrmCambiarClave } from './components/forms/frm-cambiar-clave/frm-cambiar-clave';
+import { HttpErrorResponse } from '@angular/common/http';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -104,5 +106,37 @@ export class App {
     loggout(){
       this.authService.loggout();
     }
+
+  cambiarClave(): void {
+    this.dialog.open<FrmCambiarClave, unknown, CambioClave | false | undefined>(FrmCambiarClave, {
+      width: '92vw',
+      maxWidth: '30rem',
+      panelClass: 'dialogo-hotel',
+      autoFocus: false,
+      disableClose: true,
+    }).afterClosed().subscribe((clave) => {
+      if (clave === undefined || clave === false) {
+        return;
+      }
+      this.authService.cambiarClave(clave.actual, clave.nueva).subscribe({
+        complete: () => this.avisar('check', 'Contraseña actualizada'),
+        error: (error: HttpErrorResponse) => {
+          const errores = error.error?.errors;
+          const mensaje = typeof error.error?.error === 'string'
+            ? error.error.error
+            : errores ? Object.values(errores).join('\n') : 'No se pudo cambiar la contraseña';
+          this.avisar('error', mensaje);
+        },
+      });
+    });
+  }
+
+  private avisar(icono: string, texto: string): void {
+    this.dialog.open(DialogoGeneral, {
+      width: '90vw',
+      maxWidth: '24rem',
+      data: { icono: icono, texto: texto, textoAceptar: ' Aceptar ' },
+    });
+  }
 
 }

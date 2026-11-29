@@ -53,6 +53,10 @@ export class AuthService {
         this.doLoggOut();
     }
 
+    public cambiarClave(actual: string, nueva: string) {
+        return this.http.patch(`${servidor}/cambiar-clave/${this.userActual.id}`, { actual, nueva });
+    }
+
     public isLoggedIn() : boolean {
         return !!this.srvTokens.token && !this.srvTokens.jwtTokenExp();
     }

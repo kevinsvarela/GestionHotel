@@ -1,0 +1,56 @@
+<div class="dlg-encabezado">
+  <span class="icono-titulo"><mat-icon>key</mat-icon></span>
+  <div class="flex-1">
+    <h2 class="dlg-titulo">Cambiar contraseña</h2>
+    <p class="dlg-subtitulo">La contraseña nueva se usa a partir del próximo inicio de sesión</p>
+  </div>
+  <button mat-icon-button type="button" class="dlg-cerrar" [mat-dialog-close]="false" aria-label="Cerrar">
+    <mat-icon>close</mat-icon>
+  </button>
+</div>
+
+<mat-dialog-content class="dlg-contenido">
+  <form id="frmCambiarClave" [formRoot]="frmClave" class="grid gap-3 pt-3">
+    <mat-form-field appearance="outline">
+      <mat-label>Contraseña actual</mat-label>
+      <mat-icon matPrefix class="dlg-prefijo">lock_open</mat-icon>
+      <input matInput [type]="verClave() ? 'text' : 'password'" autocomplete="current-password" [formField]="frmClave.actual" />
+      <button mat-icon-button matSuffix type="button" (click)="alternarVer()"
+        [attr.aria-label]="verClave() ? 'Ocultar contraseñas' : 'Ver contraseñas'">
+        <mat-icon>{{ verClave() ? 'visibility_off' : 'visibility' }}</mat-icon>
+      </button>
+      @if (frmClave.actual().touched() && frmClave.actual().invalid()) {
+        @for (error of frmClave.actual().errors(); track error.kind) {
+          <mat-error>{{ error.message }}</mat-error>
+        }
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Contraseña nueva</mat-label>
+      <mat-icon matPrefix class="dlg-prefijo">lock</mat-icon>
+      <input matInput [type]="verClave() ? 'text' : 'password'" autocomplete="new-password" [formField]="frmClave.nueva" />
+      @if (frmClave.nueva().touched() && frmClave.nueva().invalid()) {
+        @for (error of frmClave.nueva().errors(); track error.kind) {
+          <mat-error>{{ error.message }}</mat-error>
+        }
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Repita la contraseña nueva</mat-label>
+      <mat-icon matPrefix class="dlg-prefijo">lock_reset</mat-icon>
+      <input matInput [type]="verClave() ? 'text' : 'password'" autocomplete="new-password" [formField]="frmClave.confirmacion" />
+      @if (frmClave.confirmacion().touched() && frmClave.confirmacion().invalid()) {
+        @for (error of frmClave.confirmacion().errors(); track error.kind) {
+          <mat-error>{{ error.message }}</mat-error>
+        }
+      }
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+
+<div class="dlg-pie">
+  <button type="button" class="boton-borde" [mat-dialog-close]="false">Cancelar</button>
+  <button type="submit" form="frmCambiarClave" class="boton-lleno"><mat-icon>check</mat-icon>Cambiar contraseña</button>
+</div>

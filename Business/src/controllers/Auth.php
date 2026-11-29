@@ -6,6 +6,7 @@ namespace App\controllers;
 
 use App\Services\DataService;
 use App\Services\RolMiddleware;
+use App\Validators\UsuarioValidator;
 use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Exception\RequestException;
 use Psr\Container\ContainerInterface;
@@ -88,6 +89,53 @@ final class Auth extends Tokens {
             return $this->json($response, ['error' => 'El servicio de datos no está disponible.'], 502);
         } catch (RequestException) {
             return $this->json($response, ['error' => 'No se pudo cerrar la sesión.'], 502);
+        }
+    }
+
+    public function cambiarClave(Request $request, Response $response, array $args): Response {
+        if ((string) RolMiddleware::usuarioDe($request) !== (string) ($args['id'] ?? '')) {
+            return $this->json($response, ['error' => 'Solo puede cambiar su propia contraseña.'], 403);
+        }
+        $data = $request->getParsedBody();
+        $data = is_array($data) ? $data : [];
+        $actual = (string) ($data['actual'] ?? '');
+        $nueva = (string) ($data['nueva'] ?? '');
+        if ($actual === '') {
+            return $this->json($response, ['errors' => ['actual' => 'La contraseña actual es requerida.']], 400);
+        }
+        $errors = (new UsuarioValidator())->validate(['password' => $nueva], true);
+        if ($errors !== []) {
+            return $this->json($response, ['errors' => $errors], 400);
+        }
+        if ($nueva === $actual) {
+            return $this->json($response, ['errors' => ['password' => 'La contraseña nueva debe ser distinta a la actual.']], 400);
+        }
+        try {
+            $service = $this->container->get(DataService::class);
+            $usuario = $service->obtener('usuarios/' . rawurlencode($args['id']));
+            if ($usuario === null || !isset($usuario['data']['username'])) {
+                return $this->json($response, ['error' => 'Usuario no encontrado.'], 404);
+            }
+            $verificacion = $service->post('/auth/credentials', json_encode([
+                'username' => $usuario['data']['username'],
+                'password' => $actual,
+            ], JSON_THROW_ON_ERROR));
+            if ($verificacion->getStatusCode() === 401) {
+                return $this->json($response, ['errors' => ['actual' => 'La contraseña actual no es correcta.']], 400);
+            }
+            if ($verificacion->getStatusCode() !== 200) {
+                return $this->json($response, ['error' => 'No se pudo validar la contraseña actual.'], 502);
+            }
+            $upstream = $service->put('usuarios/' . rawurlencode($args['id']),
+                json_encode(['password' => $nueva], JSON_THROW_ON_ERROR));
+            if ($upstream->getStatusCode() !== 200) {
+                return $this->json($response, ['error' => 'No se pudo cambiar la contraseña.'], $upstream->getStatusCode());
+            }
+            return $this->json($response, ['message' => 'Contraseña actualizada correctamente.'], 200);
+        } catch (ConnectException) {
+            return $this->json($response, ['error' => 'El servicio de datos no está disponible.'], 502);
+        } catch (RequestException) {
+            return $this->json($response, ['error' => 'No se pudo cambiar la contraseña.'], 502);
         }
     }
 

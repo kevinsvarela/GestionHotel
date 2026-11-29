@@ -15,6 +15,7 @@ $app->group('/api', function(RouteCollectorProxy $api) use ($soloAdmin, $persona
         $endpoint->post('/login', Auth::class . ':login');
         $endpoint->delete('/loggout/{id}', Auth::class . ':loggout');
         $endpoint->patch('/refresh-session/{id}', Auth::class . ':refreshSession');
+        $endpoint->patch('/cambiar-clave/{id}', Auth::class . ':cambiarClave');
     });
     $api->group('/roles', function(RouteCollectorProxy $endpoint) use ($soloAdmin, $personal) {
         $endpoint->get('[/{id}]',Rol::class . ':read')->add($personal);
