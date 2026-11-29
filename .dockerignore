@@ -1,0 +1,15 @@
+.git
+.github
+.vscode
+mysql
+db_dump
+Presentation
+**/vendor
+**/node_modules
+**/RESTRequest
+**/RestRequest
+**/.env
+db_password.txt
+.env.prod
+*.pdf
+*.log

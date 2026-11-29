@@ -15,6 +15,8 @@ services:
 
   webdatos:
     container_name: web_datos
+    environment:
+      DB_PASSWORD_FILE: /run/secrets/db_password
     volumes:
       - ./Data/public:/var/www/html/public
       - ./Data/src:/var/www/html/src
@@ -30,6 +32,8 @@ services:
 
   webnegocio:
     container_name: web_negocio
+    env_file:
+      - ./Business/.env
     volumes:
       - ./Business/public:/var/www/html/public
       - ./Business/src:/var/www/html/src

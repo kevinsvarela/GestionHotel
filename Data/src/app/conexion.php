@@ -7,9 +7,9 @@ $container->set('base_datos', function(ContainerInterface $c){
     $opc = [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_OBJ
-    ];
+    ] + $c->get('pdo_ssl_options');
 
-    $dsn = "mysql:host={$conf->host};dbname={$conf->database};charset={$conf->charset}";
+    $dsn = "mysql:host={$conf->host};port={$conf->port};dbname={$conf->database};charset={$conf->charset}";
 
     try{
         $conexion = new PDO($dsn, $conf->username, $conf->password, $opc);

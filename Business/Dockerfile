@@ -1,24 +1,39 @@
 FROM php:8.5-apache
+
 WORKDIR /var/www/html
 
-RUN a2enmod rewrite
-RUN a2enmod actions
+RUN a2enmod rewrite actions headers
 
-RUN php -r "copy('https://getcomposer.org/installer', 'composer-setup.php');" && \
-php -r "if (hash_file('sha384', 'composer-setup.php') === 'c8b085408188070d5f52bcfe4ecfbee5f727afa458b2573b8eaaf77b3419b0bf2768dc67c86944da1544f06fa544fd47') { echo 'Installer verified'.PHP_EOL; } else { echo 'Installer corrupt'.PHP_EOL; unlink('composer-setup.php'); exit(1); }" && \
-php composer-setup.php && \
-php -r "unlink('composer-setup.php');" && \
-mv composer.phar /usr/local/bin/composer
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends git unzip \
+    && rm -rf /var/lib/apt/lists/*
 
-COPY ./Business/composer.json .
-COPY ./Business/.env .
+COPY --from=composer:2 /usr/bin/composer /usr/local/bin/composer
 
-RUN apt update && apt install -y zip
-RUN apt update && apt install -y git
+ARG COMPOSER_DEV=0
 
-RUN composer install
+COPY ./Business/composer.json ./Business/composer.lock ./
+RUN if [ "$COMPOSER_DEV" = "1" ]; then \
+        composer install --no-interaction --prefer-dist --no-autoloader; \
+    else \
+        composer install --no-dev --no-interaction --prefer-dist --no-autoloader; \
+    fi
 
-RUN composer dump-autoload
+COPY ./Business/public ./public
+COPY ./Business/src ./src
+COPY ./Business/tests ./tests
+COPY ./Business/phpunit.xml ./
 
+RUN if [ "$COMPOSER_DEV" = "1" ]; then composer dump-autoload --optimize; \
+    else composer dump-autoload --optimize --no-dev; fi
 
-RUN sed -i 's/DocumentRoot.*$/DocumentRoot \/var\/www\/html\/public/' /etc/apache2/sites-enabled/000-default.conf
+RUN sed -i 's#DocumentRoot.*$#DocumentRoot /var/www/html/public#' /etc/apache2/sites-enabled/000-default.conf
+
+COPY ./Business/docker-entrypoint.sh /usr/local/bin/app-entrypoint
+RUN sed -i 's/\r$//' /usr/local/bin/app-entrypoint && chmod +x /usr/local/bin/app-entrypoint
+
+ENV PORT=80
+EXPOSE 80
+
+ENTRYPOINT ["app-entrypoint"]
+CMD ["apache2-foreground"]

@@ -8,14 +8,18 @@ use Psr\Http\Message\ResponseInterface;
 final class DataService {
     private ClientInterface $client;
     public function __construct(object $config) {
+        $headers = ['Accept' => 'application/json'];
+        $internalKey = $_ENV['INTERNAL_KEY'] ?? '';
+        if ($internalKey !== '') {
+            $headers['X-Internal-Key'] = $internalKey;
+        }
+
         $this->client = new Client([
             'base_uri' => rtrim($config->api_data, '/') . '/',
             'timeout' => $config->timeout,
             'connect_timeout' => $config->timeout,
             'http_errors' => false,
-            'headers' => [
-                'Accept' => 'application/json'
-            ]
+            'headers' => $headers
         ]);
     }
 
