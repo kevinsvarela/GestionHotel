@@ -11,6 +11,7 @@ import {
   EstadoReservaHabitacion, ReservaHabitacionInput, ReservaHabitacionModel,
 } from '../../../shared/models/reserva-habitacion-model';
 import { ClienteService } from '../../../shared/services/cliente-service';
+import { BuscadorCliente } from '../buscador-cliente/buscador-cliente';
 import { HabitacionService } from '../../../shared/services/habitacion-service';
 import { TipoHabitacionService } from '../../../shared/services/tipo-habitacion-service';
 
@@ -39,7 +40,7 @@ function noches(entrada: string, salida: string): number {
 
 @Component({
   imports: [MatDialogModule, MatIconModule, MatButtonModule, MatFormFieldModule,
-            MatInputModule, MatSelectModule, FormRoot, FormField, CurrencyPipe],
+            MatInputModule, MatSelectModule, FormRoot, FormField, CurrencyPipe, BuscadorCliente],
   selector: 'app-frm-reserva',
   styleUrl: './frm-reserva.css',
   templateUrl: './frm-reserva.html',
@@ -168,6 +169,10 @@ export class FrmReserva implements OnInit {
       }
     }
   });
+
+  elegirCliente(clienteId: number): void {
+    this.objReserva.update((actual) => ({ ...actual, cliente_id: clienteId }));
+  }
 
   ngOnInit(): void {
     this.srvCliente.todos.reload();

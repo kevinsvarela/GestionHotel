@@ -1,0 +1,34 @@
+@if (cliente(); as elegido) {
+  <div class="cliente-elegido">
+    <mat-icon>person</mat-icon>
+    <div class="flex-1 min-w-0">
+      <div class="font-semibold truncate">{{ nombreCliente(elegido) }}</div>
+      <div class="text-xs text-[#352D39]/60 truncate">{{ elegido.identificacion }} · {{ elegido.email }}</div>
+    </div>
+    @if (!soloLectura()) {
+      <button type="button" class="boton-borde" (click)="cambiarCliente()">Cambiar</button>
+    }
+  </div>
+} @else {
+  <mat-form-field appearance="outline" class="w-full">
+    <mat-label>Buscar cliente</mat-label>
+    <mat-icon matPrefix class="dlg-prefijo">search</mat-icon>
+    <input matInput autocomplete="off" placeholder="Nombre o cédula" [value]="busqueda()" (input)="buscar($event)"
+      [disabled]="soloLectura()" [matAutocomplete]="listaClientes" />
+    <mat-autocomplete #listaClientes="matAutocomplete" (optionSelected)="onClienteSeleccionado($event)">
+      @for (opcion of clientesEncontrados(); track opcion.id) {
+        <mat-option [value]="opcion">
+          <span class="font-semibold">{{ opcion.nombre }} {{ opcion.apellidos }}</span>
+          <span class="text-xs text-[#352D39]/60"> · {{ opcion.identificacion }}</span>
+        </mat-option>
+      }
+      @if (busqueda().trim().length >= 2 && clientesEncontrados().length === 0) {
+        <mat-option disabled>No hay clientes con ese nombre o cédula</mat-option>
+      }
+    </mat-autocomplete>
+    <mat-hint>Escriba al menos 2 letras o números. Si no aparece, regístrelo en Personas → Clientes</mat-hint>
+  </mat-form-field>
+}
+@if (error() !== '') {
+  <p class="error-cliente">{{ error() }}</p>
+}

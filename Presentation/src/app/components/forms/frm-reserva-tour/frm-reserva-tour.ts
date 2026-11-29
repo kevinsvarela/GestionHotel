@@ -9,6 +9,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { disabled, form, FormField, FormRoot, min, required, RootFieldContext, validate } from '@angular/forms/signals';
 import { EstadoReservaTour, ReservaTourInput, ReservaTourModel } from '../../../shared/models/reserva-tour-model';
 import { ClienteService } from '../../../shared/services/cliente-service';
+import { BuscadorCliente } from '../buscador-cliente/buscador-cliente';
 import { TourProgramadoService } from '../../../shared/services/tour-programado-service';
 
 interface ReservaTourDialogData {
@@ -29,7 +30,7 @@ interface SalidaOpcion {
 
 @Component({
   imports: [MatDialogModule, MatIconModule, MatButtonModule, MatFormFieldModule,
-            MatInputModule, MatSelectModule, FormRoot, FormField, CurrencyPipe, DatePipe],
+            MatInputModule, MatSelectModule, FormRoot, FormField, CurrencyPipe, DatePipe, BuscadorCliente],
   selector: 'app-frm-reserva-tour',
   styleUrl: './frm-reserva-tour.css',
   templateUrl: './frm-reserva-tour.html',
@@ -143,6 +144,10 @@ export class FrmReservaTour implements OnInit {
       }
     }
   });
+
+  elegirCliente(clienteId: number): void {
+    this.objReserva.update((actual) => ({ ...actual, cliente_id: clienteId }));
+  }
 
   ngOnInit(): void {
     this.srvCliente.todos.reload();

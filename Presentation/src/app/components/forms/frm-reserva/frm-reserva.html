@@ -14,23 +14,9 @@
 <mat-dialog-content class="dlg-contenido">
   <form id="frmReserva" [formRoot]="frmReserva" class="grid gap-3 pt-3">
     <p class="dlg-seccion">Cliente</p>
-    <mat-form-field appearance="outline">
-      <mat-label>Cliente</mat-label>
-      <mat-icon matPrefix class="dlg-prefijo">person</mat-icon>
-      <mat-select [formField]="frmReserva.cliente_id">
-        @for (cliente of srvCliente.todos.value()?.data ?? []; track cliente.id) {
-          <mat-option [value]="cliente.id">
-            {{ cliente.nombre }} {{ cliente.apellidos }} · {{ cliente.identificacion }}
-          </mat-option>
-        }
-      </mat-select>
-      <mat-hint>Si el cliente no aparece, regístrelo primero en Personas → Clientes</mat-hint>
-      @if (frmReserva.cliente_id().touched() && frmReserva.cliente_id().invalid()) {
-        @for (error of frmReserva.cliente_id().errors(); track error.kind) {
-          <mat-error>{{ error.message }}</mat-error>
-        }
-      }
-    </mat-form-field>
+    <app-buscador-cliente [clienteId]="objReserva().cliente_id" [soloLectura]="soloLectura"
+      [error]="frmReserva.cliente_id().touched() && frmReserva.cliente_id().invalid() ? 'Seleccione el cliente' : ''"
+      (elegido)="elegirCliente($event)" />
 
     <p class="dlg-seccion">Estadía</p>
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">

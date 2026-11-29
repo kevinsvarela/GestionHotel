@@ -1,0 +1,23 @@
+:host {
+    display: block;
+}
+
+.cliente-elegido {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border: 1px solid #E6E9E4;
+    border-radius: 12px;
+    background: #F7F9F6;
+}
+
+.cliente-elegido > mat-icon {
+    color: #155600;
+}
+
+.error-cliente {
+    margin: 2px 0 0 16px;
+    font-size: 0.75rem;
+    color: var(--mat-sys-error, #BA1A1A);
+}
