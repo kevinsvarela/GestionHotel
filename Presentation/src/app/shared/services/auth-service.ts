@@ -5,7 +5,7 @@ import { TokenService } from './token-service';
 import { Router } from '@angular/router';
 import { User } from '../models/User';
 import { IToken, LoginForm } from '../models/interfaces';
-import { tap, map, catchError, of } from 'rxjs';
+import { tap, map, catchError, of, finalize } from 'rxjs';
 
 const servidor = environment.servidor + '/auth';
 
@@ -16,6 +16,7 @@ export class AuthService {
     private readonly router = inject(Router);
     public userActualS = signal(this.userActual);
     private timerExp?: ReturnType<typeof setTimeout>;
+    private refrescando = false;
 
     constructor() {
         if (this.isLoggedIn()) {
@@ -61,7 +62,8 @@ export class AuthService {
     }
 
     public refreshSession() {
-        if (this.isLoggedIn() && this.srvTokens.tokenTimeToExp() <= 900) {
+        if (!this.refrescando && this.isLoggedIn() && this.srvTokens.tokenTimeToExp() <= 900) {
+            this.refrescando = true;
             return this.http.patch<IToken>(`${servidor}/refresh-session/${this.userActual.id}`,
                 { tkRef: this.srvTokens.refreshToken })
                 .pipe(
@@ -71,7 +73,8 @@ export class AuthService {
                         }
                     }),
                     map(() => true),
-                    catchError(() => of(false))
+                    catchError(() => of(false)),
+                    finalize(() => this.refrescando = false)
                 );
         }
         return of(false);

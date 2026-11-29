@@ -2,8 +2,8 @@ packages:
   - '.'
 
 allowBuilds:
-  '@parcel/watcher': false
+  '@parcel/watcher': true
   core-js: true
-  esbuild: false
+  esbuild: true
   lmdb: false
-  msgpackr-extract: false
+  msgpackr-extract: true
