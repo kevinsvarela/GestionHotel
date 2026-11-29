@@ -150,8 +150,12 @@ class TourProgramado {
 
         $total = (clone $query)->count('tours_programados.id');
 
+        $inicioHoy = (new \DateTimeImmutable('today', new \DateTimeZone('America/Costa_Rica')))->format('Y-m-d H:i:s');
+
         $toursProgramados = $query
-            ->orderBy('tours_programados.fecha_hora_inicio')
+            ->orderByRaw('tours_programados.fecha_hora_inicio < ?', [$inicioHoy])
+            ->orderByRaw('CASE WHEN tours_programados.fecha_hora_inicio >= ? THEN tours_programados.fecha_hora_inicio END ASC', [$inicioHoy])
+            ->orderBy('tours_programados.fecha_hora_inicio', 'desc')
             ->offset($offset)
             ->limit($limit)
             ->get()
