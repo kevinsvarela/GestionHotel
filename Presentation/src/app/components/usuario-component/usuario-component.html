@@ -39,6 +39,9 @@
         <th mat-header-cell *matHeaderCellDef> Rol </th>
         <td mat-cell *matCellDef="let element">
           <span class="estado" [class]="element.rol_id == 1 ? 'estado-verde' : element.rol_id == 2 ? 'estado-turquesa' : 'estado-gris'">{{element.rol_nombre}}</span>
+          @if (element.activo == 0) {
+            <span class="estado estado-rojo ml-1">Inactivo</span>
+          }
         </td>
       </ng-container>
 
@@ -60,19 +63,26 @@
               <mat-icon>edit</mat-icon>
             </button>
             <button mat-icon-button class="accion accion-clave" matTooltip="Restablecer contraseña" aria-label="Restablecer contraseña"
-              (click)="onResetPassword(usuario.id)">
+              (click)="onResetPassword(usuario)">
               <mat-icon>key</mat-icon>
             </button>
-            <button mat-icon-button class="accion accion-borrar" matTooltip="Eliminar" aria-label="Eliminar"
-              (click)="onDelete(usuario.id)">
-              <mat-icon>delete_outline</mat-icon>
-            </button>
+            @if (usuario.activo == 0) {
+              <button mat-icon-button class="accion accion-editar" matTooltip="Activar usuario" aria-label="Activar usuario"
+                (click)="onActivar(usuario)">
+                <mat-icon>how_to_reg</mat-icon>
+              </button>
+            } @else if (usuario.id != idActual()) {
+              <button mat-icon-button class="accion accion-borrar" matTooltip="Eliminar" aria-label="Eliminar"
+                (click)="onDelete(usuario)">
+                <mat-icon>delete_outline</mat-icon>
+              </button>
+            }
           </div>
         </td>
       </ng-container>
 
       <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-      <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;" [class.fila-inactiva]="row.activo == 0"></tr>
       <tr class="mat-row" *matNoDataRow>
         <td class="sin-datos" [attr.colspan]="displayedColumns.length">No hay usuarios para mostrar</td>
       </tr>

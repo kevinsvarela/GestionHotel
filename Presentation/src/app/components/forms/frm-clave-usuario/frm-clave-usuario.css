@@ -1,0 +1,13 @@
+.aviso-clave {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8rem;
+    color: #6B5500;
+}
+
+.aviso-clave mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+}

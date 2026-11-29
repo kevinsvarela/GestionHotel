@@ -128,6 +128,14 @@ class Usuario {
                 return $this->json($response, ['errors' => $errors], 400);
             }
 
+            $esPropio = (int) $args['id'] === RolMiddleware::usuarioDe($request);
+            if ($esPropio && isset($data['activo']) && (int) $data['activo'] === 0) {
+                return $this->json($response, ['error' => 'No puede desactivar su propio usuario.'], 409);
+            }
+            if ($esPropio && isset($data['rol_id']) && (int) $data['rol_id'] !== RolMiddleware::rolDe($request)) {
+                return $this->json($response, ['error' => 'No puede cambiar el rol de su propio usuario.'], 409);
+            }
+
             $dataservice = $this->container->get(DataService::class);
 
             #La recepcionista solo puede modificar clientes y no puede cambiarles el rol
@@ -156,6 +164,10 @@ class Usuario {
 
     public function delete(Request $request, Response $response, array $args): Response {
         try {
+            if ((int) $args['id'] === RolMiddleware::usuarioDe($request)) {
+                return $this->json($response, ['error' => 'No puede eliminar su propio usuario.'], 409);
+            }
+
             $dataservice = $this->container->get(DataService::class);
             $upstream = $dataservice->delete('usuarios/' . rawurlencode($args['id']));
 

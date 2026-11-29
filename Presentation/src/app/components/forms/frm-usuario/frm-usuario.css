@@ -1,0 +1,15 @@
+.nota-usuario {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: -4px;
+    font-size: 0.8rem;
+    color: rgba(53, 45, 57, 0.7);
+}
+
+.nota-usuario mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+    color: #155600;
+}

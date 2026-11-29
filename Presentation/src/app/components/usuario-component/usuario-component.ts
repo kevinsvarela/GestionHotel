@@ -1,4 +1,4 @@
-import { Component, effect, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, effect, inject, OnInit, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import {MatTableModule} from '@angular/material/table';
 import { UsuarioService } from '../../shared/services/usuario-service';
@@ -10,6 +10,8 @@ import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { FrmUsuario } from '../forms/frm-usuario/frm-usuario';
 import { DialogoGeneral } from '../forms/dialogo-general/dialogo-general';
 import { Roles } from '../../shared/models/roles';
+import { AuthService } from '../../shared/services/auth-service';
+import { FrmClaveUsuario } from '../forms/frm-clave-usuario/frm-clave-usuario';
 
 
 @Component({
@@ -30,6 +32,13 @@ export class UsuarioComponent implements OnInit {
 
   dialog = inject(MatDialog);
 
+  private readonly srvAuth = inject(AuthService);
+
+  readonly idActual = computed(() => Number(this.srvAuth.userActualS().id));
+
+  buscarID = signal<number | null>(null);
+  private accion: 'editar' | 'info' = 'editar';
+
   constructor() {
     effect(() => {
     const respuesta = this.srvUsuario.usuarios.value();
@@ -37,11 +46,34 @@ export class UsuarioComponent implements OnInit {
       this.dataSource.set(respuesta.data);
     }
     });
+
+    effect(() => {
+      const id = this.buscarID();
+      const respuesta = this.srvUsuario.usuarioPorId;
+      if (id === null) {
+        return;
+      }
+
+      if (respuesta.status() === 'resolved') {
+        const usuario = respuesta.value()?.data ?? undefined;
+        this.buscarID.set(null);
+        this.srvUsuario.buscarPorId(null);
+        if (this.accion === 'info') {
+          this.mostrarDialogo('Información del usuario', usuario, true);
+        } else {
+          this.mostrarDialogo('Editar usuario', usuario, false, id);
+        }
+      } else if (respuesta.status() === 'error') {
+        this.buscarID.set(null);
+        this.srvUsuario.buscarPorId(null);
+        this.alertar('error', 'No se pudo cargar el usuario');
+      }
+    });
   }
 
 
-  public mostrarDialogo(titulo: string, datos? : UsuarioModel, info? : boolean){
-    const dialogRef= this.dialog.open(FrmUsuario, {
+  public mostrarDialogo(titulo: string, datos? : UsuarioModel, info? : boolean, id?: number){
+    const dialogRef= this.dialog.open<FrmUsuario, unknown, UsuarioModel | false | undefined>(FrmUsuario, {
       width: '92vw',
       maxWidth: '36rem',
       panelClass: 'dialogo-hotel',
@@ -56,14 +88,14 @@ export class UsuarioComponent implements OnInit {
 
     dialogRef.afterClosed()
       .subscribe((objUsuario)=>{
-        if(objUsuario === undefined){
+        if(objUsuario === undefined || objUsuario === false || info){
           return;
         }
-        this.srvUsuario.guardar(objUsuario)
+        this.srvUsuario.guardar(objUsuario, id)
         .subscribe({
           complete : () =>{
             this.srvUsuario.usuarios.reload();
-            this.alertar('check', 'Usuario registrado');
+            this.alertar('check', id === undefined ? 'Usuario registrado' : 'Usuario actualizado');
           },
           error: (error: HttpErrorResponse) => {
             this.alertar('error', this.mensajeError(error));
@@ -107,20 +139,87 @@ export class UsuarioComponent implements OnInit {
     this.mostrarDialogo('Nuevo usuario');
   }
 
-  onEdit(idUsuario : number){
-    console.log('Editando usuario', idUsuario);
+  onEdit(id: number): void {
+    this.accion = 'editar';
+    this.buscarID.set(id);
+    this.srvUsuario.buscarPorId(id);
   }
 
-  onDelete(idUsuario : number){
-    console.log('Eliminar usuario', idUsuario);
+  onInfo(id: number): void {
+    this.accion = 'info';
+    this.buscarID.set(id);
+    this.srvUsuario.buscarPorId(id);
   }
 
-  onInfo(idUsuario : number){
-    console.log('Ver informacion usuario', idUsuario);
+  onResetPassword(usuario: UsuarioModel): void {
+    this.dialog.open<FrmClaveUsuario, UsuarioModel, string | false | undefined>(FrmClaveUsuario, {
+      width: '92vw',
+      maxWidth: '30rem',
+      panelClass: 'dialogo-hotel',
+      autoFocus: false,
+      data: usuario,
+    }).afterClosed().subscribe((password) => {
+      if (password === undefined || password === false) {
+        return;
+      }
+      this.srvUsuario.cambiarClave(usuario.id!, password).subscribe({
+        complete: () => this.alertar('check', `Contraseña de ${usuario.username} actualizada`),
+        error: (error: HttpErrorResponse) => this.alertar('error', this.mensajeError(error)),
+      });
+    });
   }
 
-  onResetPassword(idUsuario : number){
-    console.log('Resetear contraseña de ', idUsuario);
+  onDelete(usuario: UsuarioModel): void {
+    this.confirmar('warning', `¿Eliminar al usuario ${usuario.nombre} ${usuario.apellidos} (${usuario.username})?\nEsta acción no se puede deshacer.`, ' Eliminar ')
+      .afterClosed().subscribe((confirmado) => {
+        if (confirmado !== true) {
+          return;
+        }
+        this.srvUsuario.eliminar(usuario.id!).subscribe({
+          complete: () => {
+            this.srvUsuario.usuarios.reload();
+            this.alertar('check', 'Usuario eliminado');
+          },
+          error: (error: HttpErrorResponse) => {
+            if (error.status === 409 && this.mensajeError(error).includes('registros asociados')) {
+              this.ofrecerDesactivar(usuario);
+              return;
+            }
+            this.alertar('error', this.mensajeError(error));
+          },
+        });
+      });
+  }
+
+  onActivar(usuario: UsuarioModel): void {
+    this.cambiarEstado(usuario, 1, 'Usuario activado. Ya puede iniciar sesión.');
+  }
+
+  private ofrecerDesactivar(usuario: UsuarioModel): void {
+    this.confirmar('info', `${usuario.nombre} tiene reservas o pagos registrados a su nombre, por eso no se puede eliminar.\n¿Desea desactivarlo? No podrá iniciar sesión, pero se conserva el historial.`, ' Desactivar ')
+      .afterClosed().subscribe((confirmado) => {
+        if (confirmado === true) {
+          this.cambiarEstado(usuario, 0, 'Usuario desactivado. Ya no puede iniciar sesión.');
+        }
+      });
+  }
+
+  private cambiarEstado(usuario: UsuarioModel, activo: number, mensaje: string): void {
+    this.srvUsuario.cambiarEstado(usuario.id!, activo).subscribe({
+      complete: () => {
+        this.srvUsuario.usuarios.reload();
+        this.alertar('check', mensaje);
+      },
+      error: (error: HttpErrorResponse) => this.alertar('error', this.mensajeError(error)),
+    });
+  }
+
+  private confirmar(icono: string, texto: string, textoAceptar: string) {
+    return this.dialog.open(DialogoGeneral, {
+      width: '30vw',
+      maxWidth: '22rem',
+      data: { icono: icono, texto: texto, textoAceptar: textoAceptar, textoCancelar: ' Cancelar ' },
+    });
   }
 
   ngOnInit(): void {

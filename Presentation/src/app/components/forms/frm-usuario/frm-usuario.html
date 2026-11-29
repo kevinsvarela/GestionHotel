@@ -2,7 +2,9 @@
   <span class="icono-titulo"><mat-icon>manage_accounts</mat-icon></span>
   <div class="flex-1">
     <h2 class="dlg-titulo">{{ titulo }}</h2>
-    <p class="dlg-subtitulo">Complete los datos del usuario del sistema</p>
+    <p class="dlg-subtitulo">
+      @if (soloLectura) { Información del usuario del sistema } @else if (esNuevo) { Complete los datos del usuario del sistema } @else { Modifique los datos del usuario }
+    </p>
   </div>
   <button mat-icon-button type="button" class="dlg-cerrar" (click)="dialogRef.close()" aria-label="Cerrar">
     <mat-icon>close</mat-icon>
@@ -83,7 +85,7 @@
       }
     </mat-form-field>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <div class="grid grid-cols-1 gap-4 {{ esNuevo ? 'sm:grid-cols-2' : '' }}">
       <mat-form-field appearance="outline">
         <mat-label>Usuario</mat-label>
         <mat-icon matPrefix class="dlg-prefijo">person</mat-icon>
@@ -95,21 +97,34 @@
         }
       </mat-form-field>
 
-      <mat-form-field appearance="outline">
-        <mat-label>Contraseña</mat-label>
-        <mat-icon matPrefix class="dlg-prefijo">lock</mat-icon>
-        <input matInput type="password" autocomplete="new-password" [formField]="frmUsuario.password!" />
-        @if (frmUsuario.password!().touched() && frmUsuario.password!().invalid()) {
-          @for (error of frmUsuario.password!().errors(); track error.kind) {
-            <mat-error>{{ error.message }}</mat-error>
+      @if (esNuevo) {
+        <mat-form-field appearance="outline">
+          <mat-label>Contraseña</mat-label>
+          <mat-icon matPrefix class="dlg-prefijo">lock</mat-icon>
+          <input matInput type="password" autocomplete="new-password" [formField]="frmUsuario.password!" />
+          @if (frmUsuario.password!().touched() && frmUsuario.password!().invalid()) {
+            @for (error of frmUsuario.password!().errors(); track error.kind) {
+              <mat-error>{{ error.message }}</mat-error>
+            }
           }
-        }
-      </mat-form-field>
+        </mat-form-field>
+      }
     </div>
+    @if (!esNuevo) {
+      <p class="nota-usuario">
+        <mat-icon>{{ estadoActual === 1 ? 'check_circle' : 'block' }}</mat-icon>
+        {{ estadoActual === 1 ? 'Usuario activo, puede iniciar sesión.' : 'Usuario inactivo, no puede iniciar sesión.' }}
+        @if (!soloLectura) { La contraseña se cambia con el botón de la llave. }
+      </p>
+    }
   </form>
 </mat-dialog-content>
 
 <div class="dlg-pie">
-  <button type="button" class="boton-borde" (click)="dialogRef.close()">Cancelar</button>
-  <button type="submit" form="frmUsuario" class="boton-lleno"><mat-icon>check</mat-icon>Guardar</button>
+  @if (soloLectura) {
+    <button type="button" class="boton-lleno" (click)="dialogRef.close()">Cerrar</button>
+  } @else {
+    <button type="button" class="boton-borde" (click)="dialogRef.close()">Cancelar</button>
+    <button type="submit" form="frmUsuario" class="boton-lleno"><mat-icon>check</mat-icon>Guardar</button>
+  }
 </div>

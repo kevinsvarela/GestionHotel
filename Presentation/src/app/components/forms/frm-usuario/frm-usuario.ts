@@ -1,5 +1,6 @@
 import { Component, inject, OnInit, signal } from '@angular/core';
 import {
+  disabled,
   form,
   FormField,
   FormRoot,
@@ -16,7 +17,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
-import { UsuarioCreateInput } from '../../../shared/models/usuario-model';
+import { UsuarioCreateInput, UsuarioModel } from '../../../shared/models/usuario-model';
 import { Roles } from '../../../shared/models/roles';
 
 @Component({
@@ -29,7 +30,10 @@ import { Roles } from '../../../shared/models/roles';
 export class FrmUsuario implements OnInit {
   titulo: string = "";
   dialogRef = inject(MatDialogRef<FrmUsuario>);
-  private readonly data =  inject(MAT_DIALOG_DATA);
+  private readonly data = inject<{ title: string; data?: UsuarioModel; info?: boolean }>(MAT_DIALOG_DATA);
+  readonly soloLectura = this.data.info === true;
+  readonly esNuevo = this.data.data === undefined;
+  readonly estadoActual = Number(this.data.data?.activo ?? 1);
 
   readonly roles = [
     { id: Roles.Admin, nombre: 'Administrador' },
@@ -48,6 +52,7 @@ export class FrmUsuario implements OnInit {
   });
 
   frmUsuario = form(this.objUsuario, (s) => {
+    disabled(s, () => this.soloLectura);
     required(s.rol_id, {message: "El rol es requerido"});
     validate(s.rol_id, (context: RootFieldContext<number>): { kind: string; message: string } | null => {
       const rol = Number(context.value());
@@ -84,16 +89,21 @@ export class FrmUsuario implements OnInit {
     pattern(s.username!, /^[a-z0-9]{8,16}$/, {
       message: 'El usuario debe tener de 8 a 16 letras minúsculas o números.',
     });
-    required(s.password!, {message: "Contraseña es requerida"});
+    required(s.password!, {message: "Contraseña es requerida", when: () => this.esNuevo});
     pattern(s.password!, /^(?=.*\d)(?=.*[a-z])(?=.*[A-Z])(?=.*[#$@*])[\s\S]{8,64}$/, {
       message: 'La contraseña debe tener 8-64 caracteres, mayúscula, minúscula, número y #, $, @ o *.',
+      when: () => this.esNuevo,
     });
   }, {
     submission: {
       action: async () => {
-        const usuario = this.objUsuario();
+        if (this.soloLectura) {
+          return;
+        }
+        const { password, ...usuario } = this.objUsuario();
         this.dialogRef.close({
           ...usuario,
+          ...(this.esNuevo ? { password } : {}),
           rol_id: Number(usuario.rol_id),
           nombre: usuario.nombre.trim(),
           apellidos: usuario.apellidos.trim(),
@@ -107,5 +117,18 @@ export class FrmUsuario implements OnInit {
 
   ngOnInit(): void {
     this.titulo = this.data.title;
+    const usuario = this.data.data;
+    if (usuario) {
+      this.objUsuario.set({
+        rol_id: Number(usuario.rol_id),
+        nombre: usuario.nombre ?? '',
+        apellidos: usuario.apellidos ?? '',
+        identificacion: usuario.identificacion ?? '',
+        email: usuario.email ?? '',
+        telefono: usuario.telefono ?? '',
+        username: usuario.username ?? '',
+        password: '',
+      });
+    }
   }
 }
