@@ -179,8 +179,7 @@ class ReservaTour {
         $total = (clone $query)->count('reservas_tour.id');
 
         $reservas = $query
-            ->orderBy('tours_programados.fecha_hora_inicio', 'desc')
-            ->orderBy('reservas_tour.codigo')
+            ->orderBy('reservas_tour.id', 'desc')
             ->offset($offset)
             ->limit($limit)
             ->get()

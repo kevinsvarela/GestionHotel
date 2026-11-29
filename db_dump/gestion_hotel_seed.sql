@@ -86,7 +86,7 @@ INSERT IGNORE INTO tours_programados (id, tour_id, guia_id, fecha_hora_inicio, c
 
 INSERT IGNORE INTO reservas_habitacion (id, codigo, cliente_id, habitacion_id, registrada_por, fecha_entrada, fecha_salida, huespedes, precio_noche, total, estado, checkin_at, checkout_at) VALUES
   (1, 'RH-0001', 3, 4, 2, '2026-11-15', '2026-11-18', 2, 40000.00, 120000.00, 'FINALIZADA', '2026-11-15 14:10:00', '2026-11-18 11:00:00'),
-  (2, 'RH-0002', 4, 8, 2, '2026-11-22', '2026-11-26', 2, 95000.00, 380000.00, 'EN_CURSO', '2026-11-22 15:30:00', NULL),
+  (2, 'RH-0002', 4, 8, 2, '2026-11-26', '2026-11-30', 2, 95000.00, 380000.00, 'EN_CURSO', '2026-11-26 15:30:00', NULL),
   (3, 'RH-0003', 3, 6, 2, '2026-12-05', '2026-12-08', 4, 65000.00, 195000.00, 'CONFIRMADA', NULL, NULL),
   (4, 'RH-0004', 4, 1, 1, '2026-12-10', '2026-12-12', 1, 25000.00, 50000.00, 'PENDIENTE', NULL, NULL),
   (5, 'RH-0005', 3, 5, 2, '2026-11-28', '2026-11-30', 2, 40000.00, 80000.00, 'CANCELADA', NULL, NULL);
@@ -100,7 +100,7 @@ INSERT IGNORE INTO reservas_tour (id, codigo, tour_programado_id, cliente_id, pe
 
 INSERT IGNORE INTO pagos (id, reserva_habitacion_id, reserva_tour_id, registrado_por, monto, moneda, metodo, referencia, pagado_at) VALUES
   (1, 1, NULL, 2, 120000.00, 'CRC', 'TARJETA', 'TJ-458812', '2026-11-18 11:05:00'),
-  (2, 2, NULL, 2, 200000.00, 'CRC', 'SINPE', 'SP-77120345', '2026-11-22 15:40:00'),
+  (2, 2, NULL, 2, 200000.00, 'CRC', 'SINPE', 'SP-77120345', '2026-11-26 15:40:00'),
   (3, 3, NULL, 2, 50000.00, 'CRC', 'SINPE', 'SP-77120998', '2026-11-20 10:15:00'),
   (4, NULL, 1, 2, 36000.00, 'CRC', 'EFECTIVO', NULL, '2026-11-21 09:30:00'),
   (5, NULL, 4, 2, 90000.00, 'CRC', 'TARJETA', 'TJ-459031', '2026-11-19 16:20:00');

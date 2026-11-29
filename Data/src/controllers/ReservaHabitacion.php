@@ -221,7 +221,7 @@ class ReservaHabitacion {
         $total = (clone $query)->count('reservas_habitacion.id');
 
         $reservas = $query
-            ->orderBy('reservas_habitacion.fecha_entrada', 'desc')
+            ->orderBy('reservas_habitacion.id', 'desc')
             ->offset($offset)
             ->limit($limit)
             ->get()

@@ -211,7 +211,7 @@ class Pago {
         $total = (clone $query)->count('pagos.id');
 
         $pagos = $query
-            ->orderBy('pagos.pagado_at', 'desc')
+            ->orderBy('pagos.id', 'desc')
             ->offset($offset)
             ->limit($limit)
             ->get()
