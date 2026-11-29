@@ -6,6 +6,7 @@ namespace App\controllers;
 
 use App\Services\DataService;
 use Firebase\JWT\JWT;
+use Firebase\JWT\Key;
 use Psr\Container\ContainerInterface;
 
 class Tokens {
@@ -28,13 +29,15 @@ class Tokens {
         $payloadRef = [
             'iss' => 'gestion-hotel-business',
             'iat' => $now,
+            'exp' => $now + $config->jwt_ref_ttl,
+            'typ' => 'refresh',
             'sub' => (string) $credenciales['id'],
             'jti' => bin2hex(random_bytes(16)),
         ];
 
         return [
             'token' => JWT::encode($payload, $config->key, 'HS256'),
-            'tkRef' => JWT::encode($payloadRef, $config->key, 'HS256'),
+            'tkRef' => JWT::encode($payloadRef, $config->key_ref, 'HS256'),
         ];
     }
 
@@ -44,6 +47,15 @@ class Tokens {
     }
 
     protected function verifyRefreshToken(string $id, string $tkRef): ?array {
+        try {
+            $claims = JWT::decode($tkRef, new Key($this->container->get('config')->key_ref, 'HS256'));
+        } catch (\Throwable) {
+            return null;
+        }
+        if (($claims->typ ?? null) !== 'refresh' || (string) ($claims->sub ?? '') !== $id) {
+            return null;
+        }
+
         $service = $this->container->get(DataService::class);
         $upstream = $service->post('auth/verify/' . rawurlencode($id), json_encode(['tkRef' => $tkRef], JSON_THROW_ON_ERROR));
 
