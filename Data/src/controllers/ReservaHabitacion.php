@@ -137,7 +137,7 @@ class ReservaHabitacion {
         return $this->json($response, ['data' => $reserva->toArray()], 201);
     }
     public function filter(Request $request, Response $response, array $args): Response {
-        $this->container->get('eloquent');
+        $eloquent = $this->container->get('eloquent');
 
         $offset = filter_var($args['offset'] ?? 0, FILTER_VALIDATE_INT);
         $limit = filter_var($args['limit'] ?? 20, FILTER_VALIDATE_INT);
@@ -161,71 +161,31 @@ class ReservaHabitacion {
 
         $cliente = trim((string) ($params['cliente'] ?? ''));
 
-        $query = ReservaHabitacionModel::query()
-            ->select([
-                'reservas_habitacion.id',
-                'reservas_habitacion.codigo',
-                'reservas_habitacion.cliente_id',
-                'clientes.nombre as cliente_nombre',
-                'clientes.apellidos as cliente_apellidos',
-                'clientes.identificacion as cliente_identificacion',
-                'reservas_habitacion.habitacion_id',
-                'habitaciones.numero as habitacion_numero',
-                'tipos_habitacion.nombre as tipo_habitacion_nombre',
-                'reservas_habitacion.registrada_por',
-                'reservas_habitacion.fecha_entrada',
-                'reservas_habitacion.fecha_salida',
-                'reservas_habitacion.huespedes',
-                'reservas_habitacion.precio_noche',
-                'reservas_habitacion.total',
-                'reservas_habitacion.estado',
-                'reservas_habitacion.checkin_at',
-                'reservas_habitacion.checkout_at'
-            ])
-            ->selectRaw("COALESCE((SELECT SUM(ROUND(p.monto * p.tipo_cambio, 2)) FROM pagos p WHERE p.reserva_habitacion_id = reservas_habitacion.id AND p.estado = 'VIGENTE'), 0) AS pagado")
-            ->leftJoin('usuarios as clientes', 'reservas_habitacion.cliente_id', '=', 'clientes.id')
-            ->leftJoin('habitaciones', 'reservas_habitacion.habitacion_id', '=', 'habitaciones.id')
-            ->leftJoin('tipos_habitacion', 'habitaciones.tipo_habitacion_id', '=', 'tipos_habitacion.id');
+        $filas = $eloquent->connection()->select(
+            'CALL sp_filtrar_reservas_habitacion(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            [
+                $codigo !== '' ? $codigo : null,
+                $cliente !== '' ? $cliente : null,
+                $clienteId !== false ? $clienteId : null,
+                $habitacionId !== false ? $habitacionId : null,
+                $estado !== '' ? $estado : null,
+                $fechaEntrada !== '' ? $fechaEntrada : null,
+                $fechaSalida !== '' ? $fechaSalida : null,
+                $entradaAntesDe !== '' ? $entradaAntesDe : null,
+                $salidaDespuesDe !== '' ? $salidaDespuesDe : null,
+                $offset,
+                $limit,
+            ]
+        );
 
-        if ($codigo !== '') {
-            $query->where('reservas_habitacion.codigo', 'like', "%{$codigo}%");
-        }
-        if ($cliente !== '') {
-            $query->where(function ($condicion) use ($cliente) {
-                $condicion->whereRaw("CONCAT(clientes.nombre, ' ', clientes.apellidos) LIKE ?", ["%{$cliente}%"])
-                    ->orWhere('clientes.identificacion', 'like', "%{$cliente}%");
-            });
-        }
-        if ($clienteId !== false) {
-            $query->where('reservas_habitacion.cliente_id', $clienteId);
-        }
-        if ($habitacionId !== false) {
-            $query->where('reservas_habitacion.habitacion_id', $habitacionId);
-        }
-        if ($estado !== '') {
-            $query->where('reservas_habitacion.estado', $estado);
-        }
-        if ($fechaEntrada !== '') {
-            $query->whereDate('reservas_habitacion.fecha_entrada', $fechaEntrada);
-        }
-        if ($fechaSalida !== '') {
-            $query->whereDate('reservas_habitacion.fecha_salida', $fechaSalida);
-        }
-        if ($entradaAntesDe !== '') {
-            $query->where('reservas_habitacion.fecha_entrada', '<', $entradaAntesDe);
-        }
-        if ($salidaDespuesDe !== '') {
-            $query->where('reservas_habitacion.fecha_salida', '>', $salidaDespuesDe);
-        }
+        $total = $filas !== [] ? (int) $filas[0]->total_registros : 0;
 
-        $total = (clone $query)->count('reservas_habitacion.id');
-
-        $reservas = $query
-            ->orderBy('reservas_habitacion.id', 'desc')
-            ->offset($offset)
-            ->limit($limit)
-            ->get()
-            ->toArray();
+        $reservas = array_map(function ($fila) {
+            unset($fila->total_registros);
+            $fila->precio_noche = (float) $fila->precio_noche;
+            $fila->total = (float) $fila->total;
+            return $fila;
+        }, $filas);
 
         return $this->json($response, [
             'data' => $reservas,

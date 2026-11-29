@@ -95,7 +95,7 @@ class TourProgramado {
         return $this->json($response, ['data' => $tourProgramado->toArray()], 201);
     }
     public function filter(Request $request, Response $response, array $args): Response {
-        $this->container->get('eloquent');
+        $eloquent = $this->container->get('eloquent');
         self::actualizarEstados();
 
         $offset = filter_var($args['offset'] ?? 0, FILTER_VALIDATE_INT);
@@ -114,52 +114,28 @@ class TourProgramado {
         $estado = trim((string) ($params['estado'] ?? ''));
         $fecha = trim((string) ($params['fecha'] ?? ''));
 
-        $query = TourProgramadoModel::query()
-            ->select([
-                'tours_programados.id',
-                'tours_programados.tour_id',
-                'tours.nombre as tour_nombre',
-                'tours.precio_persona',
-                'tours.duracion_minutos',
-                'tours.punto_encuentro',
-                'tours_programados.guia_id',
-                'guias.nombre as guia_nombre',
-                'tours_programados.fecha_hora_inicio',
-                'tours_programados.cupo',
-                'tours_programados.estado'
-            ])
-            ->selectRaw("COALESCE((SELECT SUM(rt.personas) FROM reservas_tour rt WHERE rt.tour_programado_id = tours_programados.id AND rt.estado <> 'CANCELADA'), 0) AS reservados")
-            ->join('tours', 'tours_programados.tour_id', '=', 'tours.id')
-            ->leftJoin('guias', 'tours_programados.guia_id', '=', 'guias.id');
-
-        if ($tourId !== false) {
-            $query->where('tours_programados.tour_id', $tourId);
-        }
-        if ($tour !== '') {
-            $query->where('tours.nombre', 'like', "%{$tour}%");
-        }
-        if ($guiaId !== false) {
-            $query->where('tours_programados.guia_id', $guiaId);
-        }
-        if ($estado !== '') {
-            $query->where('tours_programados.estado', $estado);
-        }
-        if ($fecha !== '') {
-            $query->whereDate('tours_programados.fecha_hora_inicio', $fecha);
-        }
-
-        $total = (clone $query)->count('tours_programados.id');
-
         $inicioHoy = (new \DateTimeImmutable('today', new \DateTimeZone('America/Costa_Rica')))->format('Y-m-d H:i:s');
 
-        $toursProgramados = $query
-            ->orderByRaw('tours_programados.fecha_hora_inicio < ?', [$inicioHoy])
-            ->orderByRaw('CASE WHEN tours_programados.fecha_hora_inicio >= ? THEN tours_programados.fecha_hora_inicio END ASC', [$inicioHoy])
-            ->orderBy('tours_programados.fecha_hora_inicio', 'desc')
-            ->offset($offset)
-            ->limit($limit)
-            ->get()
-            ->toArray();
+        $filas = $eloquent->connection()->select(
+            'CALL sp_filtrar_tours_programados(?, ?, ?, ?, ?, ?, ?, ?)',
+            [
+                $tourId !== false ? $tourId : null,
+                $tour !== '' ? $tour : null,
+                $guiaId !== false ? $guiaId : null,
+                $estado !== '' ? $estado : null,
+                $fecha !== '' ? $fecha : null,
+                $inicioHoy,
+                $offset,
+                $limit,
+            ]
+        );
+
+        $total = $filas !== [] ? (int) $filas[0]->total_registros : 0;
+
+        $toursProgramados = array_map(function ($fila) {
+            unset($fila->total_registros);
+            return $fila;
+        }, $filas);
 
         return $this->json($response, [
             'data' => $toursProgramados,

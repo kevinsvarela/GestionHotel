@@ -107,7 +107,7 @@ class ReservaTour {
         return $this->json($response, ['data' => $reserva->toArray()], 201);
     }
      public function filter(Request $request, Response $response, array $args): Response {
-        $this->container->get('eloquent');
+        $eloquent = $this->container->get('eloquent');
 
         $offset = filter_var($args['offset'] ?? 0, FILTER_VALIDATE_INT);
         $limit = filter_var($args['limit'] ?? 20, FILTER_VALIDATE_INT);
@@ -129,61 +129,29 @@ class ReservaTour {
 
         TourProgramado::actualizarEstados();
 
-        $query = ReservaTourModel::query()
-            ->select([
-                'reservas_tour.id',
-                'reservas_tour.codigo',
-                'reservas_tour.tour_programado_id',
-                'tours.nombre as tour_nombre',
-                'tours_programados.fecha_hora_inicio',
-                'tours_programados.estado as salida_estado',
-                'reservas_tour.cliente_id',
-                'clientes.nombre as cliente_nombre',
-                'clientes.apellidos as cliente_apellidos',
-                'clientes.identificacion as cliente_identificacion',
-                'reservas_tour.personas',
-                'reservas_tour.precio_persona',
-                'reservas_tour.total',
-                'reservas_tour.estado'
-            ])
-            ->selectRaw("COALESCE((SELECT SUM(ROUND(p.monto * p.tipo_cambio, 2)) FROM pagos p WHERE p.reserva_tour_id = reservas_tour.id AND p.estado = 'VIGENTE'), 0) AS pagado")
-            ->leftJoin('tours_programados', 'reservas_tour.tour_programado_id', '=', 'tours_programados.id')
-            ->leftJoin('tours', 'tours_programados.tour_id', '=', 'tours.id')
-            ->leftJoin('usuarios as clientes', 'reservas_tour.cliente_id', '=', 'clientes.id');
+        $filas = $eloquent->connection()->select(
+            'CALL sp_filtrar_reservas_tour(?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            [
+                $codigo !== '' ? $codigo : null,
+                $tourProgramadoId !== false ? $tourProgramadoId : null,
+                $clienteId !== false ? $clienteId : null,
+                $estado !== '' ? $estado : null,
+                $cliente !== '' ? $cliente : null,
+                $tour !== '' ? $tour : null,
+                $fecha !== '' ? $fecha : null,
+                $offset,
+                $limit,
+            ]
+        );
 
-        if ($codigo !== '') {
-            $query->where('reservas_tour.codigo', 'like', "%{$codigo}%");
-        }
-        if ($tourProgramadoId !== false) {
-            $query->where('reservas_tour.tour_programado_id', $tourProgramadoId);
-        }
-        if ($clienteId !== false) {
-            $query->where('reservas_tour.cliente_id', $clienteId);
-        }
-        if ($estado !== '') {
-            $query->where('reservas_tour.estado', $estado);
-        }
-        if ($cliente !== '') {
-            $query->where(function ($condicion) use ($cliente) {
-                $condicion->whereRaw("CONCAT(clientes.nombre, ' ', clientes.apellidos) LIKE ?", ["%{$cliente}%"])
-                    ->orWhere('clientes.identificacion', 'like', "%{$cliente}%");
-            });
-        }
-        if ($tour !== '') {
-            $query->where('tours.nombre', 'like', "%{$tour}%");
-        }
-        if ($fecha !== '') {
-            $query->whereDate('tours_programados.fecha_hora_inicio', $fecha);
-        }
+        $total = $filas !== [] ? (int) $filas[0]->total_registros : 0;
 
-        $total = (clone $query)->count('reservas_tour.id');
-
-        $reservas = $query
-            ->orderBy('reservas_tour.id', 'desc')
-            ->offset($offset)
-            ->limit($limit)
-            ->get()
-            ->toArray();
+        $reservas = array_map(function ($fila) {
+            unset($fila->total_registros);
+            $fila->precio_persona = (float) $fila->precio_persona;
+            $fila->total = (float) $fila->total;
+            return $fila;
+        }, $filas);
 
         return $this->json($response, [
             'data' => $reservas,
