@@ -40,10 +40,13 @@ export class ClienteService {
     };
   });
 
-  readonly todos = httpResource<RespuestaClientes>(() => ({
-    url: `${_SERVIDOR}/usuarios/filter/0/100`,
-    params: { rol_id: Roles.Cliente, activo: 1 },
-  }));
+  readonly todos = httpResource<RespuestaClientes>(() => `${_SERVIDOR}/usuarios`, {
+    parse: (respuesta) => {
+      const usuarios = (respuesta as { data?: (ClienteModel & { rol_id?: number })[] }).data ?? [];
+      const clientes = usuarios.filter((usuario) => Number(usuario.rol_id) === Roles.Cliente && Number(usuario.activo) === 1);
+      return { data: clientes, pagination: { offset: 0, limit: clientes.length, total: clientes.length } } as RespuestaClientes;
+    },
+  });
 
   readonly clientePorId = httpResource<RespuestaCliente>(() => {
     const id = this.clienteId();
