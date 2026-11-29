@@ -6,10 +6,6 @@ import { Roles } from './shared/models/roles';
 const personal = [Roles.Admin, Roles.Recepcionista];
 const soloAdmin = [Roles.Admin];
 
-//Módulos que todavía no se han hecho: muestran la página "en construcción"
-const pendiente = () => import('./components/pendiente-component/pendiente-component')
-  .then(m => m.PendienteComponent);
-
 export const routes: Routes = [
   { path: '', redirectTo: 'home', pathMatch: 'full'},
   { path: 'login',
@@ -92,7 +88,7 @@ export const routes: Routes = [
 
   //Reportes
   { path: 'reporte',
-    canActivate: [authGuard], data: {roles: personal, titulo: 'Reportes'},
+    canActivate: [authGuard], data: {roles: personal},
     loadComponent: () => import('./components/reporte-component/reporte-component')
       .then(m => m.ReporteComponent)
   },

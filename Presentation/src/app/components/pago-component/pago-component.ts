@@ -36,7 +36,6 @@ type FilterForm = {
   templateUrl: './pago-component.html',
 })
 export class PagoComponent implements OnInit {
-  displayedColumns: string[] = ['fecha', 'reserva', 'cliente', 'metodo', 'monto', 'registrado', 'botonera'];
   dataSource = signal<PagoModel[]>([]);
   total = signal(0);
 
@@ -45,6 +44,10 @@ export class PagoComponent implements OnInit {
   dialog = inject(MatDialog);
 
   esAdmin = computed(() => Number(this.srvAuth.userActualS().rol_id) === Roles.Admin);
+
+  displayedColumns = computed(() => this.esAdmin()
+    ? ['fecha', 'reserva', 'cliente', 'metodo', 'monto', 'registrado', 'botonera']
+    : ['fecha', 'reserva', 'cliente', 'metodo', 'monto', 'registrado']);
 
   readonly metodos = [
     { valor: 'EFECTIVO', texto: 'Efectivo', icono: 'payments' },

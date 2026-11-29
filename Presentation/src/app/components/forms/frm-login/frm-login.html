@@ -43,7 +43,7 @@
                     <button type="button" class="enlace-login" (click)="olvidoPassword()">¿Olvidó su contraseña?</button>
                 </div>
             </div>
-            <mat-error class="text-center" [hidden]="!mostrarError()">Usuario o contraseña incorrecto</mat-error>
+            <mat-error class="text-center" [hidden]="!mostrarError()">{{ mensajeError() }}</mat-error>
         </mat-card-content>
 
         <mat-card-actions class="mb-5">

@@ -74,11 +74,6 @@ export class HomeComponent implements OnInit {
     return operables > 0 ? Math.round((this.datos()!.en_casa.reservas * 100) / operables) : 0;
   });
 
-  readonly saldoTotal = computed(() => {
-    const saldo = this.datos()?.saldo_pendiente;
-    return saldo ? Number(saldo.hospedaje.saldo) + Number(saldo.tours.saldo) : 0;
-  });
-
   readonly barrasOcupacion = computed<Barra[]>(() => {
     const operables = this.habitacionesOperables();
     return (this.datos()?.ocupacion_semana ?? []).map((dia, indice) => {

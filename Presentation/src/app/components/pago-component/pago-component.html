@@ -129,10 +129,10 @@
         </td>
       </ng-container>
 
-      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-      <tr mat-row *matRowDef="let row; columns: displayedColumns;" [class.fila-anulada]="row.estado === 'ANULADO'"></tr>
+      <tr mat-header-row *matHeaderRowDef="displayedColumns()"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns();" [class.fila-anulada]="row.estado === 'ANULADO'"></tr>
       <tr class="mat-row" *matNoDataRow>
-        <td class="sin-datos" [attr.colspan]="displayedColumns.length">
+        <td class="sin-datos" [attr.colspan]="displayedColumns().length">
           @if (srvPago.pagos.isLoading()) { Cargando... } @else { No hay pagos para mostrar }
         </td>
       </tr>

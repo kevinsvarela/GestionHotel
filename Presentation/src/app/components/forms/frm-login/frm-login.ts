@@ -11,6 +11,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { DialogoGeneral } from '../dialogo-general/dialogo-general';
 import { AuthService } from '../../../shared/services/auth-service';
 import { Router } from '@angular/router';
+import { Roles } from '../../../shared/models/roles';
 
 @Component({
   selector: 'app-frm-login',
@@ -27,6 +28,7 @@ export class FrmLogin {
 
   dialogRef = inject(MatDialogRef<FrmLogin>)
   public mostrarError = signal(false);
+  public mensajeError = signal('Usuario o contraseña incorrecto');
   //Mostrar u ocultar la contraseña (botón del ojo)
   public verPassword = signal(false);
   //Aviso cuando Bloq Mayús está activado
@@ -59,14 +61,22 @@ loggin(datos : LoginForm) {
          next: (res) => {
            this.cargando.set(false);
            if (res && res != 401) {
-            this.dialogRef.close(true);
+             if (Number(this.srvAuth.userActualS().rol_id) === Roles.Cliente) {
+               this.srvAuth.loggout();
+               this.mensajeError.set('Este usuario no tiene acceso al sistema administrativo');
+               this.mostrarError.set(true);
+               return;
+             }
+             this.dialogRef.close(true);
              this.router.navigate(['/home']);
            }else{
+              this.mensajeError.set('Usuario o contraseña incorrecto');
               this.mostrarError.set(true);
            }
          },
          error: () => {
            this.cargando.set(false);
+           this.mensajeError.set('Usuario o contraseña incorrecto');
            this.mostrarError.set(true);
          },
        })
