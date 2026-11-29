@@ -2,3 +2,5 @@ mysql/
 **/vendor/
 node_modules/
 *.log
+.env.prod
+ca.pem
