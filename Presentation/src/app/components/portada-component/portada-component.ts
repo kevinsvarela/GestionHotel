@@ -8,6 +8,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatDatepickerModule } from '@angular/material/datepicker';
 import { form, FormField, FormRoot, max, min, required, validate } from '@angular/forms/signals';
 import { SitioService } from '../../shared/services/sitio-service';
 import { AuthService } from '../../shared/services/auth-service';
@@ -29,7 +30,7 @@ function fechaTexto(fecha: Date): string {
 
 @Component({
   imports: [MatButtonModule, MatDialogModule, MatFormFieldModule, MatIconModule, MatInputModule,
-    MatProgressSpinnerModule, FormRoot, FormField, CurrencyPipe, DuracionPipe, FechaPipe],
+    MatProgressSpinnerModule, MatDatepickerModule, FormRoot, FormField, CurrencyPipe, DuracionPipe, FechaPipe],
   selector: 'app-portada-component',
   styleUrl: './portada-component.css',
   templateUrl: './portada-component.html',
@@ -42,6 +43,7 @@ export class PortadaComponent implements OnInit {
   private readonly dialog = inject(MatDialog);
 
   readonly hoy = fechaTexto(new Date());
+  readonly minimo = new Date(`${this.hoy}T00:00:00`);
   readonly busqueda = signal<BusquedaHospedaje | null>(null);
   readonly limiteTours = signal(6);
 
@@ -69,6 +71,11 @@ export class PortadaComponent implements OnInit {
         this.buscar();
       }
     }
+  });
+
+  readonly minimoSalida = computed(() => {
+    const entrada = this.aFecha(this.objBusqueda().entrada);
+    return entrada === null ? this.minimo : new Date(entrada.getFullYear(), entrada.getMonth(), entrada.getDate() + 1);
   });
 
   readonly noches = computed(() => {
@@ -132,6 +139,21 @@ export class PortadaComponent implements OnInit {
     this.busqueda.set(null);
     this.srvSitio.buscar(null);
     this.router.navigate([], { relativeTo: this.route, queryParams: {}, replaceUrl: true });
+  }
+
+  aFecha(texto: string): Date | null {
+    return texto === '' ? null : new Date(`${texto}T00:00:00`);
+  }
+
+  cambiarFecha(campo: 'entrada' | 'salida', fecha: Date | null): void {
+    const texto = fecha ? fechaTexto(fecha) : '';
+    this.objBusqueda.update((busqueda) => {
+      const cambio = { ...busqueda, [campo]: texto };
+      if (campo === 'entrada' && cambio.salida !== '' && cambio.salida <= texto) {
+        cambio.salida = '';
+      }
+      return cambio;
+    });
   }
 
   verMasTours(): void {

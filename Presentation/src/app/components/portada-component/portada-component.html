@@ -5,18 +5,24 @@
     <p class="portada-texto">Habitaciones cómodas, tours por la naturaleza y la cultura del Caribe, todo en un mismo lugar.</p>
 
     <form id="buscador" [formRoot]="frmBusqueda" class="buscador">
-      <mat-form-field appearance="outline">
+      <mat-form-field appearance="outline" (click)="pickerLlegada.open()">
         <mat-label>Llegada</mat-label>
-        <input matInput type="date" [formField]="frmBusqueda.entrada" />
+        <input matInput readonly [matDatepicker]="pickerLlegada" [min]="minimo"
+          [value]="aFecha(objBusqueda().entrada)" (dateChange)="cambiarFecha('entrada', $event.value)" />
+        <mat-datepicker-toggle matIconSuffix [for]="pickerLlegada"></mat-datepicker-toggle>
+        <mat-datepicker #pickerLlegada (closed)="frmBusqueda.entrada().markAsTouched()"></mat-datepicker>
         @if (frmBusqueda.entrada().touched() && frmBusqueda.entrada().invalid()) {
-          @for (error of frmBusqueda.entrada().errors(); track error.kind) { <mat-error>{{ error.message }}</mat-error> }
+          @for (error of frmBusqueda.entrada().errors(); track error.kind) { <mat-hint class="hint-error">{{ error.message }}</mat-hint> }
         }
       </mat-form-field>
-      <mat-form-field appearance="outline">
+      <mat-form-field appearance="outline" (click)="pickerSalida.open()">
         <mat-label>Salida</mat-label>
-        <input matInput type="date" [formField]="frmBusqueda.salida" />
+        <input matInput readonly [matDatepicker]="pickerSalida" [min]="minimoSalida()"
+          [value]="aFecha(objBusqueda().salida)" (dateChange)="cambiarFecha('salida', $event.value)" />
+        <mat-datepicker-toggle matIconSuffix [for]="pickerSalida"></mat-datepicker-toggle>
+        <mat-datepicker #pickerSalida (closed)="frmBusqueda.salida().markAsTouched()"></mat-datepicker>
         @if (frmBusqueda.salida().touched() && frmBusqueda.salida().invalid()) {
-          @for (error of frmBusqueda.salida().errors(); track error.kind) { <mat-error>{{ error.message }}</mat-error> }
+          @for (error of frmBusqueda.salida().errors(); track error.kind) { <mat-hint class="hint-error">{{ error.message }}</mat-hint> }
         }
       </mat-form-field>
       <mat-form-field appearance="outline">

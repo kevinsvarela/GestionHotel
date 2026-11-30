@@ -265,3 +265,7 @@
 .sidenav .mat-drawer-inner-container::-webkit-scrollbar {
     display: none;
 }
+
+.mat-mdc-form-field-hint.hint-error {
+    color: #A72608;
+}

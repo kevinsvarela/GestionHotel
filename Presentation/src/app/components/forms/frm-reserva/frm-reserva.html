@@ -20,22 +20,28 @@
 
     <p class="dlg-seccion">Estadía</p>
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-      <mat-form-field appearance="outline">
+      <mat-form-field appearance="outline" (click)="!soloLectura && pickerEntrada.open()">
         <mat-label>Entrada</mat-label>
-        <input matInput type="date" [formField]="frmReserva.fecha_entrada" />
+        <input matInput readonly [matDatepicker]="pickerEntrada" [min]="minimoEntrada" [disabled]="soloLectura"
+          [value]="aFecha(objReserva().fecha_entrada)" (dateChange)="cambiarFecha('fecha_entrada', $event.value)" />
+        <mat-datepicker-toggle matIconSuffix [for]="pickerEntrada" [disabled]="soloLectura"></mat-datepicker-toggle>
+        <mat-datepicker #pickerEntrada (closed)="frmReserva.fecha_entrada().markAsTouched()"></mat-datepicker>
         @if (frmReserva.fecha_entrada().touched() && frmReserva.fecha_entrada().invalid()) {
           @for (error of frmReserva.fecha_entrada().errors(); track error.kind) {
-            <mat-error>{{ error.message }}</mat-error>
+            <mat-hint class="hint-error">{{ error.message }}</mat-hint>
           }
         }
       </mat-form-field>
 
-      <mat-form-field appearance="outline">
+      <mat-form-field appearance="outline" (click)="!soloLectura && pickerSalida.open()">
         <mat-label>Salida</mat-label>
-        <input matInput type="date" [formField]="frmReserva.fecha_salida" />
+        <input matInput readonly [matDatepicker]="pickerSalida" [min]="minimoSalida()" [disabled]="soloLectura"
+          [value]="aFecha(objReserva().fecha_salida)" (dateChange)="cambiarFecha('fecha_salida', $event.value)" />
+        <mat-datepicker-toggle matIconSuffix [for]="pickerSalida" [disabled]="soloLectura"></mat-datepicker-toggle>
+        <mat-datepicker #pickerSalida (closed)="frmReserva.fecha_salida().markAsTouched()"></mat-datepicker>
         @if (frmReserva.fecha_salida().touched() && frmReserva.fecha_salida().invalid()) {
           @for (error of frmReserva.fecha_salida().errors(); track error.kind) {
-            <mat-error>{{ error.message }}</mat-error>
+            <mat-hint class="hint-error">{{ error.message }}</mat-hint>
           }
         }
       </mat-form-field>
