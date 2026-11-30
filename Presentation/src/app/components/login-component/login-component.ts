@@ -34,6 +34,7 @@ export class LoginComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     clearInterval(this.temporizador);
+    this.dialogo.closeAll();
   }
 
   // Devuelve una posición aleatoria del arreglo, distinta a la actual
@@ -54,6 +55,7 @@ export class LoginComponent implements OnInit, OnDestroy {
       width: '100%',
       maxWidth: '400px',
       disableClose: true,
+      closeOnNavigation: false,
       backdropClass: 'login-backdrop',
       panelClass: 'login-panel',
     });
