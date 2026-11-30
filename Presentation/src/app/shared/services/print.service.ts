@@ -30,6 +30,14 @@ function limpiar(valor: CellInput): CellInput {
 
 @Service()
 export class PrintService {
+  private readonly logo = this.cargarLogo();
+
+  private cargarLogo(): HTMLImageElement {
+    const imagen = new Image();
+    imagen.src = 'resources/logo-principal.png';
+    return imagen;
+  }
+
   print(columnHeaders: string[], rows: CellInput[][], title: string, save = false): void {
     this.imprimir({ titulo: title, subtitulo: '', resumen: [], secciones: [{ titulo: '', columnas: columnHeaders, filas: rows }] }, save);
   }
@@ -46,6 +54,12 @@ export class PrintService {
 
     doc.setFillColor(...VERDE);
     doc.rect(0, 0, ancho, 6, 'F');
+
+    if (this.logo.complete && this.logo.naturalWidth > 0) {
+      const altoLogo = 46;
+      const anchoLogo = altoLogo * this.logo.naturalWidth / this.logo.naturalHeight;
+      doc.addImage(this.logo, 'PNG', ancho - margen - anchoLogo, 12, anchoLogo, altoLogo);
+    }
 
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(10);
