@@ -23,6 +23,15 @@ import { DialogoGeneral } from '../forms/dialogo-general/dialogo-general';
 const FOTOS = ['resources/Beach.jpg', 'resources/Cascade.jpg', 'resources/Nature.jpg', 'resources/Bird.jpeg'];
 const MAX_HUESPEDES = 10;
 
+const FOTOS_TIPO: Record<string, string[]> = {
+  sencilla: ['resources/individual01.jpeg', 'resources/individual02.jpeg'],
+  doble: ['resources/duo01.jpeg', 'resources/duo02.jpeg'],
+  triple: ['resources/trio01.jpeg', 'resources/trio02.jpeg'],
+  familiar: ['resources/familiar01.jpeg', 'resources/familiar02.jpeg'],
+  suite: ['resources/suite01.jpeg', 'resources/suite02.jpeg'],
+  bungalow: ['resources/bungalow01.jpeg', 'resources/bungalow02.jpeg'],
+};
+
 function fechaTexto(fecha: Date): string {
   const dos = (n: number) => String(n).padStart(2, '0');
   return `${fecha.getFullYear()}-${dos(fecha.getMonth() + 1)}-${dos(fecha.getDate())}`;
@@ -46,6 +55,7 @@ export class PortadaComponent implements OnInit {
   readonly minimo = new Date(`${this.hoy}T00:00:00`);
   readonly busqueda = signal<BusquedaHospedaje | null>(null);
   readonly limiteTours = signal(6);
+  readonly fotoPorTipo = signal<Record<number, number>>({});
 
   objBusqueda = signal<BusquedaHospedaje>({ entrada: '', salida: '', huespedes: 2 });
 
@@ -162,6 +172,19 @@ export class PortadaComponent implements OnInit {
 
   foto(url: string | null, indice: number): string {
     return url && url !== '' ? url : FOTOS[indice % FOTOS.length];
+  }
+
+  fotosTipo(tipo: TipoPublicoModel, indice: number): string[] {
+    return FOTOS_TIPO[tipo.nombre.toLowerCase()] ?? [this.foto(tipo.foto_url, indice)];
+  }
+
+  fotoVisible(tipo: TipoPublicoModel, indice: number, foto: number): boolean {
+    return (this.fotoPorTipo()[tipo.id] ?? 0) % this.fotosTipo(tipo, indice).length === foto;
+  }
+
+  cambiarFoto(tipo: TipoPublicoModel, indice: number, paso: number): void {
+    const total = this.fotosTipo(tipo, indice).length;
+    this.fotoPorTipo.update((fotos) => ({ ...fotos, [tipo.id]: ((fotos[tipo.id] ?? 0) + paso + total) % total }));
   }
 
   reservarHabitacion(tipo: TipoPublicoModel): void {

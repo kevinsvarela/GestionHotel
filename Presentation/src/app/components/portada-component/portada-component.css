@@ -110,6 +110,7 @@
 
 .tarjeta-foto {
     position: relative;
+    overflow: hidden;
     height: 170px;
     background-size: cover;
     background-position: center;
@@ -119,7 +120,85 @@
     padding: 10px;
 }
 
+.foto-carrusel {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    opacity: 0;
+    transition: opacity 0.9s ease;
+}
+
+.foto-carrusel.visible {
+    opacity: 1;
+}
+
+.flecha {
+    position: absolute;
+    top: 50%;
+    z-index: 1;
+    width: 34px;
+    height: 34px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.85);
+    color: #155600;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+    cursor: pointer;
+    opacity: 0;
+    transform: translateY(-50%);
+    transition: opacity 0.25s ease, background 0.2s ease;
+}
+
+.flecha.izquierda {
+    left: 8px;
+}
+
+.flecha.derecha {
+    right: 8px;
+}
+
+.tarjeta-foto:hover .flecha,
+.flecha:focus-visible {
+    opacity: 1;
+}
+
+.flecha:hover {
+    background: #ffffff;
+}
+
+@media (hover: none) {
+    .flecha {
+        opacity: 1;
+    }
+}
+
+.puntos {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    display: flex;
+    gap: 6px;
+}
+
+.punto {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.55);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+    transition: background 0.3s ease;
+}
+
+.punto.activo {
+    background: #ffffff;
+}
+
 .etiqueta {
+    position: relative;
     display: inline-flex;
     align-items: center;
     gap: 4px;

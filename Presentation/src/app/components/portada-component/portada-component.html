@@ -61,7 +61,23 @@
     <div class="tarjetas">
       @for (tipo of habitaciones(); track tipo.id; let i = $index) {
         <article class="tarjeta">
-          <div class="tarjeta-foto" [style.background-image]="'url(' + foto(tipo.foto_url, i) + ')'">
+          <div class="tarjeta-foto">
+            @for (url of fotosTipo(tipo, i); track url; let f = $index) {
+              <div class="foto-carrusel" [class.visible]="fotoVisible(tipo, i, f)" [style.background-image]="'url(' + url + ')'"></div>
+            }
+            @if (fotosTipo(tipo, i).length > 1) {
+              <button type="button" class="flecha izquierda" (click)="cambiarFoto(tipo, i, -1)" aria-label="Foto anterior">
+                <mat-icon>chevron_left</mat-icon>
+              </button>
+              <button type="button" class="flecha derecha" (click)="cambiarFoto(tipo, i, 1)" aria-label="Foto siguiente">
+                <mat-icon>chevron_right</mat-icon>
+              </button>
+              <div class="puntos">
+                @for (url of fotosTipo(tipo, i); track url; let f = $index) {
+                  <span class="punto" [class.activo]="fotoVisible(tipo, i, f)"></span>
+                }
+              </div>
+            }
             <span class="etiqueta"><mat-icon>group</mat-icon>Hasta {{ tipo.capacidad }}</span>
             @if (tipo.libres !== undefined) {
               <span class="etiqueta libres">{{ tipo.libres }} {{ tipo.libres === 1 ? 'libre' : 'libres' }}</span>
