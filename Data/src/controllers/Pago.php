@@ -163,12 +163,13 @@ class Pago {
 
         $total = $filas !== [] ? (int) $filas[0]->total_registros : 0;
 
-        $pagos = array_map(function ($fila) {
+        $pagos = [];
+        foreach ($filas as $fila) {
             unset($fila->total_registros);
             $fila->monto = (float) $fila->monto;
             $fila->tipo_cambio = (float) $fila->tipo_cambio;
-            return $fila;
-        }, $filas);
+            $pagos[] = $fila;
+        }
 
         return $this->json($response, [
             'data' => $pagos,

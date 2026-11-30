@@ -180,12 +180,13 @@ class ReservaHabitacion {
 
         $total = $filas !== [] ? (int) $filas[0]->total_registros : 0;
 
-        $reservas = array_map(function ($fila) {
+        $reservas = [];
+        foreach ($filas as $fila) {
             unset($fila->total_registros);
             $fila->precio_noche = (float) $fila->precio_noche;
             $fila->total = (float) $fila->total;
-            return $fila;
-        }, $filas);
+            $reservas[] = $fila;
+        }
 
         return $this->json($response, [
             'data' => $reservas,
