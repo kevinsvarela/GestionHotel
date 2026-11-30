@@ -139,6 +139,53 @@ final class Auth extends Tokens {
         }
     }
 
+    public function registro(Request $request, Response $response): Response {
+        $data = $request->getParsedBody();
+        $data = is_array($data) ? $data : [];
+        $telefono = trim((string) ($data['telefono'] ?? ''));
+        $usuario = [
+            'rol_id' => RolMiddleware::CLIENTE,
+            'nombre' => trim((string) ($data['nombre'] ?? '')),
+            'apellidos' => trim((string) ($data['apellidos'] ?? '')),
+            'identificacion' => trim((string) ($data['identificacion'] ?? '')),
+            'email' => strtolower(trim((string) ($data['email'] ?? ''))),
+            'telefono' => $telefono === '' ? null : $telefono,
+            'username' => trim((string) ($data['username'] ?? '')),
+            'password' => (string) ($data['password'] ?? ''),
+            'activo' => 1,
+        ];
+        $errors = (new UsuarioValidator())->validate($usuario);
+        if ($usuario['username'] === '') {
+            $errors['username'] = 'El nombre de usuario es obligatorio.';
+        }
+        if ($usuario['password'] === '') {
+            $errors['password'] = 'La contraseña es obligatoria.';
+        }
+        if ($errors !== []) {
+            return $this->json($response, ['errors' => $errors], 400);
+        }
+        try {
+            $service = $this->container->get(DataService::class);
+            $upstream = $service->post('usuarios', json_encode($usuario, JSON_THROW_ON_ERROR));
+            $respuesta = json_decode((string) $upstream->getBody(), true);
+            if ($upstream->getStatusCode() === 409) {
+                $mensaje = (string) ($respuesta['error'] ?? 'Ya existe una cuenta con esos datos.');
+                if (stripos($mensaje, 'identificación') !== false || stripos($mensaje, 'email') !== false) {
+                    $mensaje .= ' Si ya se hospedó con nosotros, pida en recepción que le activen el acceso en línea.';
+                }
+                return $this->json($response, ['error' => $mensaje], 409);
+            }
+            if ($upstream->getStatusCode() < 200 || $upstream->getStatusCode() >= 300) {
+                return $this->json($response, is_array($respuesta) ? $respuesta : ['error' => 'No se pudo crear la cuenta.'], $upstream->getStatusCode());
+            }
+            return $this->json($response, ['message' => 'Cuenta creada. Ya puede iniciar sesión.'], 201);
+        } catch (ConnectException) {
+            return $this->json($response, ['error' => 'El servicio de datos no está disponible.'], 502);
+        } catch (RequestException) {
+            return $this->json($response, ['error' => 'No se pudo crear la cuenta.'], 502);
+        }
+    }
+
     public function refreshSession(Request $request, Response $response, array $args): Response {
         $body = $request->getParsedBody();
         $tkRef = is_array($body) ? ($body['tkRef'] ?? null) : null;

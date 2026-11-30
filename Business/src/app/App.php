@@ -35,7 +35,7 @@ require_once "config.php";
 $app->add(new JwtAuthentication(
     new Options(isSecure: false),
     new FirebaseDecoder(new Secret($_ENV['KEY'], 'HS256')),
-    [new RequestPathRule(['/'], ['/api/auth/login'])],
+    [new RequestPathRule(['/'], ['/api/auth/login', '/api/auth/registro', '/api/publico'])],
 ));
 
 $errorMiddleware = $app->addErrorMiddleware(true,true,true);
