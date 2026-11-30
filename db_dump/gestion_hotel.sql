@@ -246,7 +246,7 @@ CREATE PROCEDURE sp_obtener_llegadas_dia(
 )
 BEGIN
     SELECT rh.id, rh.codigo, CONCAT(c.nombre, ' ', c.apellidos) AS cliente, h.numero AS habitacion,
-           th.nombre AS tipo, rh.huespedes, rh.fecha_salida, rh.estado, rh.total, COALESCE(p.pagado, 0) AS pagado
+           th.nombre AS tipo, rh.huespedes, rh.fecha_salida, rh.estado, rh.checkin_at, rh.total, COALESCE(p.pagado, 0) AS pagado
     FROM reservas_habitacion rh
     INNER JOIN usuarios c ON c.id = rh.cliente_id
     INNER JOIN habitaciones h ON h.id = rh.habitacion_id
@@ -263,7 +263,7 @@ CREATE PROCEDURE sp_obtener_salidas_dia(
 )
 BEGIN
     SELECT rh.id, rh.codigo, CONCAT(c.nombre, ' ', c.apellidos) AS cliente, h.numero AS habitacion,
-           th.nombre AS tipo, rh.huespedes, rh.fecha_entrada, rh.estado, rh.total, COALESCE(p.pagado, 0) AS pagado
+           th.nombre AS tipo, rh.huespedes, rh.fecha_entrada, rh.estado, rh.checkout_at, rh.total, COALESCE(p.pagado, 0) AS pagado
     FROM reservas_habitacion rh
     INNER JOIN usuarios c ON c.id = rh.cliente_id
     INNER JOIN habitaciones h ON h.id = rh.habitacion_id
