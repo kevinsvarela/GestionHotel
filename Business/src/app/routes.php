@@ -22,6 +22,7 @@ $app->group('/api', function(RouteCollectorProxy $api) use ($soloAdmin, $persona
         $endpoint->get('/tipos-habitacion', Publico::class . ':tiposHabitacion');
         $endpoint->get('/disponibilidad', Publico::class . ':disponibilidad');
         $endpoint->get('/tours', Publico::class . ':tours');
+        $endpoint->get('/horario', Horario::class . ':actual');
     });
     $api->group('/roles', function(RouteCollectorProxy $endpoint) use ($soloAdmin, $personal) {
         $endpoint->get('[/{id}]',Rol::class . ':read')->add($personal);
