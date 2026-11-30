@@ -113,6 +113,12 @@ $app->group('/api', function (RouteCollectorProxy $api) {
         $endpoint->get('/reservas', Reporte::class . ':reservas');
         $endpoint->get('/tours', Reporte::class . ':tours');
     });
+    $api->group('/publico', function (RouteCollectorProxy $endpoint) {
+        $endpoint->get('/tipos-habitacion', Publico::class . ':tiposHabitacion');
+        $endpoint->get('/disponibilidad', Publico::class . ':disponibilidad');
+        $endpoint->get('/tours', Publico::class . ':tours');
+        $endpoint->get('/habitacion-libre', Publico::class . ':habitacionLibre');
+    });
     $api->group('/idiomas-guia', function (RouteCollectorProxy $endpoint) {
         $endpoint->get('', IdiomaGuia::class . ':read');
         $endpoint->get('/filter/{offset}/{limit}', IdiomaGuia::class . ':filter');
