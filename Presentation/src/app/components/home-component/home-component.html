@@ -87,6 +87,10 @@
             </div>
             <div class="text-right">
               <span class="estado" [class]="estadoLlegada(reserva).clase">{{ estadoLlegada(reserva).texto }}</span>
+              @if (reserva.checkin_at) {
+                <div class="text-xs text-[#352D39]/60 mt-1">{{ reserva.checkin_at | fecha:'soloHora' }}
+                  @if (srvHorario.llegadaAnticipada(hoyTexto(), reserva.checkin_at)) { · anticipada }</div>
+              }
               @if (saldo(reserva) > 0) {
                 <div class="saldo">Debe {{ saldo(reserva) | currency:'CRC':'symbol-narrow':'1.0-0' }}</div>
               }
@@ -111,6 +115,10 @@
             </div>
             <div class="text-right">
               <span class="estado" [class]="estadoSalida(reserva).clase">{{ estadoSalida(reserva).texto }}</span>
+              @if (reserva.checkout_at) {
+                <div class="text-xs text-[#352D39]/60 mt-1">{{ reserva.checkout_at | fecha:'soloHora' }}
+                  @if (srvHorario.salidaTardia(hoyTexto(), reserva.checkout_at)) { · tardía }</div>
+              }
               @if (saldo(reserva) > 0) {
                 <div class="saldo">Debe {{ saldo(reserva) | currency:'CRC':'symbol-narrow':'1.0-0' }}</div>
               }

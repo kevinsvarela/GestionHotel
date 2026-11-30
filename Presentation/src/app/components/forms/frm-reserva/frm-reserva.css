@@ -13,3 +13,21 @@
     color: #155600;
     font-size: 1.05rem;
 }
+
+.horas-reserva {
+    display: grid;
+    gap: 8px;
+    font-size: 0.9rem;
+    color: #352D39;
+}
+
+.horas-reserva div {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.horas-reserva mat-icon {
+    color: #1E9C99;
+}

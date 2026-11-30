@@ -14,6 +14,8 @@ import { ClienteService } from '../../../shared/services/cliente-service';
 import { BuscadorCliente } from '../buscador-cliente/buscador-cliente';
 import { HabitacionService } from '../../../shared/services/habitacion-service';
 import { TipoHabitacionService } from '../../../shared/services/tipo-habitacion-service';
+import { HorarioService } from '../../../shared/services/horario-service';
+import { FechaPipe } from '../../../shared/helpers/pipes/fecha-pipe';
 
 interface ReservaDialogData {
   title: string;
@@ -40,7 +42,7 @@ function noches(entrada: string, salida: string): number {
 
 @Component({
   imports: [MatDialogModule, MatIconModule, MatButtonModule, MatFormFieldModule,
-            MatInputModule, MatSelectModule, FormRoot, FormField, CurrencyPipe, BuscadorCliente],
+            MatInputModule, MatSelectModule, FormRoot, FormField, CurrencyPipe, FechaPipe, BuscadorCliente],
   selector: 'app-frm-reserva',
   styleUrl: './frm-reserva.css',
   templateUrl: './frm-reserva.html',
@@ -55,6 +57,13 @@ export class FrmReserva implements OnInit {
   readonly soloLectura = this.data.info === true;
   readonly esNueva = this.data.data === undefined;
   readonly codigo = this.data.data?.codigo ?? '';
+  private readonly srvHorario = inject(HorarioService);
+  readonly checkinAt = this.data.data?.checkin_at ?? null;
+  readonly checkoutAt = this.data.data?.checkout_at ?? null;
+  readonly llegadaAnticipada = computed(() => this.checkinAt !== null
+    && this.srvHorario.llegadaAnticipada(this.data.data?.fecha_entrada ?? '', this.checkinAt));
+  readonly salidaTardia = computed(() => this.checkoutAt !== null
+    && this.srvHorario.salidaTardia(this.data.data?.fecha_salida ?? '', this.checkoutAt));
 
   readonly estados: { valor: EstadoReservaHabitacion; texto: string }[] = [
     { valor: 'PENDIENTE', texto: 'Pendiente' },

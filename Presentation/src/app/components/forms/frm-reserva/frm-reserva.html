@@ -94,6 +94,22 @@
         <mat-hint>El check-in y el check-out se marcan desde la tabla</mat-hint>
       }
     </mat-form-field>
+
+    @if (soloLectura && (checkinAt || checkoutAt)) {
+      <p class="dlg-seccion">Llegada y salida</p>
+      <div class="horas-reserva">
+        @if (checkinAt) {
+          <div><mat-icon>login</mat-icon>Ingresó el {{ checkinAt | fecha:'hora' }}
+            @if (llegadaAnticipada()) { <span class="estado estado-amarillo">Llegada anticipada</span> }
+          </div>
+        }
+        @if (checkoutAt) {
+          <div><mat-icon>logout</mat-icon>Salió el {{ checkoutAt | fecha:'hora' }}
+            @if (salidaTardia()) { <span class="estado estado-rojo">Salida tardía</span> }
+          </div>
+        }
+      </div>
+    }
   </form>
 </mat-dialog-content>
 
