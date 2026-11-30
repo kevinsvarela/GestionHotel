@@ -105,6 +105,9 @@ $app->group('/api', function(RouteCollectorProxy $api) use ($soloAdmin, $persona
         $endpoint->patch('/{id}/cancelar',ReservaTour::class. ':cancelar')->add($todos);
         $endpoint->delete('/{id}',ReservaTour::class . ':delete')->add($soloAdmin);
     });
+    $api->group('/fotos', function(RouteCollectorProxy $endpoint) use ($soloAdmin) {
+        $endpoint->post('',Foto::class . ':subir')->add($soloAdmin);
+    });
     $api->group('/dashboard', function(RouteCollectorProxy $endpoint) use ($personal) {
         $endpoint->get('',Dashboard::class . ':resumen')->add($personal);
     });

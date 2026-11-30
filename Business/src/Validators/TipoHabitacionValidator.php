@@ -33,6 +33,13 @@ final class TipoHabitacionValidator {
                 ->lessThanOrEqual(99999999.99),
                 'mensaje' => 'El precio por noche es obligatorio, debe ser numérico y mayor a 0.',
             ],
+            'foto_url' => [
+                'regla' => v::stringType()
+                ->notBlank()
+                ->length(v::between(10,255))
+                ->regex('/^(https?:\/\/\S+|resources\/(fotos\/)?[\w.-]+\.(jpe?g|png|webp))$/i'),
+                'mensaje' => 'La foto debe ser una URL con http:// o https:// o una imagen de la carpeta resources, de máximo 255 caracteres.',
+            ],
             'activo' => [
                 'regla' => v::intVal()
                 ->greaterThanOrEqual(0)
@@ -53,7 +60,7 @@ final class TipoHabitacionValidator {
             $valor = $data[$campo] ?? null;
             $regla = $config['regla'];
             $mensaje = $config['mensaje'];
-            if(($campo === 'descripcion' || $campo === 'activo') && ($valor === null || $valor === '')){
+            if(($campo === 'descripcion' || $campo === 'foto_url' || $campo === 'activo') && ($valor === null || $valor === '')){
                 continue;
             }
             if($regla->validate($valor)->hasFailed()){
