@@ -44,6 +44,14 @@ export class App {
   private readonly dialog = inject(MatDialog);
 
   //true cuando la página actual es el login (cambia el estilo del encabezado)
+  protected readonly enSitio = toSignal(
+    this.router.events.pipe(
+      filter((evento): evento is NavigationEnd => evento instanceof NavigationEnd),
+      map(() => this.esRutaDelSitio())
+    ),
+    { initialValue: location.pathname === '/' || location.pathname.startsWith('/mis-reservas') }
+  );
+
   protected readonly enLogin = toSignal(
     this.router.events.pipe(
       filter((evento): evento is NavigationEnd => evento instanceof NavigationEnd),
@@ -102,6 +110,14 @@ export class App {
       .filter(grupo => grupo.items.length > 0);
   });
 
+
+  private esRutaDelSitio(): boolean {
+    let ruta = this.router.routerState.snapshot.root;
+    while (ruta.firstChild) {
+      ruta = ruta.firstChild;
+    }
+    return ruta.pathFromRoot.some((parte) => parte.data['sitio'] === true);
+  }
 
     loggout(){
       this.authService.loggout();

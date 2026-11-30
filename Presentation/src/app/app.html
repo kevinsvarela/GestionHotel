@@ -1,4 +1,5 @@
 <section class="flex">
+    @if (!enSitio()) {
     <mat-toolbar class="header" [class.header-login]="enLogin()">
         <div class="flex items-center gap-2" [class.invisible]="enLogin()">
             <button matIconButton class="botonMenu" (click)="sidenav.toggle();"
@@ -24,9 +25,10 @@
             <button mat-menu-item (click)="cambiarClave()" [hidden]="!this.authService.isLoggedIn()">Cambiar contraseña</button>
         </mat-menu>
     </mat-toolbar>
+    }
 
-    <mat-sidenav-container class="container" [class.container-login]="enLogin()">
-    <mat-sidenav #sidenav mode="side" class="sidenav" [opened]="authService.isLoggedIn()">
+    <mat-sidenav-container class="container" [class.container-login]="enLogin()" [class.container-sitio]="enSitio()">
+    <mat-sidenav #sidenav mode="side" class="sidenav" [opened]="authService.isLoggedIn() && !enSitio()">
             <mat-nav-list>
                 <mat-list-item class="usuario">
                     <span class="flex items-center gap-2">

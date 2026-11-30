@@ -12,6 +12,7 @@ import { DialogoGeneral } from '../dialogo-general/dialogo-general';
 import { AuthService } from '../../../shared/services/auth-service';
 import { Router } from '@angular/router';
 import { Roles } from '../../../shared/models/roles';
+import { FrmRegistro } from '../frm-registro/frm-registro';
 
 @Component({
   selector: 'app-frm-login',
@@ -61,14 +62,12 @@ loggin(datos : LoginForm) {
          next: (res) => {
            this.cargando.set(false);
            if (res && res != 401) {
-             if (Number(this.srvAuth.userActualS().rol_id) === Roles.Cliente) {
-               this.srvAuth.loggout();
-               this.mensajeError.set('Este usuario no tiene acceso al sistema administrativo');
-               this.mostrarError.set(true);
-               return;
-             }
              this.dialogRef.close(true);
-             this.router.navigate(['/home']);
+             if (Number(this.srvAuth.userActualS().rol_id) === Roles.Cliente) {
+               this.router.navigateByUrl(this.destinoCliente());
+             } else {
+               this.router.navigate(['/home']);
+             }
            }else{
               this.mensajeError.set('Usuario o contraseña incorrecto');
               this.mostrarError.set(true);
@@ -80,6 +79,33 @@ loggin(datos : LoginForm) {
            this.mostrarError.set(true);
          },
        })
+ }
+
+ crearCuenta(): void {
+   this.dialog.open<FrmRegistro, unknown, boolean | undefined>(FrmRegistro, {
+     width: '92vw',
+     maxWidth: '36rem',
+     panelClass: 'dialogo-hotel',
+     autoFocus: false,
+     disableClose: true,
+   }).afterClosed().subscribe((creada) => {
+     if (creada === true) {
+       this.dialogRef.close(true);
+       this.router.navigateByUrl(this.destinoCliente());
+     }
+   });
+ }
+
+ volverAlSitio(): void {
+   this.dialogRef.close(false);
+   this.router.navigate(['/']);
+ }
+
+ private destinoCliente(): string {
+   const volver = this.router.parseUrl(this.router.url).queryParams['volver'];
+   return typeof volver === 'string' && volver.startsWith('/') && !volver.startsWith('//') && !volver.startsWith('/login')
+     ? volver
+     : '/';
  }
 
  revisarMayusculas(evento: KeyboardEvent): void {

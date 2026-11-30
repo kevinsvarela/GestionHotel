@@ -9,7 +9,7 @@ export const authGuard: CanActivateFn = (route, state) => {
   //Sin sesión válida: limpia la sesión y navega a /login (igual que CitasMedicas)
   if (!authService.isLoggedIn()) {
     authService.loggout();
-    return router.createUrlTree(['/login']);
+    return router.createUrlTree(['/login'], { queryParams: { volver: state.url } });
   }
 
   //Si la ruta indica roles, el rol del usuario debe estar en la lista

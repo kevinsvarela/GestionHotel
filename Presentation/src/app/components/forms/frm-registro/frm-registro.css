@@ -1,0 +1,12 @@
+.aviso-error {
+    white-space: pre-line;
+    font-size: 0.85rem;
+    color: #A72608;
+    background: rgba(167, 38, 8, 0.08);
+    border-radius: 10px;
+    padding: 10px 12px;
+}
+
+.boton-lleno mat-spinner {
+    --mat-progress-spinner-active-indicator-color: #ffffff;
+}
