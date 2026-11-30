@@ -189,9 +189,9 @@ INSERT IGNORE INTO usuarios (id, rol_id, nombre, apellidos, identificacion, emai
   (175, 3, 'Robert', 'Taylor', '21293389', 'robert.taylor18@gmail.com', NULL, '$2y$10$4UNBKudma3xhvNM7nZkG.OivFXrNxiG.Msqwb.0CyISEXUavT2zVG', NULL, 1),
   (176, 3, 'Noah', 'Roy', 'C48774193', 'noah.roy@hotmail.com', NULL, '$2y$10$4UNBKudma3xhvNM7nZkG.OivFXrNxiG.Msqwb.0CyISEXUavT2zVG', NULL, 1);
 
-INSERT IGNORE INTO tipos_habitacion (id, nombre, descripcion, capacidad, precio_noche, activo) VALUES
-  (5, 'Triple', 'Tres camas individuales o una matrimonial y una individual, ideal para grupos de amigos.', 3, 52000.00, 1),
-  (6, 'Bungalow', 'Cabina independiente en el jardín, con terraza, hamaca y cocineta.', 4, 85000.00, 1);
+INSERT IGNORE INTO tipos_habitacion (id, nombre, descripcion, capacidad, precio_noche, foto_url, activo) VALUES
+  (5, 'Triple', 'Tres camas individuales o una matrimonial y una individual, ideal para grupos de amigos.', 3, 52000.00, 'resources/trio01.jpeg', 1),
+  (6, 'Bungalow', 'Cabina independiente en el jardín, con terraza, hamaca y cocineta.', 4, 85000.00, 'resources/bungalow01.jpeg', 1);
 
 INSERT IGNORE INTO habitaciones (id, tipo_habitacion_id, numero, piso, estado) VALUES
   (9, 1, '104', 1, 'DISPONIBLE'),
