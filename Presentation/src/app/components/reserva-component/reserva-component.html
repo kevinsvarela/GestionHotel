@@ -108,6 +108,12 @@
         <th mat-header-cell *matHeaderCellDef> Acciones </th>
         <td mat-cell *matCellDef="let reserva">
           <div class="acciones">
+            @if (reserva.estado === 'PENDIENTE') {
+              <button mat-icon-button class="accion accion-editar" matTooltip="Confirmar" aria-label="Confirmar"
+                (click)="onConfirmar(reserva)">
+                <mat-icon>task_alt</mat-icon>
+              </button>
+            }
             @if (puedeHacerCheckin(reserva)) {
               <button mat-icon-button class="accion accion-editar" matTooltip="Check-in" aria-label="Check-in"
                 (click)="onCheckin(reserva)">

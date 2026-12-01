@@ -256,6 +256,10 @@ export class ReservaComponent implements OnInit {
     this.srvReserva.buscarPorId(id);
   }
 
+  onConfirmar(reserva: ReservaHabitacionModel): void {
+    this.actualizarEstado(reserva, { estado: 'CONFIRMADA' }, 'Reserva confirmada');
+  }
+
   onCheckin(reserva: ReservaHabitacionModel): void {
     const aviso = this.srvHorario.llegadaAnticipada(reserva.fecha_entrada, new Date())
       ? `\nEs una llegada anticipada: el check-in es desde las ${this.srvHorario.checkinTexto()}.`
