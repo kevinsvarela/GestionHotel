@@ -32,6 +32,30 @@
       }
     </mat-form-field>
 
+    <p class="dlg-seccion">Foto</p>
+    <div class="foto-campo">
+      @if (fotoMostrada(); as foto) {
+        <img [src]="foto" alt="Foto" class="foto-vista" />
+      } @else {
+        <div class="foto-vacia"><mat-icon>image</mat-icon><span>Sin foto</span></div>
+      }
+      @if (!soloLectura) {
+        <div class="foto-acciones">
+          <input #selectorFoto type="file" accept="image/jpeg,image/png,image/webp" hidden (change)="elegirFoto($event)" />
+          <button type="button" class="boton-borde" (click)="selectorFoto.click()">
+            <mat-icon>upload</mat-icon>{{ fotoMostrada() ? 'Cambiar foto' : 'Elegir foto' }}
+          </button>
+          @if (fotoMostrada()) {
+            <button type="button" class="boton-borde" (click)="quitarFoto()"><mat-icon>delete</mat-icon>Quitar</button>
+          }
+          <span class="foto-ayuda">JPG, PNG o WEBP de máximo 2 MB</span>
+          @if (errorFoto()) {
+            <span class="foto-error">{{ errorFoto() }}</span>
+          }
+        </div>
+      }
+    </div>
+
     <p class="dlg-seccion">Duración, precio y cupo</p>
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
       <mat-form-field appearance="outline">

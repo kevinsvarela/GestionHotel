@@ -9,7 +9,8 @@ import { MatSelectModule } from '@angular/material/select';
 import {
   disabled, form, FormField, FormRoot, max, maxLength, min, minLength, required, RootFieldContext, validate,
 } from '@angular/forms/signals';
-import { TourInput, TourModel } from '../../../shared/models/tour-model';
+import { TourConFoto, TourInput, TourModel } from '../../../shared/models/tour-model';
+import { FotoService } from '../../../shared/services/foto-service';
 
 interface TourDialogData {
   title: string;
@@ -32,7 +33,8 @@ function decimales(valor: unknown, maximo: number): boolean {
 })
 export class FrmTour implements OnInit {
   titulo: string = '';
-  readonly dialogRef = inject(MatDialogRef<FrmTour, TourInput | false | undefined>);
+  readonly dialogRef = inject(MatDialogRef<FrmTour, TourConFoto | false | undefined>);
+  private readonly srvFoto = inject(FotoService);
   private readonly data = inject<TourDialogData>(MAT_DIALOG_DATA);
   readonly soloLectura = this.data.info === true;
 
@@ -45,8 +47,37 @@ export class FrmTour implements OnInit {
     punto_encuentro: '',
     latitud: null,
     longitud: null,
+    foto_url: '',
     activo: 1,
   });
+
+  readonly archivo = signal<File | null>(null);
+  readonly vistaPrevia = signal('');
+  readonly errorFoto = signal('');
+  readonly fotoMostrada = computed(() => this.vistaPrevia() !== '' ? this.vistaPrevia() : this.objTour().foto_url);
+
+  elegirFoto(evento: Event): void {
+    const entrada = evento.target as HTMLInputElement;
+    const archivo = entrada.files?.[0] ?? null;
+    entrada.value = '';
+    if (archivo === null) {
+      return;
+    }
+    const error = this.srvFoto.validar(archivo);
+    this.errorFoto.set(error);
+    if (error !== '') {
+      return;
+    }
+    this.archivo.set(archivo);
+    this.vistaPrevia.set(URL.createObjectURL(archivo));
+  }
+
+  quitarFoto(): void {
+    this.archivo.set(null);
+    this.vistaPrevia.set('');
+    this.errorFoto.set('');
+    this.objTour.update((datos) => ({ ...datos, foto_url: '' }));
+  }
 
   readonly enlaceMapa = computed(() => {
     const { latitud, longitud } = this.objTour();
@@ -134,15 +165,19 @@ export class FrmTour implements OnInit {
         }
         const tour = this.objTour();
         this.dialogRef.close({
-          nombre: tour.nombre.trim(),
-          descripcion: tour.descripcion.trim(),
-          duracion_minutos: Number(tour.duracion_minutos),
-          precio_persona: Number(tour.precio_persona),
-          cupo_maximo: Number(tour.cupo_maximo),
-          punto_encuentro: tour.punto_encuentro.trim(),
-          latitud: tour.latitud === null ? null : Number(tour.latitud),
-          longitud: tour.longitud === null ? null : Number(tour.longitud),
-          activo: Number(tour.activo),
+          tour: {
+            nombre: tour.nombre.trim(),
+            descripcion: tour.descripcion.trim(),
+            duracion_minutos: Number(tour.duracion_minutos),
+            precio_persona: Number(tour.precio_persona),
+            cupo_maximo: Number(tour.cupo_maximo),
+            punto_encuentro: tour.punto_encuentro.trim(),
+            latitud: tour.latitud === null ? null : Number(tour.latitud),
+            longitud: tour.longitud === null ? null : Number(tour.longitud),
+            foto_url: tour.foto_url,
+            activo: Number(tour.activo),
+          },
+          archivo: this.archivo(),
         });
       }
     }
@@ -161,6 +196,7 @@ export class FrmTour implements OnInit {
         punto_encuentro: tour.punto_encuentro,
         latitud: tour.latitud === null || tour.latitud === undefined ? null : Number(tour.latitud),
         longitud: tour.longitud === null || tour.longitud === undefined ? null : Number(tour.longitud),
+        foto_url: tour.foto_url ?? '',
         activo: Number(tour.activo ?? 1),
       });
     }

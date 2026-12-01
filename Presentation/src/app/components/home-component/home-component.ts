@@ -15,6 +15,8 @@ import { MovimientoHabitacion, ReservaPorCobrar, TourDelDia } from '../../shared
 import { PagoInput } from '../../shared/models/pago-model';
 import { FrmPago } from '../forms/frm-pago/frm-pago';
 import { DialogoGeneral } from '../forms/dialogo-general/dialogo-general';
+import { HorarioService } from '../../shared/services/horario-service';
+import { FechaPipe } from '../../shared/helpers/pipes/fecha-pipe';
 
 interface Barra {
   etiqueta: string;
@@ -32,13 +34,14 @@ function aFecha(valor: string): Date {
 
 @Component({
   imports: [RouterModule, MatIconModule, MatButtonModule, MatDialogModule, MatProgressSpinnerModule, MatTooltipModule,
-    CurrencyPipe, DatePipe, DecimalPipe],
+    CurrencyPipe, DatePipe, DecimalPipe, FechaPipe],
   selector: 'app-home-component',
   styleUrl: './home-component.css',
   templateUrl: './home-component.html',
 })
 export class HomeComponent implements OnInit {
   readonly srvDashboard = inject(DashboardService);
+  readonly srvHorario = inject(HorarioService);
   private readonly srvPago = inject(PagoService);
   private readonly srvAuth = inject(AuthService);
   private readonly dialog = inject(MatDialog);
@@ -110,6 +113,10 @@ export class HomeComponent implements OnInit {
 
   hora(valor: string): Date {
     return aFecha(valor);
+  }
+
+  hoyTexto(): string {
+    return this.datos()?.fecha ?? '';
   }
 
   diaCorto(valor: string): string {

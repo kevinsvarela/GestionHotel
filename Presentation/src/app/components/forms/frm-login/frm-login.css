@@ -52,9 +52,12 @@
     cursor: not-allowed;
 }
 
-.subtitulo-login {
-    margin-top: 2px;
-    letter-spacing: 0.04em;
+.logo-login {
+    width: 96px;
+    height: 96px;
+    display: block;
+    margin: 28px auto 0;
+    filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.35));
 }
 
 /* Aviso de Bloq Mayús en amarillo */

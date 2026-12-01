@@ -1,0 +1,39 @@
+<div class="dlg-encabezado">
+  <span class="icono-titulo"><mat-icon>sailing</mat-icon></span>
+  <div class="flex-1">
+    <h2 class="dlg-titulo">Reservar tour</h2>
+    <p class="dlg-subtitulo">{{ tour.tour_nombre }}</p>
+  </div>
+  <button mat-icon-button type="button" class="dlg-cerrar" [mat-dialog-close]="false" aria-label="Cerrar">
+    <mat-icon>close</mat-icon>
+  </button>
+</div>
+
+<mat-dialog-content class="dlg-contenido">
+  <form id="frmReservarTour" [formRoot]="frmReserva" class="grid gap-2 pt-3">
+    <div class="fila"><span><mat-icon>event</mat-icon>Salida</span><strong>{{ inicio | fecha:'horaLarga' }}</strong></div>
+    <div class="fila"><span><mat-icon>place</mat-icon>Punto de encuentro</span><strong>{{ tour.punto_encuentro }}</strong></div>
+    <div class="fila"><span><mat-icon>confirmation_number</mat-icon>Espacios disponibles</span><strong>{{ tour.disponibles }}</strong></div>
+
+    <mat-form-field appearance="outline" class="mt-3">
+      <mat-label>Personas</mat-label>
+      <mat-icon matPrefix class="dlg-prefijo">group</mat-icon>
+      <input matInput type="number" [formField]="frmReserva.personas" />
+      <mat-hint>{{ tour.precio_persona | currency:'CRC':'symbol-narrow':'1.0-0' }} por persona</mat-hint>
+      @if (frmReserva.personas().touched() && frmReserva.personas().invalid()) {
+        @for (error of frmReserva.personas().errors(); track error.kind) { <mat-error>{{ error.message }}</mat-error> }
+      }
+    </mat-form-field>
+
+    <div class="fila final"><span>Total</span><strong class="total">{{ total() | currency:'CRC':'symbol-narrow':'1.0-0' }}</strong></div>
+  </form>
+  <p class="nota">
+    <mat-icon>info</mat-icon>
+    La reserva queda pendiente hasta que recepción la confirme. El pago se hace en el hotel antes del tour.
+  </p>
+</mat-dialog-content>
+
+<div class="dlg-pie">
+  <button type="button" class="boton-borde" [mat-dialog-close]="false">Volver</button>
+  <button type="submit" form="frmReservarTour" class="boton-lleno"><mat-icon>check</mat-icon>Reservar</button>
+</div>

@@ -18,11 +18,11 @@ INSERT IGNORE INTO usuarios (id, rol_id, nombre, apellidos, identificacion, emai
   (3, 3, 'María', 'Rodríguez Mora', '1-0987-0654', 'maria.rodriguez@correo.com', 'mariarod01', '$2y$10$4UNBKudma3xhvNM7nZkG.OivFXrNxiG.Msqwb.0CyISEXUavT2zVG', '8811-2233', 1),
   (4, 3, 'José', 'Campos Vargas', 'P12345678', 'jose.campos@correo.com', 'josecampos', '$2y$10$4UNBKudma3xhvNM7nZkG.OivFXrNxiG.Msqwb.0CyISEXUavT2zVG', '8722-3344', 1);
 
-INSERT IGNORE INTO tipos_habitacion (id, nombre, descripcion, capacidad, precio_noche, activo) VALUES
-  (1, 'Sencilla', 'Una cama individual, baño privado y aire acondicionado.', 1, 25000.00, 1),
-  (2, 'Doble', 'Dos camas o una cama matrimonial, ideal para parejas.', 2, 40000.00, 1),
-  (3, 'Familiar', 'Una cama matrimonial y dos individuales, con vista al jardín.', 4, 65000.00, 1),
-  (4, 'Suite', 'Cama king, sala, balcón y vista al mar.', 2, 95000.00, 1);
+INSERT IGNORE INTO tipos_habitacion (id, nombre, descripcion, capacidad, precio_noche, foto_url, activo) VALUES
+  (1, 'Sencilla', 'Una cama individual, baño privado y aire acondicionado.', 1, 25000.00, 'resources/individual01.jpeg', 1),
+  (2, 'Doble', 'Dos camas o una cama matrimonial, ideal para parejas.', 2, 40000.00, 'resources/duo01.jpeg', 1),
+  (3, 'Familiar', 'Una cama matrimonial y dos individuales, con vista al jardín.', 4, 65000.00, 'resources/familiar01.jpeg', 1),
+  (4, 'Suite', 'Cama king, sala, balcón y vista al mar.', 2, 95000.00, 'resources/suite01.jpeg', 1);
 
 INSERT IGNORE INTO habitaciones (id, tipo_habitacion_id, numero, piso, estado) VALUES
   (1, 1, '101', 1, 'DISPONIBLE'),

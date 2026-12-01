@@ -1,0 +1,178 @@
+.mis-reservas {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 40px 32px 56px;
+}
+
+.encabezado {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.encabezado h1 {
+    font-size: 2rem;
+    font-weight: 800;
+    color: #155600;
+}
+
+.encabezado p {
+    color: rgba(53, 45, 57, 0.7);
+}
+
+.encabezado a {
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.saldo-aviso {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: rgba(252, 220, 77, 0.3);
+    color: #6B5500;
+}
+
+h2 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 28px 0 12px;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #352D39;
+}
+
+h2 mat-icon {
+    color: #1E9C99;
+}
+
+.lista {
+    display: grid;
+    gap: 12px;
+}
+
+.reserva {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 18px;
+    background: #ffffff;
+    border: 1px solid #E6E9E4;
+    border-radius: 16px;
+}
+
+.reserva.cancelada {
+    opacity: 0.65;
+}
+
+.fechas {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 64px;
+    padding: 8px 6px;
+    border-radius: 12px;
+    background: rgba(21, 86, 0, 0.08);
+    color: #155600;
+}
+
+.dia {
+    font-size: 1.5rem;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.mes {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+}
+
+.detalle {
+    flex: 1;
+    min-width: 0;
+}
+
+.titulo {
+    font-weight: 700;
+}
+
+.codigo {
+    margin-left: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: rgba(53, 45, 57, 0.5);
+}
+
+.datos,
+.montos {
+    font-size: 0.88rem;
+    color: rgba(53, 45, 57, 0.75);
+}
+
+.icono-hora {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+    vertical-align: -3px;
+    margin-right: 2px;
+    color: #1E9C99;
+}
+
+.debe {
+    color: #A72608;
+    font-weight: 600;
+}
+
+.pagada {
+    color: #155600;
+    font-weight: 600;
+}
+
+.acciones-reserva {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+}
+
+.cargando {
+    display: flex;
+    justify-content: center;
+    padding: 40px 0;
+}
+
+.vacio {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 18px;
+    border-radius: 14px;
+    border: 1px dashed #CFD6CC;
+    color: rgba(53, 45, 57, 0.7);
+}
+
+.vacio a {
+    color: #155600;
+    font-weight: 600;
+}
+
+@media (max-width: 640px) {
+    .mis-reservas {
+        padding: 24px 16px 40px;
+    }
+
+    .encabezado,
+    .reserva {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .acciones-reserva {
+        align-items: flex-start;
+    }
+}

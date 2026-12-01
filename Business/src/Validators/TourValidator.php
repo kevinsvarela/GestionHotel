@@ -60,8 +60,8 @@ final class TourValidator {
                 'regla' => v::stringType()
                 ->notBlank()
                 ->length(v::between(10,255))
-                ->regex('/^https?:\/\/\S+$/'),
-                'mensaje' => 'La URL de la foto debe empezar con http:// o https:// y tener máximo 255 caracteres.',
+                ->regex('/^(https?:\/\/\S+|resources\/(fotos\/)?[\w.-]+\.(jpe?g|png|webp))$/i'),
+                'mensaje' => 'La foto debe ser una URL con http:// o https:// o una imagen de la carpeta resources, de máximo 255 caracteres.',
             ],
             'activo' => [
                 'regla' => v::intVal()

@@ -1,0 +1,142 @@
+.sitio {
+    min-height: 100%;
+    display: flex;
+    flex-direction: column;
+    background: #FBFAF6;
+    color: #352D39;
+}
+
+.barra {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 32px;
+    background: rgba(255, 255, 255, 0.95);
+    border-bottom: 1px solid #E6E9E4;
+    backdrop-filter: blur(6px);
+}
+
+.marca {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: #155600;
+    text-decoration: none;
+}
+
+.enlaces {
+    display: flex;
+    gap: 4px;
+}
+
+.enlaces button,
+.enlaces a {
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    color: #352D39;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.enlaces button:hover,
+.enlaces a:hover {
+    background: rgba(21, 86, 0, 0.08);
+    color: #155600;
+}
+
+.enlaces a.activo {
+    background: rgba(21, 86, 0, 0.12);
+    color: #155600;
+}
+
+.cuenta {
+    display: flex;
+    gap: 8px;
+}
+
+.cuenta a {
+    text-decoration: none;
+}
+
+main {
+    flex: 1;
+}
+
+.pie {
+    background: #155600;
+    color: rgba(255, 255, 255, 0.85);
+    padding: 40px 32px 20px;
+}
+
+.pie-columnas {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 24px;
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.pie h3 {
+    font-weight: 700;
+    color: #FCDC4D;
+    margin-bottom: 10px;
+}
+
+.pie p {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+    font-size: 0.92rem;
+}
+
+.pie p mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+}
+
+.logo-marca {
+    width: 40px;
+    height: 40px;
+}
+
+.pie-marca {
+    color: #ffffff;
+    margin-bottom: 8px;
+}
+
+.pie-final {
+    display: flex;
+    justify-content: space-between;
+    max-width: 1100px;
+    margin: 28px auto 0;
+    padding-top: 14px;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+    font-size: 0.82rem;
+}
+
+.pie-final a {
+    color: rgba(255, 255, 255, 0.85);
+}
+
+@media (max-width: 760px) {
+    .barra {
+        flex-wrap: wrap;
+        padding: 10px 16px;
+    }
+
+    .enlaces {
+        order: 3;
+        width: 100%;
+        overflow-x: auto;
+    }
+}

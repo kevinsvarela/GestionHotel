@@ -22,6 +22,7 @@ import { FrmPago } from '../forms/frm-pago/frm-pago';
 import { PagoService } from '../../shared/services/pago-service';
 import { PagoInput, PagoModel } from '../../shared/models/pago-model';
 import { PrintService } from '../../shared/services/print.service';
+import { HorarioService } from '../../shared/services/horario-service';
 
 type FilterForm = {
   codigo: string;
@@ -58,6 +59,7 @@ export class ReservaComponent implements OnInit {
   dialog = inject(MatDialog);
   private readonly srvPago = inject(PagoService);
   private readonly srvPrint = inject(PrintService);
+  private readonly srvHorario = inject(HorarioService);
 
   esAdmin = computed(() => Number(this.srvAuth.userActualS().rol_id) === Roles.Admin);
 
@@ -301,8 +303,15 @@ export class ReservaComponent implements OnInit {
     this.srvReserva.buscarPorId(id);
   }
 
+  onConfirmar(reserva: ReservaHabitacionModel): void {
+    this.actualizarEstado(reserva, { estado: 'CONFIRMADA' }, 'Reserva confirmada');
+  }
+
   onCheckin(reserva: ReservaHabitacionModel): void {
-    this.confirmar('login', `¿Registrar la llegada de ${reserva.cliente_nombre} ${reserva.cliente_apellidos} a la habitación ${reserva.habitacion_numero}?`, ' Hacer check-in ')
+    const aviso = this.srvHorario.llegadaAnticipada(reserva.fecha_entrada, new Date())
+      ? `\nEs una llegada anticipada: el check-in es desde las ${this.srvHorario.checkinTexto()}.`
+      : '';
+    this.confirmar('login', `¿Registrar la llegada de ${reserva.cliente_nombre} ${reserva.cliente_apellidos} a la habitación ${reserva.habitacion_numero}?${aviso}`, ' Hacer check-in ')
       .subscribe((confirmado) => {
         if (confirmado === true) {
           this.actualizarEstado(reserva, { estado: 'EN_CURSO', checkin_at: ahora() }, 'Check-in registrado');
@@ -311,7 +320,10 @@ export class ReservaComponent implements OnInit {
   }
 
   onCheckout(reserva: ReservaHabitacionModel): void {
-    this.confirmar('logout', `¿Registrar la salida de ${reserva.cliente_nombre} ${reserva.cliente_apellidos} de la habitación ${reserva.habitacion_numero}?`, ' Hacer check-out ')
+    const aviso = this.srvHorario.salidaTardia(reserva.fecha_salida, new Date())
+      ? `\nEs una salida tardía: el check-out es hasta las ${this.srvHorario.checkoutTexto()}.`
+      : '';
+    this.confirmar('logout', `¿Registrar la salida de ${reserva.cliente_nombre} ${reserva.cliente_apellidos} de la habitación ${reserva.habitacion_numero}?${aviso}`, ' Hacer check-out ')
       .subscribe((confirmado) => {
         if (confirmado === true) {
           this.actualizarEstado(reserva, { estado: 'FINALIZADA', checkout_at: ahora() }, 'Check-out registrado');

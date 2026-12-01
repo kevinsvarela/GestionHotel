@@ -1,0 +1,243 @@
+.portada {
+    position: relative;
+    padding: 72px 32px 56px;
+    background-image: linear-gradient(rgba(21, 40, 10, 0.55), rgba(21, 40, 10, 0.55)), var(--foto);
+    background-size: cover;
+    background-position: center;
+    color: #ffffff;
+}
+
+.portada-contenido {
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.portada-lugar {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+    color: #FCDC4D;
+}
+
+.portada h1 {
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 800;
+    line-height: 1.15;
+    margin: 8px 0 10px;
+}
+
+.portada-texto {
+    max-width: 560px;
+    font-size: 1.05rem;
+    color: rgba(255, 255, 255, 0.9);
+}
+
+.buscador {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 0 12px;
+    align-items: start;
+    margin-top: 28px;
+    padding: 18px 18px 0;
+    background: rgba(255, 255, 255);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 16px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+    color: #352D39; 
+    --mat-form-field-outlined-focus-outline-color: #155600;
+    --mat-form-field-outlined-focus-label-text-color: #155600;
+}
+
+.boton-buscar {
+    justify-content: center;
+    height: 56px;
+    margin-bottom: 18px;
+}
+
+.seccion {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 48px 32px;
+    scroll-margin-top: 70px;
+}
+
+.seccion-alterna {
+    max-width: none;
+    background: #F1F5EE;
+}
+
+.seccion-alterna > * {
+    max-width: 1036px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.seccion-encabezado {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.seccion-encabezado h2 {
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: #155600;
+}
+
+.seccion-encabezado p {
+    color: rgba(53, 45, 57, 0.7);
+}
+
+.tarjetas {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+}
+
+.tarjeta {
+    display: flex;
+    flex-direction: column;
+    background: #ffffff;
+    border: 1px solid #E6E9E4;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(53, 45, 57, 0.06);
+}
+
+.tarjeta-foto {
+    position: relative;
+    height: 170px;
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    align-items: flex-end;
+    gap: 6px;
+    padding: 10px;
+}
+
+.etiqueta {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.92);
+    color: #352D39;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.etiqueta mat-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+}
+
+.etiqueta.libres {
+    background: #155600;
+    color: #ffffff;
+}
+
+.tarjeta-cuerpo {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+    padding: 16px 18px 18px;
+}
+
+.tarjeta-cuerpo h3 {
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+.descripcion {
+    font-size: 0.92rem;
+    color: rgba(53, 45, 57, 0.75);
+}
+
+.servicios {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 6px;
+    font-size: 0.82rem;
+    color: #156F6D;
+}
+
+.servicios mat-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+}
+
+.tarjeta-pie {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 12px;
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px solid #EEF1EC;
+}
+
+.precio {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: #155600;
+}
+
+.por {
+    margin-left: 4px;
+    font-size: 0.8rem;
+    color: rgba(53, 45, 57, 0.6);
+}
+
+.total {
+    font-size: 0.82rem;
+    color: rgba(53, 45, 57, 0.7);
+}
+
+.cargando {
+    display: flex;
+    justify-content: center;
+    padding: 40px 0;
+}
+
+.vacio,
+.aviso {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 24px;
+    border-radius: 14px;
+    background: #ffffff;
+    border: 1px dashed #CFD6CC;
+    color: rgba(53, 45, 57, 0.7);
+}
+
+.aviso {
+    color: #A72608;
+    border-color: rgba(167, 38, 8, 0.3);
+}
+
+.ver-mas {
+    display: flex;
+    justify-content: center;
+    margin-top: 22px;
+}
+
+@media (max-width: 760px) {
+    .portada {
+        padding: 40px 16px 32px;
+    }
+
+    .seccion {
+        padding: 32px 16px;
+    }
+}

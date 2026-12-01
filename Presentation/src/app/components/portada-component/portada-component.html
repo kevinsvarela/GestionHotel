@@ -1,0 +1,140 @@
+<section class="portada" style="--foto: url('resources/Beach.jpg')">
+  <div class="portada-contenido">
+    <p class="portada-lugar"><mat-icon>place</mat-icon>Limón, Costa Rica</p>
+    <h1>Su descanso frente al mar Caribe</h1>
+    <p class="portada-texto">Habitaciones cómodas, tours por la naturaleza y la cultura del Caribe, todo en un mismo lugar.</p>
+
+    <form id="buscador" [formRoot]="frmBusqueda" class="buscador">
+      <mat-form-field appearance="outline" (click)="pickerLlegada.open()">
+        <mat-label>Llegada</mat-label>
+        <input matInput readonly [matDatepicker]="pickerLlegada" [min]="minimo"
+          [value]="aFecha(objBusqueda().entrada)" (dateChange)="cambiarFecha('entrada', $event.value)" />
+        <mat-datepicker-toggle matIconSuffix [for]="pickerLlegada"></mat-datepicker-toggle>
+        <mat-datepicker #pickerLlegada (closed)="frmBusqueda.entrada().markAsTouched()"></mat-datepicker>
+        @if (frmBusqueda.entrada().touched() && frmBusqueda.entrada().invalid()) {
+          @for (error of frmBusqueda.entrada().errors(); track error.kind) { <mat-hint class="hint-error">{{ error.message }}</mat-hint> }
+        }
+      </mat-form-field>
+      <mat-form-field appearance="outline" (click)="pickerSalida.open()">
+        <mat-label>Salida</mat-label>
+        <input matInput readonly [matDatepicker]="pickerSalida" [min]="minimoSalida()"
+          [value]="aFecha(objBusqueda().salida)" (dateChange)="cambiarFecha('salida', $event.value)" />
+        <mat-datepicker-toggle matIconSuffix [for]="pickerSalida"></mat-datepicker-toggle>
+        <mat-datepicker #pickerSalida (closed)="frmBusqueda.salida().markAsTouched()"></mat-datepicker>
+        @if (frmBusqueda.salida().touched() && frmBusqueda.salida().invalid()) {
+          @for (error of frmBusqueda.salida().errors(); track error.kind) { <mat-hint class="hint-error">{{ error.message }}</mat-hint> }
+        }
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Huéspedes</mat-label>
+        <input matInput type="number" [formField]="frmBusqueda.huespedes" />
+        @if (frmBusqueda.huespedes().touched() && frmBusqueda.huespedes().invalid()) {
+          @for (error of frmBusqueda.huespedes().errors(); track error.kind) { <mat-error>{{ error.message }}</mat-error> }
+        }
+      </mat-form-field>
+      <button type="submit" class="boton-lleno boton-buscar"><mat-icon>search</mat-icon>Buscar disponibilidad</button>
+    </form>
+  </div>
+</section>
+
+<section id="habitaciones" class="seccion">
+  <div class="seccion-encabezado">
+    <div>
+      <h2>Habitaciones</h2>
+      @if (busqueda(); as b) {
+        <p>Disponibles del {{ b.entrada | fecha:'diaMes' }} al {{ b.salida | fecha:'diaMesAnio' }}
+          · {{ noches() }} {{ noches() === 1 ? 'noche' : 'noches' }} · {{ b.huespedes }} {{ b.huespedes === 1 ? 'huésped' : 'huéspedes' }}</p>
+      } @else {
+        <p>Elija sus fechas en el buscador para ver lo que hay libre</p>
+      }
+    </div>
+    @if (busqueda()) {
+      <button type="button" class="boton-borde" (click)="limpiarBusqueda()"><mat-icon>close</mat-icon>Ver todas</button>
+    }
+  </div>
+
+  @if (cargandoHabitaciones()) {
+    <div class="cargando"><mat-progress-spinner mode="indeterminate" diameter="40"></mat-progress-spinner></div>
+  } @else if (errorBusqueda() !== '') {
+    <p class="aviso"><mat-icon>error</mat-icon>{{ errorBusqueda() }}</p>
+  } @else {
+    <div class="tarjetas">
+      @for (tipo of habitaciones(); track tipo.id; let i = $index) {
+        <article class="tarjeta">
+          <div class="tarjeta-foto" [style.background-image]="'url(' + foto(tipo.foto_url, i) + ')'">
+            <span class="etiqueta"><mat-icon>group</mat-icon>Hasta {{ tipo.capacidad }}</span>
+            @if (tipo.libres !== undefined) {
+              <span class="etiqueta libres">{{ tipo.libres }} {{ tipo.libres === 1 ? 'libre' : 'libres' }}</span>
+            }
+          </div>
+          <div class="tarjeta-cuerpo">
+            <h3>{{ tipo.nombre }}</h3>
+            <p class="descripcion">{{ tipo.descripcion }}</p>
+            @if (tipo.servicios) {
+              <p class="servicios"><mat-icon>check_circle</mat-icon>{{ tipo.servicios }}</p>
+            }
+            <div class="tarjeta-pie">
+              <div>
+                <span class="precio">{{ tipo.precio_noche | currency:'CRC':'symbol-narrow':'1.0-0' }}</span>
+                <span class="por">por noche</span>
+                @if (busqueda()) {
+                  <div class="total">Total {{ tipo.precio_noche * noches() | currency:'CRC':'symbol-narrow':'1.0-0' }}</div>
+                }
+              </div>
+              <button type="button" class="boton-lleno" (click)="reservarHabitacion(tipo)">Reservar</button>
+            </div>
+          </div>
+        </article>
+      } @empty {
+        <p class="vacio"><mat-icon>bed</mat-icon>
+          @if (busqueda()) { No hay habitaciones libres para esas fechas y huéspedes. Pruebe con otras fechas. }
+          @else { Por ahora no hay habitaciones para mostrar. }
+        </p>
+      }
+    </div>
+  }
+</section>
+
+<section id="tours" class="seccion seccion-alterna">
+  <div class="seccion-encabezado">
+    <div>
+      <h2>Tours</h2>
+      <p>Salidas de los próximos dos meses con espacios disponibles</p>
+    </div>
+  </div>
+
+  @if (srvSitio.tours.isLoading()) {
+    <div class="cargando"><mat-progress-spinner mode="indeterminate" diameter="40"></mat-progress-spinner></div>
+  } @else if (srvSitio.tours.error()) {
+    <p class="aviso"><mat-icon>error</mat-icon>No se pudieron cargar los tours. Intente de nuevo en un momento.</p>
+  } @else {
+    <div class="tarjetas">
+      @for (tour of tours(); track tour.id; let i = $index) {
+        <article class="tarjeta">
+          <div class="tarjeta-foto" [style.background-image]="'url(' + foto(tour.foto_url, i + 1) + ')'">
+            <span class="etiqueta"><mat-icon>event</mat-icon>{{ tour.fecha_hora_inicio | fecha:'hora' }}</span>
+          </div>
+          <div class="tarjeta-cuerpo">
+            <h3>{{ tour.tour_nombre }}</h3>
+            <p class="descripcion">{{ tour.descripcion }}</p>
+            <p class="servicios"><mat-icon>schedule</mat-icon>{{ tour.duracion_minutos | duracion }}
+              <mat-icon>place</mat-icon>{{ tour.punto_encuentro }}</p>
+            <div class="tarjeta-pie">
+              <div>
+                <span class="precio">{{ tour.precio_persona | currency:'CRC':'symbol-narrow':'1.0-0' }}</span>
+                <span class="por">por persona</span>
+                <div class="total">{{ tour.disponibles }} {{ tour.disponibles === 1 ? 'espacio' : 'espacios' }} disponibles</div>
+              </div>
+              <button type="button" class="boton-lleno" (click)="reservarTour(tour)">Reservar</button>
+            </div>
+          </div>
+        </article>
+      } @empty {
+        <p class="vacio"><mat-icon>sailing</mat-icon>No hay tours programados con espacio en este momento.</p>
+      }
+    </div>
+    @if (hayMasTours()) {
+      <div class="ver-mas"><button type="button" class="boton-borde" (click)="verMasTours()"><mat-icon>expand_more</mat-icon>Ver más salidas</button></div>
+    }
+  }
+</section>

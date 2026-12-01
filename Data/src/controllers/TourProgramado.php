@@ -132,10 +132,11 @@ class TourProgramado {
 
         $total = $filas !== [] ? (int) $filas[0]->total_registros : 0;
 
-        $toursProgramados = array_map(function ($fila) {
+        $toursProgramados = [];
+        foreach ($filas as $fila) {
             unset($fila->total_registros);
-            return $fila;
-        }, $filas);
+            $toursProgramados[] = $fila;
+        }
 
         return $this->json($response, [
             'data' => $toursProgramados,
