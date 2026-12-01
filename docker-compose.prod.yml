@@ -60,6 +60,8 @@ services:
       APP_TIMEZONE: America/Costa_Rica
       INTERNAL_KEY: ${INTERNAL_KEY}
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost,https://localhost,capacitor://localhost}
+    volumes:
+      - fotos:/var/www/html/fotos
     depends_on:
       - webdatos
     networks:
@@ -74,6 +76,8 @@ services:
     restart: unless-stopped
     environment:
       BUSINESS_URL: http://webnegocio
+    volumes:
+      - fotos:/usr/share/nginx/html/resources/fotos:ro
     depends_on:
       - webnegocio
     networks:
@@ -111,6 +115,7 @@ volumes:
   mysql_data:
   caddy_data:
   caddy_config:
+  fotos:
 
 secrets:
   db_password:

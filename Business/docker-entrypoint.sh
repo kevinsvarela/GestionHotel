@@ -34,5 +34,8 @@ ENV_FILE=/var/www/html/.env
 chown www-data:www-data "$ENV_FILE"
 chmod 640 "$ENV_FILE"
 
+mkdir -p /var/www/html/fotos
+chown www-data:www-data /var/www/html/fotos
+
 echo "[negocio] Escuchando en el puerto ${PORT}; capa de datos: ${API_DATA:-http://webdatos/api}"
 exec docker-php-entrypoint "$@"
