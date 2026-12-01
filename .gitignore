@@ -3,4 +3,7 @@ mysql/
 node_modules/
 *.log
 .env.prod
+Business/.env
+Data/.env
+db_password.txt
 ca.pem
