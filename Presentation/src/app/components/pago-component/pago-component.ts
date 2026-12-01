@@ -19,6 +19,7 @@ import { PagoInput, PagoModel } from '../../shared/models/pago-model';
 import { FrmPago } from '../forms/frm-pago/frm-pago';
 import { DialogoGeneral } from '../forms/dialogo-general/dialogo-general';
 import { FrmAnularPago } from '../forms/frm-anular-pago/frm-anular-pago';
+import { PrintService } from '../../shared/services/print.service';
 
 type FilterForm = {
   codigo: string;
@@ -27,6 +28,11 @@ type FilterForm = {
   fecha: string;
   estado: string;
 };
+
+function dinero(valor: unknown, moneda = 'CRC'): string {
+  const texto = Number(valor ?? 0).toLocaleString('es-CR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(/\s/g, ' ');
+  return (moneda === 'USD' ? '$' : '₡') + texto;
+}
 
 @Component({
   imports: [MatTooltipModule, MatButtonModule, MatIconModule, MatTableModule, MatDialogModule,
@@ -42,12 +48,11 @@ export class PagoComponent implements OnInit {
   srvPago = inject(PagoService);
   private readonly srvAuth = inject(AuthService);
   dialog = inject(MatDialog);
+  private readonly srvPrint = inject(PrintService);
 
   esAdmin = computed(() => Number(this.srvAuth.userActualS().rol_id) === Roles.Admin);
 
-  displayedColumns = computed(() => this.esAdmin()
-    ? ['fecha', 'reserva', 'cliente', 'metodo', 'monto', 'registrado', 'botonera']
-    : ['fecha', 'reserva', 'cliente', 'metodo', 'monto', 'registrado']);
+  displayedColumns = computed(() => ['fecha', 'reserva', 'cliente', 'metodo', 'monto', 'registrado', 'botonera']);
 
   readonly metodos = [
     { valor: 'EFECTIVO', texto: 'Efectivo', icono: 'payments' },
@@ -169,6 +174,28 @@ export class PagoComponent implements OnInit {
   detalleAnulacion(pago: PagoModel): string {
     const cuando = pago.anulado_at ? this.aFecha(pago.anulado_at).toLocaleString('es-CR', { dateStyle: 'short', timeStyle: 'short' }) : '';
     return `Anulado por ${pago.anulado_por_nombre ?? 'usuario'} el ${cuando}. Motivo: ${pago.motivo_anulacion ?? ''}`;
+  }
+
+  onRecibo(pago: PagoModel): void {
+    const filas = [
+      ['Reserva', pago.codigo_reserva ?? ''],
+      ['Cliente', `${pago.cliente_nombre ?? ''} ${pago.cliente_apellidos ?? ''}`],
+      ['Fecha de pago', this.aFecha(pago.pagado_at).toLocaleString('es-CR', { dateStyle: 'short', timeStyle: 'short' })],
+      ['Método', this.metodo(pago.metodo).texto],
+      ['Referencia', pago.referencia ?? ''],
+      ['Registrado por', pago.registrado_por_nombre ?? ''],
+      ['Estado', pago.estado === 'ANULADO' ? 'Anulado' : 'Vigente'],
+    ];
+    if (pago.moneda === 'USD' && pago.tipo_cambio) {
+      filas.push(['Equivalente en colones', dinero(pago.monto * pago.tipo_cambio)]);
+    }
+    this.srvPrint.imprimir({
+      titulo: 'Recibo de pago',
+      subtitulo: `Recibo N.° ${pago.id}`,
+      resumen: [`Monto pagado: ${dinero(pago.monto, pago.moneda)}`],
+      secciones: [{ titulo: 'Detalle del pago', columnas: ['Dato', 'Detalle'], filas }],
+      archivo: `recibo-${pago.id}`,
+    }, true);
   }
 
   onPage(evento: PageEvent): void {

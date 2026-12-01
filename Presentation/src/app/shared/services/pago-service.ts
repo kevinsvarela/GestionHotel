@@ -1,6 +1,6 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { HttpClient, httpResource } from '@angular/common/http';
-import { PagoInput, PagoModel } from '../models/pago-model';
+import { PagoInput, PagoModel, TipoReservaPago } from '../models/pago-model';
 import { environment } from '../../../environments/environment';
 
 type ParametrosPago = Record<string, string | number | boolean>;
@@ -57,5 +57,10 @@ export class PagoService {
 
   anular(id: number, motivo: string) {
     return this.http.patch<any>(`${_SERVIDOR}/pagos/${id}/anular`, { motivo });
+  }
+
+  deReserva(tipo: TipoReservaPago, id: number) {
+    const parametros: ParametrosPago = tipo === 'HABITACION' ? { reserva_habitacion_id: id } : { reserva_tour_id: id };
+    return this.http.get<RespuestaPagos>(`${_SERVIDOR}/pagos/filter/0/100`, { params: parametros });
   }
 }

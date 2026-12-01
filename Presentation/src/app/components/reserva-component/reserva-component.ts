@@ -20,7 +20,8 @@ import { FrmReserva } from '../forms/frm-reserva/frm-reserva';
 import { DialogoGeneral } from '../forms/dialogo-general/dialogo-general';
 import { FrmPago } from '../forms/frm-pago/frm-pago';
 import { PagoService } from '../../shared/services/pago-service';
-import { PagoInput } from '../../shared/models/pago-model';
+import { PagoInput, PagoModel } from '../../shared/models/pago-model';
+import { PrintService } from '../../shared/services/print.service';
 
 type FilterForm = {
   codigo: string;
@@ -33,6 +34,11 @@ function ahora(): string {
   const fecha = new Date();
   const dos = (n: number) => String(n).padStart(2, '0');
   return `${fecha.getFullYear()}-${dos(fecha.getMonth() + 1)}-${dos(fecha.getDate())} ${dos(fecha.getHours())}:${dos(fecha.getMinutes())}:${dos(fecha.getSeconds())}`;
+}
+
+function dinero(valor: unknown, moneda = 'CRC'): string {
+  const texto = Number(valor ?? 0).toLocaleString('es-CR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(/\s/g, ' ');
+  return (moneda === 'USD' ? '$' : '₡') + texto;
 }
 
 @Component({
@@ -51,6 +57,7 @@ export class ReservaComponent implements OnInit {
   private readonly srvAuth = inject(AuthService);
   dialog = inject(MatDialog);
   private readonly srvPago = inject(PagoService);
+  private readonly srvPrint = inject(PrintService);
 
   esAdmin = computed(() => Number(this.srvAuth.userActualS().rol_id) === Roles.Admin);
 
@@ -155,6 +162,46 @@ export class ReservaComponent implements OnInit {
           this.alertar('error', this.mensajeError(error, 'No se pudo registrar el pago'));
         },
       });
+    });
+  }
+
+  onComprobante(reserva: ReservaHabitacionModel): void {
+    this.srvPago.deReserva('HABITACION', reserva.id!).subscribe({
+      next: (respuesta) => {
+        const pagos = respuesta.data.filter((pago: PagoModel) => pago.estado !== 'ANULADO');
+        const secciones = [{
+          titulo: 'Datos de la reserva',
+          columnas: ['Dato', 'Detalle'],
+          filas: [
+            ['Cliente', `${reserva.cliente_nombre ?? ''} ${reserva.cliente_apellidos ?? ''}`],
+            ['Identificación', reserva.cliente_identificacion ?? ''],
+            ['Habitación', `${reserva.habitacion_numero ?? ''} · ${reserva.tipo_habitacion_nombre ?? ''}`],
+            ['Entrada', this.aFecha(reserva.fecha_entrada).toLocaleDateString('es-CR')],
+            ['Salida', this.aFecha(reserva.fecha_salida).toLocaleDateString('es-CR')],
+            ['Noches', String(this.noches(reserva))],
+            ['Huéspedes', String(reserva.huespedes)],
+            ['Estado', this.estado(reserva.estado).texto],
+          ],
+        }];
+        if (pagos.length > 0) {
+          secciones.push({
+            titulo: 'Pagos registrados',
+            columnas: ['Fecha', 'Método', 'Referencia', 'Monto'],
+            filas: pagos.map((pago: PagoModel) => [
+              this.aFecha(pago.pagado_at).toLocaleDateString('es-CR'), pago.metodo, pago.referencia ?? '', dinero(pago.monto, pago.moneda)]),
+          });
+        }
+        this.srvPrint.imprimir({
+          titulo: 'Comprobante de reserva',
+          subtitulo: `Reserva ${reserva.codigo ?? ''}`,
+          resumen: [`Total: ${dinero(reserva.total)}`, `Pagado: ${dinero(reserva.pagado)}`, `Saldo: ${dinero(this.saldo(reserva))}`],
+          secciones,
+          archivo: `comprobante-${reserva.codigo ?? reserva.id}`,
+        }, true);
+      },
+      error: (error: HttpErrorResponse) => {
+        this.alertar('error', this.mensajeError(error, 'No se pudo generar el comprobante'));
+      },
     });
   }
 
