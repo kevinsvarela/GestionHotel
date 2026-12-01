@@ -193,6 +193,37 @@ class ReservaTour {
         }
     }
 
+    public function cancelar(Request $request, Response $response, array $args): Response {
+        try {
+            $dataservice = $this->container->get(DataService::class);
+            $reserva = $dataservice->obtener('reservas-tour/' . rawurlencode($args['id']));
+            if ($reserva === null) {
+                return $this->json($response, ['error' => 'Reserva de tour no encontrada.'], 404);
+            }
+            $reserva = $reserva['data'];
+            if (RolMiddleware::rolDe($request) === RolMiddleware::CLIENTE
+                && (int) $reserva['cliente_id'] !== RolMiddleware::usuarioDe($request)) {
+                return $this->json($response, ['error' => 'No tiene permisos para cancelar esta reserva.'], 403);
+            }
+            if (!in_array($reserva['estado'], ['PENDIENTE', 'CONFIRMADA'], true)) {
+                return $this->json($response, ['error' => 'Solo se pueden cancelar reservas pendientes o confirmadas.'], 409);
+            }
+            $programado = $dataservice->obtener('tours-programados/' . rawurlencode((string) $reserva['tour_programado_id']));
+            if ($programado === null
+                || new \DateTimeImmutable((string) $programado['data']['fecha_hora_inicio']) <= new \DateTimeImmutable()) {
+                return $this->json($response, ['error' => 'El tour ya inició o ya pasó, no se puede cancelar en línea.'], 409);
+            }
+            $upstream = $dataservice->put('reservas-tour/' . rawurlencode($args['id']),
+                json_encode(['estado' => 'CANCELADA'], JSON_THROW_ON_ERROR));
+            return $this->json($response, json_decode((string) $upstream->getBody(), true), $upstream->getStatusCode());
+        }catch (ConnectException){
+            return $this->json($response, ['error' => 'El servicio de datos no está disponible'], 502);
+        }
+        catch (RequestException){
+            return $this->json($response, ['error' => 'No se pudo consultar el servicio de datos'], 502);
+        }
+    }
+
     public function delete(Request $request, Response $response, array $args): Response {
         try {
             $dataservice = $this->container->get(DataService::class);

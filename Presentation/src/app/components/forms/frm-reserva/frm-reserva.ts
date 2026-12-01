@@ -6,6 +6,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
+import { MatDatepickerModule } from '@angular/material/datepicker';
 import { disabled, form, FormField, FormRoot, min, required, RootFieldContext, validate } from '@angular/forms/signals';
 import {
   EstadoReservaHabitacion, ReservaHabitacionInput, ReservaHabitacionModel,
@@ -14,6 +15,8 @@ import { ClienteService } from '../../../shared/services/cliente-service';
 import { BuscadorCliente } from '../buscador-cliente/buscador-cliente';
 import { HabitacionService } from '../../../shared/services/habitacion-service';
 import { TipoHabitacionService } from '../../../shared/services/tipo-habitacion-service';
+import { HorarioService } from '../../../shared/services/horario-service';
+import { FechaPipe } from '../../../shared/helpers/pipes/fecha-pipe';
 
 interface ReservaDialogData {
   title: string;
@@ -30,6 +33,12 @@ function hoy(): string {
   return `${fecha.getFullYear()}-${mes}-${dia}`;
 }
 
+function aTexto(fecha: Date): string {
+  const mes = String(fecha.getMonth() + 1).padStart(2, '0');
+  const dia = String(fecha.getDate()).padStart(2, '0');
+  return `${fecha.getFullYear()}-${mes}-${dia}`;
+}
+
 function noches(entrada: string, salida: string): number {
   if (entrada === '' || salida === '') {
     return 0;
@@ -40,7 +49,7 @@ function noches(entrada: string, salida: string): number {
 
 @Component({
   imports: [MatDialogModule, MatIconModule, MatButtonModule, MatFormFieldModule,
-            MatInputModule, MatSelectModule, FormRoot, FormField, CurrencyPipe, BuscadorCliente],
+            MatInputModule, MatSelectModule, MatDatepickerModule, FormRoot, FormField, CurrencyPipe, FechaPipe, BuscadorCliente],
   selector: 'app-frm-reserva',
   styleUrl: './frm-reserva.css',
   templateUrl: './frm-reserva.html',
@@ -55,6 +64,18 @@ export class FrmReserva implements OnInit {
   readonly soloLectura = this.data.info === true;
   readonly esNueva = this.data.data === undefined;
   readonly codigo = this.data.data?.codigo ?? '';
+  private readonly srvHorario = inject(HorarioService);
+  readonly minimoEntrada: Date | null = this.esNueva ? new Date(`${hoy()}T00:00:00`) : null;
+  readonly minimoSalida = computed(() => {
+    const entrada = this.aFecha(this.objReserva().fecha_entrada);
+    return entrada === null ? this.minimoEntrada : new Date(entrada.getFullYear(), entrada.getMonth(), entrada.getDate() + 1);
+  });
+  readonly checkinAt = this.data.data?.checkin_at ?? null;
+  readonly checkoutAt = this.data.data?.checkout_at ?? null;
+  readonly llegadaAnticipada = computed(() => this.checkinAt !== null
+    && this.srvHorario.llegadaAnticipada(this.data.data?.fecha_entrada ?? '', this.checkinAt));
+  readonly salidaTardia = computed(() => this.checkoutAt !== null
+    && this.srvHorario.salidaTardia(this.data.data?.fecha_salida ?? '', this.checkoutAt));
 
   readonly estados: { valor: EstadoReservaHabitacion; texto: string }[] = [
     { valor: 'PENDIENTE', texto: 'Pendiente' },
@@ -172,6 +193,14 @@ export class FrmReserva implements OnInit {
 
   elegirCliente(clienteId: number): void {
     this.objReserva.update((actual) => ({ ...actual, cliente_id: clienteId }));
+  }
+
+  aFecha(texto: string): Date | null {
+    return texto === '' ? null : new Date(`${texto.substring(0, 10)}T00:00:00`);
+  }
+
+  cambiarFecha(campo: 'fecha_entrada' | 'fecha_salida', fecha: Date | null): void {
+    this.objReserva.update((reserva) => ({ ...reserva, [campo]: fecha ? aTexto(fecha) : '' }));
   }
 
   ngOnInit(): void {

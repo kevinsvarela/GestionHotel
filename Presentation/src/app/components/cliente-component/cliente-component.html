@@ -86,6 +86,12 @@
               (click)="onEdit(cliente.id)">
               <mat-icon>edit</mat-icon>
             </button>
+            @if (cliente.username) {
+              <button mat-icon-button class="accion accion-clave" matTooltip="Restablecer contraseña" aria-label="Restablecer contraseña"
+                (click)="onResetPassword(cliente)">
+                <mat-icon>key</mat-icon>
+              </button>
+            }
             @if (esAdmin()) {
               <button mat-icon-button class="accion accion-borrar" matTooltip="Eliminar" aria-label="Eliminar"
                 (click)="onDelete(cliente)">

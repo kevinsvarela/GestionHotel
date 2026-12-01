@@ -39,6 +39,7 @@ services:
       - ./Business/src:/var/www/html/src
       - ./Business/tests:/var/www/html/tests
       - ./Business/phpunit.xml:/var/www/html/phpunit.xml
+      - ./Presentation/resources/fotos:/var/www/html/fotos
     build:
       context: .
       dockerfile: ./Business/Dockerfile
@@ -47,13 +48,17 @@ services:
     depends_on:
       - webdatos
 
-  # webpresentacion:
-  #   container_name: web_presentacion
-  #   build:
-  #     context: ./Presentation
-  #     dockerfile: Dockerfile
-  #   ports:
-  #     - 4200:80
+  webpresentacion:
+    container_name: web_presentacion
+    build:
+      context: ./Presentation
+      dockerfile: Dockerfile
+    volumes:
+      - ./Presentation/resources/fotos:/usr/share/nginx/html/resources/fotos:ro
+    ports:
+      - 80:80
+    depends_on:
+      - webnegocio
 secrets:
   db_password:
     file: ./db_password.txt      

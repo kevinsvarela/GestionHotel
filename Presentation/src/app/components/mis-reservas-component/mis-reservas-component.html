@@ -1,0 +1,106 @@
+<section class="mis-reservas">
+  <header class="encabezado">
+    <div>
+      <h1>Mis reservas</h1>
+      <p>Hola, {{ srvAuth.userActualS().username }}. Aquí puede ver el estado de sus reservas y cancelar las que todavía no empiezan.</p>
+    </div>
+    <a routerLink="/" class="boton-lleno"><mat-icon>add</mat-icon>Nueva reserva</a>
+  </header>
+
+  @if (saldoTotal() > 0) {
+    <p class="saldo-aviso"><mat-icon>payments</mat-icon>Saldo pendiente: <strong>{{ saldoTotal() | currency:'CRC':'symbol-narrow':'1.0-0' }}</strong>. Puede pagarlo en recepción con efectivo, tarjeta o SINPE Móvil.</p>
+  }
+
+  @if (cargando()) {
+    <div class="cargando"><mat-progress-spinner mode="indeterminate" diameter="40"></mat-progress-spinner></div>
+  } @else if (srvSitio.misHospedajes.error() || srvSitio.misTours.error()) {
+    <p class="vacio"><mat-icon>error</mat-icon>No se pudieron cargar sus reservas. Intente de nuevo en un momento.</p>
+  } @else {
+    <h2><mat-icon>hotel</mat-icon>Hospedaje</h2>
+    <div class="lista">
+      @for (reserva of hospedajes(); track reserva.id) {
+        <article class="reserva" [class.cancelada]="reserva.estado === 'CANCELADA'">
+          <div class="fechas">
+            <span class="dia">{{ fecha(reserva.fecha_entrada).getDate() }}</span>
+            <span class="mes">{{ reserva.fecha_entrada | fecha:'mesAnio' }}</span>
+          </div>
+          <div class="detalle">
+            <div class="titulo">{{ reserva.tipo_habitacion_nombre }} <span class="codigo">{{ reserva.codigo }}</span></div>
+            <div class="datos">
+              {{ reserva.fecha_entrada | fecha:'semana' }} → {{ reserva.fecha_salida | fecha:'semana' }}
+              · {{ noches(reserva) }} {{ noches(reserva) === 1 ? 'noche' : 'noches' }}
+              · {{ reserva.huespedes }} {{ reserva.huespedes === 1 ? 'huésped' : 'huéspedes' }}
+              @if (reserva.estado === 'CONFIRMADA' || reserva.estado === 'EN_CURSO') { · Habitación {{ reserva.habitacion_numero }} }
+            </div>
+            <div class="datos">
+              @if (reserva.checkin_at) {
+                <mat-icon class="icono-hora">login</mat-icon>Llegó el {{ reserva.checkin_at | fecha:'hora' }}
+                @if (reserva.checkout_at) { · <mat-icon class="icono-hora">logout</mat-icon>Salió el {{ reserva.checkout_at | fecha:'hora' }} }
+              } @else if (reserva.estado === 'PENDIENTE' || reserva.estado === 'CONFIRMADA') {
+                <mat-icon class="icono-hora">schedule</mat-icon>Check-in desde las {{ srvHorario.checkinTexto() }}
+                · check-out hasta las {{ srvHorario.checkoutTexto() }}
+              }
+            </div>
+            <div class="montos">
+              Total {{ reserva.total | currency:'CRC':'symbol-narrow':'1.0-0' }}
+              @if (reserva.estado !== 'CANCELADA') {
+                @if (saldo(reserva) > 0) {
+                  <span class="debe">· Saldo {{ saldo(reserva) | currency:'CRC':'symbol-narrow':'1.0-0' }}</span>
+                } @else {
+                  <span class="pagada">· Pagada</span>
+                }
+              }
+            </div>
+          </div>
+          <div class="acciones-reserva">
+            <span class="estado" [class]="estado(reserva.estado).clase">{{ estado(reserva.estado).texto }}</span>
+            <button type="button" class="boton-borde" (click)="comprobanteHospedaje(reserva)"><mat-icon>receipt_long</mat-icon>Comprobante</button>
+            @if (puedeCancelarHospedaje(reserva)) {
+              <button type="button" class="boton-borde" (click)="cancelarHospedaje(reserva)"><mat-icon>event_busy</mat-icon>Cancelar</button>
+            }
+          </div>
+        </article>
+      } @empty {
+        <p class="vacio"><mat-icon>bed</mat-icon>Todavía no tiene reservas de hospedaje. <a routerLink="/">Buscar habitaciones</a></p>
+      }
+    </div>
+
+    <h2><mat-icon>sailing</mat-icon>Tours</h2>
+    <div class="lista">
+      @for (reserva of tours(); track reserva.id) {
+        <article class="reserva" [class.cancelada]="reserva.estado === 'CANCELADA'">
+          <div class="fechas">
+            <span class="dia">{{ fecha(reserva.fecha_hora_inicio).getDate() }}</span>
+            <span class="mes">{{ reserva.fecha_hora_inicio | fecha:'mesAnio' }}</span>
+          </div>
+          <div class="detalle">
+            <div class="titulo">{{ reserva.tour_nombre }} <span class="codigo">{{ reserva.codigo }}</span></div>
+            <div class="datos">
+              {{ reserva.fecha_hora_inicio | fecha:'hora' }}
+              · {{ reserva.personas }} {{ reserva.personas === 1 ? 'persona' : 'personas' }}
+            </div>
+            <div class="montos">
+              Total {{ reserva.total | currency:'CRC':'symbol-narrow':'1.0-0' }}
+              @if (reserva.estado !== 'CANCELADA') {
+                @if (saldo(reserva) > 0) {
+                  <span class="debe">· Saldo {{ saldo(reserva) | currency:'CRC':'symbol-narrow':'1.0-0' }}</span>
+                } @else {
+                  <span class="pagada">· Pagada</span>
+                }
+              }
+            </div>
+          </div>
+          <div class="acciones-reserva">
+            <span class="estado" [class]="estado(reserva.estado).clase">{{ estado(reserva.estado).texto }}</span>
+            <button type="button" class="boton-borde" (click)="comprobanteTour(reserva)"><mat-icon>receipt_long</mat-icon>Comprobante</button>
+            @if (puedeCancelarTour(reserva)) {
+              <button type="button" class="boton-borde" (click)="cancelarTour(reserva)"><mat-icon>event_busy</mat-icon>Cancelar</button>
+            }
+          </div>
+        </article>
+      } @empty {
+        <p class="vacio"><mat-icon>sailing</mat-icon>Todavía no tiene reservas de tours. <a routerLink="/">Ver tours</a></p>
+      }
+    </div>
+  }
+</section>

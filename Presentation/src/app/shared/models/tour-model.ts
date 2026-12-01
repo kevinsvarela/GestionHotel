@@ -21,5 +21,11 @@ export interface TourInput {
   punto_encuentro: string;
   latitud: number | null;
   longitud: number | null;
+  foto_url: string;
   activo: number;
+}
+
+export interface TourConFoto {
+  tour: TourInput;
+  archivo: File | null;
 }

@@ -14,6 +14,7 @@ import { AuthService } from '../../shared/services/auth-service';
 import { ClienteInput, ClienteModel } from '../../shared/models/cliente-model';
 import { Roles } from '../../shared/models/roles';
 import { FrmCliente } from '../forms/frm-cliente/frm-cliente';
+import { FrmClaveUsuario } from '../forms/frm-clave-usuario/frm-clave-usuario';
 import { DialogoGeneral } from '../forms/dialogo-general/dialogo-general';
 
 type FilterForm = {
@@ -172,6 +173,24 @@ export class ClienteComponent implements OnInit {
     this.accion = 'info';
     this.buscarID.set(id);
     this.srvCliente.buscarPorId(id);
+  }
+
+  onResetPassword(cliente: ClienteModel): void {
+    this.dialog.open<FrmClaveUsuario, ClienteModel, string | false | undefined>(FrmClaveUsuario, {
+      width: '92vw',
+      maxWidth: '30rem',
+      panelClass: 'dialogo-hotel',
+      autoFocus: false,
+      data: cliente,
+    }).afterClosed().subscribe((password) => {
+      if (password === undefined || password === false) {
+        return;
+      }
+      this.srvCliente.cambiarClave(cliente.id!, password).subscribe({
+        complete: () => this.alertar('check', `Contraseña de ${cliente.username} actualizada`),
+        error: (error: HttpErrorResponse) => this.alertar('error', this.mensajeError(error, 'No se pudo cambiar la contraseña')),
+      });
+    });
   }
 
   onDelete(cliente: ClienteModel): void {

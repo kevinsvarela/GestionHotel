@@ -1,0 +1,29 @@
+<div class="dlg-encabezado">
+  <span class="icono-titulo"><mat-icon>hotel</mat-icon></span>
+  <div class="flex-1">
+    <h2 class="dlg-titulo">Confirmar reserva</h2>
+    <p class="dlg-subtitulo">Habitación {{ data.tipo.nombre }}</p>
+  </div>
+  <button mat-icon-button type="button" class="dlg-cerrar" [mat-dialog-close]="false" aria-label="Cerrar">
+    <mat-icon>close</mat-icon>
+  </button>
+</div>
+
+<mat-dialog-content class="dlg-contenido">
+  <div class="grid gap-2 pt-3">
+    <div class="fila"><span><mat-icon>login</mat-icon>Llegada</span><strong>{{ entrada | fecha:'larga' }}, desde las {{ srvHorario.checkinTexto() }}</strong></div>
+    <div class="fila"><span><mat-icon>logout</mat-icon>Salida</span><strong>{{ salida | fecha:'larga' }}, hasta las {{ srvHorario.checkoutTexto() }}</strong></div>
+    <div class="fila"><span><mat-icon>group</mat-icon>Huéspedes</span><strong>{{ data.busqueda.huespedes }}</strong></div>
+    <div class="fila"><span><mat-icon>nights_stay</mat-icon>{{ noches }} {{ noches === 1 ? 'noche' : 'noches' }} × {{ data.tipo.precio_noche | currency:'CRC':'symbol-narrow':'1.0-0' }}</span>
+      <strong class="total">{{ total | currency:'CRC':'symbol-narrow':'1.0-0' }}</strong></div>
+  </div>
+  <p class="nota">
+    <mat-icon>info</mat-icon>
+    El número de habitación se asigna automáticamente. La reserva queda pendiente hasta que recepción la confirme, y el pago se hace en el hotel.
+  </p>
+</mat-dialog-content>
+
+<div class="dlg-pie">
+  <button type="button" class="boton-borde" [mat-dialog-close]="false">Volver</button>
+  <button type="button" class="boton-lleno" [mat-dialog-close]="true"><mat-icon>check</mat-icon>Confirmar reserva</button>
+</div>

@@ -121,6 +121,10 @@
               (click)="onInfo(reserva)">
               <mat-icon>visibility</mat-icon>
             </button>
+            <button mat-icon-button class="accion accion-info" matTooltip="Descargar comprobante" aria-label="Descargar comprobante"
+              (click)="onComprobante(reserva)">
+              <mat-icon>receipt_long</mat-icon>
+            </button>
             @if (editable(reserva)) {
               <button mat-icon-button class="accion accion-editar" matTooltip="Editar" aria-label="Editar"
                 (click)="onEdit(reserva)">

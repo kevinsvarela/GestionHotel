@@ -120,6 +120,23 @@ class ReservaHabitacion {
 
             $dataservice = $this->container->get(DataService::class);
 
+            if (RolMiddleware::rolDe($request) === RolMiddleware::CLIENTE && isset($data['tipo_habitacion_id'])) {
+                $entrada = \DateTimeImmutable::createFromFormat('!Y-m-d', (string) ($data['fecha_entrada'] ?? ''));
+                $salida = \DateTimeImmutable::createFromFormat('!Y-m-d', (string) ($data['fecha_salida'] ?? ''));
+                if ($entrada === false || $salida === false) {
+                    return $this->json($response, ['error' => 'Las fechas deben tener el formato AAAA-MM-DD.'], 400);
+                }
+                $libre = $dataservice->obtener('publico/habitacion-libre', [
+                    'tipo' => (string) $data['tipo_habitacion_id'],
+                    'entrada' => $entrada->format('Y-m-d'),
+                    'salida' => $salida->format('Y-m-d'),
+                ]);
+                if ($libre === null) {
+                    return $this->json($response, ['error' => 'Ya no quedan habitaciones de ese tipo libres en esas fechas.'], 409);
+                }
+                $data['habitacion_id'] = $libre['data']['id'];
+            }
+            unset($data['tipo_habitacion_id']);
             if (!isset($data['codigo']) || $data['codigo'] === '') {
                 $data['codigo'] = $this->siguienteCodigo($dataservice);
             }
@@ -190,6 +207,36 @@ class ReservaHabitacion {
             return $this->json($response, ['error' => $e->getMessage()], $e->getStatus());
         }
         catch (ConnectException){
+            return $this->json($response, ['error' => 'El servicio de datos no está disponible'], 502);
+        }
+        catch (RequestException){
+            return $this->json($response, ['error' => 'No se pudo consultar el servicio de datos'], 502);
+        }
+    }
+
+    public function cancelar(Request $request, Response $response, array $args): Response {
+        try {
+            $dataservice = $this->container->get(DataService::class);
+            $reserva = $dataservice->obtener('reservas-habitacion/' . rawurlencode($args['id']));
+            if ($reserva === null) {
+                return $this->json($response, ['error' => 'Reserva de habitación no encontrada.'], 404);
+            }
+            $reserva = $reserva['data'];
+            if (RolMiddleware::rolDe($request) === RolMiddleware::CLIENTE
+                && (int) $reserva['cliente_id'] !== RolMiddleware::usuarioDe($request)) {
+                return $this->json($response, ['error' => 'No tiene permisos para cancelar esta reserva.'], 403);
+            }
+            if (!in_array($reserva['estado'], ['PENDIENTE', 'CONFIRMADA'], true)) {
+                return $this->json($response, ['error' => 'Solo se pueden cancelar reservas pendientes o confirmadas.'], 409);
+            }
+            $entrada = \DateTimeImmutable::createFromFormat('!Y-m-d', substr((string) $reserva['fecha_entrada'], 0, 10));
+            if ($entrada === false || $entrada <= new \DateTimeImmutable('today')) {
+                return $this->json($response, ['error' => 'La reserva ya no se puede cancelar en línea porque la llegada es hoy o ya pasó. Comuníquese con recepción.'], 409);
+            }
+            $upstream = $dataservice->put('reservas-habitacion/' . rawurlencode($args['id']),
+                json_encode(['estado' => 'CANCELADA'], JSON_THROW_ON_ERROR));
+            return $this->json($response, json_decode((string) $upstream->getBody(), true), $upstream->getStatusCode());
+        }catch (ConnectException){
             return $this->json($response, ['error' => 'El servicio de datos no está disponible'], 502);
         }
         catch (RequestException){

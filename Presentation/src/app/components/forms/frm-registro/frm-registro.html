@@ -1,0 +1,100 @@
+<div class="dlg-encabezado">
+  <span class="icono-titulo"><mat-icon>person_add</mat-icon></span>
+  <div class="flex-1">
+    <h2 class="dlg-titulo">Crear cuenta</h2>
+    <p class="dlg-subtitulo">Con su cuenta puede reservar habitaciones y tours en línea</p>
+  </div>
+  <button mat-icon-button type="button" class="dlg-cerrar" [mat-dialog-close]="false" aria-label="Cerrar">
+    <mat-icon>close</mat-icon>
+  </button>
+</div>
+
+<mat-dialog-content class="dlg-contenido">
+  <form id="frmRegistro" [formRoot]="frmRegistro" class="grid gap-3 pt-3">
+    <p class="dlg-seccion">Datos personales</p>
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-3">
+      <mat-form-field appearance="outline">
+        <mat-label>Nombre</mat-label>
+        <input matInput autocomplete="given-name" [formField]="frmRegistro.nombre" />
+        @if (frmRegistro.nombre().touched() && frmRegistro.nombre().invalid()) {
+          @for (error of frmRegistro.nombre().errors(); track error.kind) { <mat-error>{{ error.message }}</mat-error> }
+        }
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Apellidos</mat-label>
+        <input matInput autocomplete="family-name" [formField]="frmRegistro.apellidos" />
+        @if (frmRegistro.apellidos().touched() && frmRegistro.apellidos().invalid()) {
+          @for (error of frmRegistro.apellidos().errors(); track error.kind) { <mat-error>{{ error.message }}</mat-error> }
+        }
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Cédula o pasaporte</mat-label>
+        <input matInput [formField]="frmRegistro.identificacion" />
+        @if (frmRegistro.identificacion().touched() && frmRegistro.identificacion().invalid()) {
+          @for (error of frmRegistro.identificacion().errors(); track error.kind) { <mat-error>{{ error.message }}</mat-error> }
+        }
+      </mat-form-field>
+      <mat-form-field appearance="outline">
+        <mat-label>Teléfono (opcional)</mat-label>
+        <input matInput placeholder="8888-8888" autocomplete="tel" [formField]="frmRegistro.telefono" />
+        @if (frmRegistro.telefono().touched() && frmRegistro.telefono().invalid()) {
+          @for (error of frmRegistro.telefono().errors(); track error.kind) { <mat-error>{{ error.message }}</mat-error> }
+        }
+      </mat-form-field>
+    </div>
+    <mat-form-field appearance="outline">
+      <mat-label>Correo</mat-label>
+      <mat-icon matPrefix class="dlg-prefijo">mail</mat-icon>
+      <input matInput type="email" autocomplete="email" [formField]="frmRegistro.email" />
+      @if (frmRegistro.email().touched() && frmRegistro.email().invalid()) {
+        @for (error of frmRegistro.email().errors(); track error.kind) { <mat-error>{{ error.message }}</mat-error> }
+      }
+    </mat-form-field>
+
+    <p class="dlg-seccion">Acceso</p>
+    <mat-form-field appearance="outline">
+      <mat-label>Usuario</mat-label>
+      <mat-icon matPrefix class="dlg-prefijo">person</mat-icon>
+      <input matInput autocomplete="username" [formField]="frmRegistro.username" />
+      @if (frmRegistro.username().touched() && frmRegistro.username().invalid()) {
+        @for (error of frmRegistro.username().errors(); track error.kind) { <mat-error>{{ error.message }}</mat-error> }
+      }
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Contraseña</mat-label>
+      <mat-icon matPrefix class="dlg-prefijo">lock</mat-icon>
+      <input matInput [type]="verClave() ? 'text' : 'password'" autocomplete="new-password" [formField]="frmRegistro.password" />
+      <button mat-icon-button matSuffix type="button" (click)="alternarVer()"
+        [attr.aria-label]="verClave() ? 'Ocultar contraseñas' : 'Ver contraseñas'">
+        <mat-icon>{{ verClave() ? 'visibility_off' : 'visibility' }}</mat-icon>
+      </button>
+      @if (frmRegistro.password().touched() && frmRegistro.password().invalid()) {
+        @for (error of frmRegistro.password().errors(); track error.kind) { <mat-error>{{ error.message }}</mat-error> }
+      }
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>Repita la contraseña</mat-label>
+      <mat-icon matPrefix class="dlg-prefijo">lock_reset</mat-icon>
+      <input matInput [type]="verClave() ? 'text' : 'password'" autocomplete="new-password" [formField]="frmRegistro.confirmacion" />
+      @if (frmRegistro.confirmacion().touched() && frmRegistro.confirmacion().invalid()) {
+        @for (error of frmRegistro.confirmacion().errors(); track error.kind) { <mat-error>{{ error.message }}</mat-error> }
+      }
+    </mat-form-field>
+
+    @if (mensajeError() !== '') {
+      <p class="aviso-error">{{ mensajeError() }}</p>
+    }
+  </form>
+</mat-dialog-content>
+
+<div class="dlg-pie">
+  <button type="button" class="boton-borde" [mat-dialog-close]="false">Cancelar</button>
+  <button type="submit" form="frmRegistro" class="boton-lleno" [disabled]="guardando()">
+    @if (guardando()) {
+      <mat-spinner diameter="18"></mat-spinner>
+    } @else {
+      <mat-icon>check</mat-icon>
+    }
+    Crear cuenta
+  </button>
+</div>

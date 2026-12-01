@@ -16,6 +16,13 @@ $app->group('/api', function(RouteCollectorProxy $api) use ($soloAdmin, $persona
         $endpoint->delete('/loggout/{id}', Auth::class . ':loggout');
         $endpoint->patch('/refresh-session/{id}', Auth::class . ':refreshSession');
         $endpoint->patch('/cambiar-clave/{id}', Auth::class . ':cambiarClave');
+        $endpoint->post('/registro', Auth::class . ':registro');
+    });
+    $api->group('/publico', function(RouteCollectorProxy $endpoint) {
+        $endpoint->get('/tipos-habitacion', Publico::class . ':tiposHabitacion');
+        $endpoint->get('/disponibilidad', Publico::class . ':disponibilidad');
+        $endpoint->get('/tours', Publico::class . ':tours');
+        $endpoint->get('/horario', Horario::class . ':actual');
     });
     $api->group('/roles', function(RouteCollectorProxy $endpoint) use ($soloAdmin, $personal) {
         $endpoint->get('[/{id}]',Rol::class . ':read')->add($personal);
@@ -87,6 +94,7 @@ $app->group('/api', function(RouteCollectorProxy $api) use ($soloAdmin, $persona
         $endpoint->get('/filter/{offset}/{limit}',ReservaHabitacion::class . ':filter')->add($todos);
         $endpoint->post('',ReservaHabitacion::class .':create')->add($todos);
         $endpoint->put('/{id}',ReservaHabitacion::class. ':update')->add($personal);
+        $endpoint->patch('/{id}/cancelar',ReservaHabitacion::class. ':cancelar')->add($todos);
         $endpoint->delete('/{id}',ReservaHabitacion::class . ':delete')->add($soloAdmin);
     });
     $api->group('/reservas-tour', function(RouteCollectorProxy $endpoint) use ($soloAdmin, $personal, $todos) {
@@ -94,7 +102,11 @@ $app->group('/api', function(RouteCollectorProxy $api) use ($soloAdmin, $persona
         $endpoint->get('/filter/{offset}/{limit}',ReservaTour::class . ':filter')->add($todos);
         $endpoint->post('',ReservaTour::class .':create')->add($todos);
         $endpoint->put('/{id}',ReservaTour::class. ':update')->add($personal);
+        $endpoint->patch('/{id}/cancelar',ReservaTour::class. ':cancelar')->add($todos);
         $endpoint->delete('/{id}',ReservaTour::class . ':delete')->add($soloAdmin);
+    });
+    $api->group('/fotos', function(RouteCollectorProxy $endpoint) use ($soloAdmin) {
+        $endpoint->post('',Foto::class . ':subir')->add($soloAdmin);
     });
     $api->group('/dashboard', function(RouteCollectorProxy $endpoint) use ($personal) {
         $endpoint->get('',Dashboard::class . ':resumen')->add($personal);

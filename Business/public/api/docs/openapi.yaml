@@ -1,0 +1,3896 @@
+openapi: 3.0.3
+info:
+  title: Gestión Hotel - API REST
+  version: 1.0.0
+  description: 'API de la capa de negocio del sistema de gestión del hotel (proyecto final IF0009, UCR).
+
+
+    Para probar las rutas protegidas: ejecute **POST /auth/login**, copie el `token` y péguelo en **Authorize**.
+
+
+    Roles: 1 = Admin, 2 = Recepcionista, 3 = Cliente.'
+servers:
+- url: /api
+  description: Este servidor
+tags:
+- name: Autenticación
+- name: Sitio público
+- name: Reservas de hospedaje
+- name: Reservas de tours
+- name: Pagos
+- name: Habitaciones
+- name: Tipos de habitación
+- name: Servicios de habitación
+- name: Servicios incluidos
+- name: Tours
+- name: Fotos
+- name: Tours programados
+- name: Guías
+- name: Idiomas
+- name: Idiomas por guía
+- name: Usuarios
+- name: Roles
+- name: Dashboard y reportes
+paths:
+  /roles:
+    get:
+      tags:
+      - Roles
+      summary: Listar roles
+      description: '**Rol:** Admin y Recepcionista'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Rol'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '502':
+          $ref: '#/components/responses/E502'
+    post:
+      tags:
+      - Roles
+      summary: Crear (Rol)
+      description: '**Rol:** Admin'
+      security:
+      - bearerAuth: []
+      responses:
+        '201':
+          description: Registro creado
+          content:
+            application/json:
+              schema: &id001
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Rol'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '409':
+          $ref: '#/components/responses/E409'
+        '502':
+          $ref: '#/components/responses/E502'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RolEntrada'
+  /roles/{id}:
+    parameters:
+    - &id002
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+    get:
+      tags:
+      - Roles
+      summary: Obtener por id (Rol)
+      description: '**Rol:** Admin y Recepcionista'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema: *id001
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '502':
+          $ref: '#/components/responses/E502'
+    put:
+      tags:
+      - Roles
+      summary: Actualizar (Rol)
+      description: '**Rol:** Admin
+
+
+        Actualización parcial: solo se validan los campos que se envían.'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema: *id001
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '502':
+          $ref: '#/components/responses/E502'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RolEntrada'
+    delete:
+      tags:
+      - Roles
+      summary: Eliminar (Rol)
+      description: '**Rol:** Admin'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mensaje'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '502':
+          $ref: '#/components/responses/E502'
+  /roles/filter/{offset}/{limit}:
+    parameters:
+    - &id004
+      name: offset
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 0
+      example: 0
+    - &id005
+      name: limit
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+      example: 10
+    get:
+      tags:
+      - Roles
+      summary: Filtrar y paginar roles
+      description: '**Rol:** Admin y Recepcionista
+
+
+        Todos los filtros son opcionales.'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Rol'
+                  pagination:
+                    $ref: '#/components/schemas/Paginacion'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '422':
+          $ref: '#/components/responses/E422'
+        '502':
+          $ref: '#/components/responses/E502'
+      parameters:
+      - name: nombre
+        in: query
+        required: false
+        schema:
+          type: string
+  /usuarios:
+    get:
+      tags:
+      - Usuarios
+      summary: Listar usuarios
+      description: '**Rol:** Admin y Recepcionista
+
+
+        La recepcionista solo puede crear o modificar usuarios con rol de cliente. Nadie puede borrarse, desactivarse ni cambiarse
+        el rol a sí mismo.'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Usuario'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '502':
+          $ref: '#/components/responses/E502'
+    post:
+      tags:
+      - Usuarios
+      summary: Crear (Usuario)
+      description: '**Rol:** Admin y Recepcionista
+
+
+        La recepcionista solo puede crear o modificar usuarios con rol de cliente. Nadie puede borrarse, desactivarse ni cambiarse
+        el rol a sí mismo.'
+      security:
+      - bearerAuth: []
+      responses:
+        '201':
+          description: Registro creado
+          content:
+            application/json:
+              schema: &id003
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Usuario'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '409':
+          $ref: '#/components/responses/E409'
+        '502':
+          $ref: '#/components/responses/E502'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UsuarioEntrada'
+  /usuarios/{id}:
+    parameters:
+    - *id002
+    get:
+      tags:
+      - Usuarios
+      summary: Obtener por id (Usuario)
+      description: '**Rol:** Admin y Recepcionista'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema: *id003
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '502':
+          $ref: '#/components/responses/E502'
+    put:
+      tags:
+      - Usuarios
+      summary: Actualizar (Usuario)
+      description: '**Rol:** Admin y Recepcionista
+
+
+        Actualización parcial: solo se validan los campos que se envían.
+
+
+        La recepcionista solo puede crear o modificar usuarios con rol de cliente. Nadie puede borrarse, desactivarse ni cambiarse
+        el rol a sí mismo.'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema: *id003
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '502':
+          $ref: '#/components/responses/E502'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UsuarioEntrada'
+    delete:
+      tags:
+      - Usuarios
+      summary: Eliminar (Usuario)
+      description: '**Rol:** Admin'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mensaje'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '502':
+          $ref: '#/components/responses/E502'
+  /usuarios/filter/{offset}/{limit}:
+    parameters:
+    - *id004
+    - *id005
+    get:
+      tags:
+      - Usuarios
+      summary: Filtrar y paginar usuarios
+      description: '**Rol:** Admin y Recepcionista
+
+
+        Todos los filtros son opcionales.'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Usuario'
+                  pagination:
+                    $ref: '#/components/schemas/Paginacion'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '422':
+          $ref: '#/components/responses/E422'
+        '502':
+          $ref: '#/components/responses/E502'
+      parameters:
+      - name: nombre
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: apellidos
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: email
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: identificacion
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: username
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: telefono
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: rol
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: rol_id
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: excluir_rol_id
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: activo
+        in: query
+        required: false
+        schema:
+          type: string
+  /tipos-habitacion:
+    get:
+      tags:
+      - Tipos de habitación
+      summary: Listar tipos de habitación
+      description: '**Rol:** Admin, Recepcionista y Cliente'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/TipoHabitacion'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '502':
+          $ref: '#/components/responses/E502'
+    post:
+      tags:
+      - Tipos de habitación
+      summary: Crear (TipoHabitacion)
+      description: '**Rol:** Admin'
+      security:
+      - bearerAuth: []
+      responses:
+        '201':
+          description: Registro creado
+          content:
+            application/json:
+              schema: &id006
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/TipoHabitacion'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '409':
+          $ref: '#/components/responses/E409'
+        '502':
+          $ref: '#/components/responses/E502'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TipoHabitacionEntrada'
+  /tipos-habitacion/{id}:
+    parameters:
+    - *id002
+    get:
+      tags:
+      - Tipos de habitación
+      summary: Obtener por id (TipoHabitacion)
+      description: '**Rol:** Admin, Recepcionista y Cliente'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema: *id006
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '502':
+          $ref: '#/components/responses/E502'
+    put:
+      tags:
+      - Tipos de habitación
+      summary: Actualizar (TipoHabitacion)
+      description: '**Rol:** Admin
+
+
+        Actualización parcial: solo se validan los campos que se envían.'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema: *id006
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '502':
+          $ref: '#/components/responses/E502'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TipoHabitacionEntrada'
+    delete:
+      tags:
+      - Tipos de habitación
+      summary: Eliminar (TipoHabitacion)
+      description: '**Rol:** Admin'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mensaje'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '502':
+          $ref: '#/components/responses/E502'
+  /tipos-habitacion/filter/{offset}/{limit}:
+    parameters:
+    - *id004
+    - *id005
+    get:
+      tags:
+      - Tipos de habitación
+      summary: Filtrar y paginar tipos de habitación
+      description: '**Rol:** Admin, Recepcionista y Cliente
+
+
+        Todos los filtros son opcionales.'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/TipoHabitacion'
+                  pagination:
+                    $ref: '#/components/schemas/Paginacion'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '422':
+          $ref: '#/components/responses/E422'
+        '502':
+          $ref: '#/components/responses/E502'
+      parameters:
+      - name: nombre
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: capacidad
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: activo
+        in: query
+        required: false
+        schema:
+          type: string
+  /servicios-habitacion:
+    get:
+      tags:
+      - Servicios de habitación
+      summary: Listar servicios de habitación
+      description: '**Rol:** Admin, Recepcionista y Cliente'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ServicioHabitacion'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '502':
+          $ref: '#/components/responses/E502'
+    post:
+      tags:
+      - Servicios de habitación
+      summary: Crear (ServicioHabitacion)
+      description: '**Rol:** Admin'
+      security:
+      - bearerAuth: []
+      responses:
+        '201':
+          description: Registro creado
+          content:
+            application/json:
+              schema: &id007
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/ServicioHabitacion'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '409':
+          $ref: '#/components/responses/E409'
+        '502':
+          $ref: '#/components/responses/E502'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ServicioHabitacionEntrada'
+  /servicios-habitacion/{id}:
+    parameters:
+    - *id002
+    get:
+      tags:
+      - Servicios de habitación
+      summary: Obtener por id (ServicioHabitacion)
+      description: '**Rol:** Admin, Recepcionista y Cliente'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema: *id007
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '502':
+          $ref: '#/components/responses/E502'
+    put:
+      tags:
+      - Servicios de habitación
+      summary: Actualizar (ServicioHabitacion)
+      description: '**Rol:** Admin
+
+
+        Actualización parcial: solo se validan los campos que se envían.'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema: *id007
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '502':
+          $ref: '#/components/responses/E502'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ServicioHabitacionEntrada'
+    delete:
+      tags:
+      - Servicios de habitación
+      summary: Eliminar (ServicioHabitacion)
+      description: '**Rol:** Admin'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mensaje'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '502':
+          $ref: '#/components/responses/E502'
+  /servicios-habitacion/filter/{offset}/{limit}:
+    parameters:
+    - *id004
+    - *id005
+    get:
+      tags:
+      - Servicios de habitación
+      summary: Filtrar y paginar servicios de habitación
+      description: '**Rol:** Admin, Recepcionista y Cliente
+
+
+        Todos los filtros son opcionales.'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ServicioHabitacion'
+                  pagination:
+                    $ref: '#/components/schemas/Paginacion'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '422':
+          $ref: '#/components/responses/E422'
+        '502':
+          $ref: '#/components/responses/E502'
+      parameters:
+      - name: nombre
+        in: query
+        required: false
+        schema:
+          type: string
+  /habitaciones:
+    get:
+      tags:
+      - Habitaciones
+      summary: Listar habitaciones
+      description: '**Rol:** Admin, Recepcionista y Cliente'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Habitacion'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '502':
+          $ref: '#/components/responses/E502'
+    post:
+      tags:
+      - Habitaciones
+      summary: Crear (Habitacion)
+      description: '**Rol:** Admin'
+      security:
+      - bearerAuth: []
+      responses:
+        '201':
+          description: Registro creado
+          content:
+            application/json:
+              schema: &id008
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Habitacion'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '409':
+          $ref: '#/components/responses/E409'
+        '502':
+          $ref: '#/components/responses/E502'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HabitacionEntrada'
+  /habitaciones/{id}:
+    parameters:
+    - *id002
+    get:
+      tags:
+      - Habitaciones
+      summary: Obtener por id (Habitacion)
+      description: '**Rol:** Admin, Recepcionista y Cliente'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema: *id008
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '502':
+          $ref: '#/components/responses/E502'
+    put:
+      tags:
+      - Habitaciones
+      summary: Actualizar (Habitacion)
+      description: '**Rol:** Admin
+
+
+        Actualización parcial: solo se validan los campos que se envían.'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema: *id008
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '502':
+          $ref: '#/components/responses/E502'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HabitacionEntrada'
+    delete:
+      tags:
+      - Habitaciones
+      summary: Eliminar (Habitacion)
+      description: '**Rol:** Admin'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mensaje'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '502':
+          $ref: '#/components/responses/E502'
+  /habitaciones/filter/{offset}/{limit}:
+    parameters:
+    - *id004
+    - *id005
+    get:
+      tags:
+      - Habitaciones
+      summary: Filtrar y paginar habitaciones
+      description: '**Rol:** Admin, Recepcionista y Cliente
+
+
+        Todos los filtros son opcionales.'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Habitacion'
+                  pagination:
+                    $ref: '#/components/schemas/Paginacion'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '422':
+          $ref: '#/components/responses/E422'
+        '502':
+          $ref: '#/components/responses/E502'
+      parameters:
+      - name: numero
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: estado
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: tipo_habitacion_id
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: tipo
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: piso
+        in: query
+        required: false
+        schema:
+          type: string
+  /guias:
+    get:
+      tags:
+      - Guías
+      summary: Listar guías
+      description: '**Rol:** Admin, Recepcionista y Cliente'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Guia'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '502':
+          $ref: '#/components/responses/E502'
+    post:
+      tags:
+      - Guías
+      summary: Crear (Guia)
+      description: '**Rol:** Admin'
+      security:
+      - bearerAuth: []
+      responses:
+        '201':
+          description: Registro creado
+          content:
+            application/json:
+              schema: &id009
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Guia'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '409':
+          $ref: '#/components/responses/E409'
+        '502':
+          $ref: '#/components/responses/E502'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GuiaEntrada'
+  /guias/{id}:
+    parameters:
+    - *id002
+    get:
+      tags:
+      - Guías
+      summary: Obtener por id (Guia)
+      description: '**Rol:** Admin, Recepcionista y Cliente'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema: *id009
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '502':
+          $ref: '#/components/responses/E502'
+    put:
+      tags:
+      - Guías
+      summary: Actualizar (Guia)
+      description: '**Rol:** Admin
+
+
+        Actualización parcial: solo se validan los campos que se envían.'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema: *id009
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '502':
+          $ref: '#/components/responses/E502'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GuiaEntrada'
+    delete:
+      tags:
+      - Guías
+      summary: Eliminar (Guia)
+      description: '**Rol:** Admin'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mensaje'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '502':
+          $ref: '#/components/responses/E502'
+  /guias/filter/{offset}/{limit}:
+    parameters:
+    - *id004
+    - *id005
+    get:
+      tags:
+      - Guías
+      summary: Filtrar y paginar guías
+      description: '**Rol:** Admin, Recepcionista y Cliente
+
+
+        Todos los filtros son opcionales.'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Guia'
+                  pagination:
+                    $ref: '#/components/schemas/Paginacion'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '422':
+          $ref: '#/components/responses/E422'
+        '502':
+          $ref: '#/components/responses/E502'
+      parameters:
+      - name: nombre
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: telefono
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: activo
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: idioma_id
+        in: query
+        required: false
+        schema:
+          type: string
+  /idiomas:
+    get:
+      tags:
+      - Idiomas
+      summary: Listar idiomas
+      description: '**Rol:** Admin, Recepcionista y Cliente'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Idioma'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '502':
+          $ref: '#/components/responses/E502'
+    post:
+      tags:
+      - Idiomas
+      summary: Crear (Idioma)
+      description: '**Rol:** Admin'
+      security:
+      - bearerAuth: []
+      responses:
+        '201':
+          description: Registro creado
+          content:
+            application/json:
+              schema: &id010
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Idioma'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '409':
+          $ref: '#/components/responses/E409'
+        '502':
+          $ref: '#/components/responses/E502'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IdiomaEntrada'
+  /idiomas/{id}:
+    parameters:
+    - *id002
+    get:
+      tags:
+      - Idiomas
+      summary: Obtener por id (Idioma)
+      description: '**Rol:** Admin, Recepcionista y Cliente'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema: *id010
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '502':
+          $ref: '#/components/responses/E502'
+    put:
+      tags:
+      - Idiomas
+      summary: Actualizar (Idioma)
+      description: '**Rol:** Admin
+
+
+        Actualización parcial: solo se validan los campos que se envían.'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema: *id010
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '502':
+          $ref: '#/components/responses/E502'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IdiomaEntrada'
+    delete:
+      tags:
+      - Idiomas
+      summary: Eliminar (Idioma)
+      description: '**Rol:** Admin'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mensaje'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '502':
+          $ref: '#/components/responses/E502'
+  /idiomas/filter/{offset}/{limit}:
+    parameters:
+    - *id004
+    - *id005
+    get:
+      tags:
+      - Idiomas
+      summary: Filtrar y paginar idiomas
+      description: '**Rol:** Admin, Recepcionista y Cliente
+
+
+        Todos los filtros son opcionales.'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Idioma'
+                  pagination:
+                    $ref: '#/components/schemas/Paginacion'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '422':
+          $ref: '#/components/responses/E422'
+        '502':
+          $ref: '#/components/responses/E502'
+      parameters:
+      - name: nombre
+        in: query
+        required: false
+        schema:
+          type: string
+  /tours:
+    get:
+      tags:
+      - Tours
+      summary: Listar tours
+      description: '**Rol:** Admin, Recepcionista y Cliente'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Tour'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '502':
+          $ref: '#/components/responses/E502'
+    post:
+      tags:
+      - Tours
+      summary: Crear (Tour)
+      description: '**Rol:** Admin'
+      security:
+      - bearerAuth: []
+      responses:
+        '201':
+          description: Registro creado
+          content:
+            application/json:
+              schema: &id011
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Tour'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '409':
+          $ref: '#/components/responses/E409'
+        '502':
+          $ref: '#/components/responses/E502'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TourEntrada'
+  /tours/{id}:
+    parameters:
+    - *id002
+    get:
+      tags:
+      - Tours
+      summary: Obtener por id (Tour)
+      description: '**Rol:** Admin, Recepcionista y Cliente'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema: *id011
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '502':
+          $ref: '#/components/responses/E502'
+    put:
+      tags:
+      - Tours
+      summary: Actualizar (Tour)
+      description: '**Rol:** Admin
+
+
+        Actualización parcial: solo se validan los campos que se envían.'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema: *id011
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '502':
+          $ref: '#/components/responses/E502'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TourEntrada'
+    delete:
+      tags:
+      - Tours
+      summary: Eliminar (Tour)
+      description: '**Rol:** Admin'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mensaje'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '502':
+          $ref: '#/components/responses/E502'
+  /tours/filter/{offset}/{limit}:
+    parameters:
+    - *id004
+    - *id005
+    get:
+      tags:
+      - Tours
+      summary: Filtrar y paginar tours
+      description: '**Rol:** Admin, Recepcionista y Cliente
+
+
+        Todos los filtros son opcionales.'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Tour'
+                  pagination:
+                    $ref: '#/components/schemas/Paginacion'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '422':
+          $ref: '#/components/responses/E422'
+        '502':
+          $ref: '#/components/responses/E502'
+      parameters:
+      - name: nombre
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: punto_encuentro
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: activo
+        in: query
+        required: false
+        schema:
+          type: string
+  /tours-programados:
+    get:
+      tags:
+      - Tours programados
+      summary: Listar tours programados
+      description: '**Rol:** Admin, Recepcionista y Cliente
+
+
+        El estado cambia solo a EN_CURSO y FINALIZADO según la hora; CANCELADO es manual.'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/TourProgramado'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '502':
+          $ref: '#/components/responses/E502'
+    post:
+      tags:
+      - Tours programados
+      summary: Crear (TourProgramado)
+      description: '**Rol:** Admin y Recepcionista
+
+
+        El estado cambia solo a EN_CURSO y FINALIZADO según la hora; CANCELADO es manual.'
+      security:
+      - bearerAuth: []
+      responses:
+        '201':
+          description: Registro creado
+          content:
+            application/json:
+              schema: &id012
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/TourProgramado'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '409':
+          $ref: '#/components/responses/E409'
+        '502':
+          $ref: '#/components/responses/E502'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TourProgramadoEntrada'
+  /tours-programados/{id}:
+    parameters:
+    - *id002
+    get:
+      tags:
+      - Tours programados
+      summary: Obtener por id (TourProgramado)
+      description: '**Rol:** Admin, Recepcionista y Cliente'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema: *id012
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '502':
+          $ref: '#/components/responses/E502'
+    put:
+      tags:
+      - Tours programados
+      summary: Actualizar (TourProgramado)
+      description: '**Rol:** Admin y Recepcionista
+
+
+        Actualización parcial: solo se validan los campos que se envían.
+
+
+        El estado cambia solo a EN_CURSO y FINALIZADO según la hora; CANCELADO es manual.'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema: *id012
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '502':
+          $ref: '#/components/responses/E502'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TourProgramadoEntrada'
+    delete:
+      tags:
+      - Tours programados
+      summary: Eliminar (TourProgramado)
+      description: '**Rol:** Admin y Recepcionista'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mensaje'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '502':
+          $ref: '#/components/responses/E502'
+  /tours-programados/filter/{offset}/{limit}:
+    parameters:
+    - *id004
+    - *id005
+    get:
+      tags:
+      - Tours programados
+      summary: Filtrar y paginar tours programados
+      description: '**Rol:** Admin, Recepcionista y Cliente
+
+
+        Todos los filtros son opcionales.'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/TourProgramado'
+                  pagination:
+                    $ref: '#/components/schemas/Paginacion'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '422':
+          $ref: '#/components/responses/E422'
+        '502':
+          $ref: '#/components/responses/E502'
+      parameters:
+      - name: tour_id
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: tour
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: guia_id
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: estado
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: fecha
+        in: query
+        required: false
+        schema:
+          type: string
+  /reservas-habitacion:
+    get:
+      tags:
+      - Reservas de hospedaje
+      summary: Listar reservas de hospedaje
+      description: '**Rol:** Admin, Recepcionista y Cliente
+
+
+        El cliente solo ve y crea sus propias reservas y siempre quedan PENDIENTE. El total se calcula: noches × precio por
+        noche. No se permite cruzar fechas con otra reserva de la misma habitación.'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ReservaHabitacion'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '502':
+          $ref: '#/components/responses/E502'
+    post:
+      tags:
+      - Reservas de hospedaje
+      summary: Crear (ReservaHabitacion)
+      description: '**Rol:** Admin, Recepcionista y Cliente
+
+
+        El cliente solo ve y crea sus propias reservas y siempre quedan PENDIENTE. El total se calcula: noches × precio por
+        noche. No se permite cruzar fechas con otra reserva de la misma habitación.'
+      security:
+      - bearerAuth: []
+      responses:
+        '201':
+          description: Registro creado
+          content:
+            application/json:
+              schema: &id013
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/ReservaHabitacion'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '409':
+          $ref: '#/components/responses/E409'
+        '502':
+          $ref: '#/components/responses/E502'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReservaHabitacionEntrada'
+  /reservas-habitacion/{id}:
+    parameters:
+    - *id002
+    get:
+      tags:
+      - Reservas de hospedaje
+      summary: Obtener por id (ReservaHabitacion)
+      description: '**Rol:** Admin, Recepcionista y Cliente'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema: *id013
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '502':
+          $ref: '#/components/responses/E502'
+    put:
+      tags:
+      - Reservas de hospedaje
+      summary: Actualizar (ReservaHabitacion)
+      description: '**Rol:** Admin y Recepcionista
+
+
+        Actualización parcial: solo se validan los campos que se envían.
+
+
+        El cliente solo ve y crea sus propias reservas y siempre quedan PENDIENTE. El total se calcula: noches × precio por
+        noche. No se permite cruzar fechas con otra reserva de la misma habitación.'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema: *id013
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '502':
+          $ref: '#/components/responses/E502'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReservaHabitacionEntrada'
+    delete:
+      tags:
+      - Reservas de hospedaje
+      summary: Eliminar (ReservaHabitacion)
+      description: '**Rol:** Admin'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mensaje'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '502':
+          $ref: '#/components/responses/E502'
+  /reservas-habitacion/filter/{offset}/{limit}:
+    parameters:
+    - *id004
+    - *id005
+    get:
+      tags:
+      - Reservas de hospedaje
+      summary: Filtrar y paginar reservas de hospedaje
+      description: '**Rol:** Admin, Recepcionista y Cliente
+
+
+        Todos los filtros son opcionales.'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ReservaHabitacion'
+                  pagination:
+                    $ref: '#/components/schemas/Paginacion'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '422':
+          $ref: '#/components/responses/E422'
+        '502':
+          $ref: '#/components/responses/E502'
+      parameters:
+      - name: codigo
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: cliente
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: estado
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: cliente_id
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: habitacion_id
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: fecha_entrada
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: fecha_salida
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: entrada_antes_de
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: salida_despues_de
+        in: query
+        required: false
+        schema:
+          type: string
+  /reservas-habitacion/{id}/cancelar:
+    parameters:
+    - *id002
+    patch:
+      tags:
+      - Reservas de hospedaje
+      summary: Cancelar una reserva
+      description: '**Rol:** Admin, Recepcionista y Cliente
+
+
+        Solo reservas PENDIENTE o CONFIRMADA que todavía no han empezado. El cliente solo puede cancelar las suyas.'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema: *id013
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '502':
+          $ref: '#/components/responses/E502'
+  /reservas-tour:
+    get:
+      tags:
+      - Reservas de tours
+      summary: Listar reservas de tours
+      description: '**Rol:** Admin, Recepcionista y Cliente
+
+
+        Valida que el tour no haya empezado y que haya cupo. El cliente solo ve y crea sus propias reservas.'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ReservaTour'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '502':
+          $ref: '#/components/responses/E502'
+    post:
+      tags:
+      - Reservas de tours
+      summary: Crear (ReservaTour)
+      description: '**Rol:** Admin, Recepcionista y Cliente
+
+
+        Valida que el tour no haya empezado y que haya cupo. El cliente solo ve y crea sus propias reservas.'
+      security:
+      - bearerAuth: []
+      responses:
+        '201':
+          description: Registro creado
+          content:
+            application/json:
+              schema: &id014
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/ReservaTour'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '409':
+          $ref: '#/components/responses/E409'
+        '502':
+          $ref: '#/components/responses/E502'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReservaTourEntrada'
+  /reservas-tour/{id}:
+    parameters:
+    - *id002
+    get:
+      tags:
+      - Reservas de tours
+      summary: Obtener por id (ReservaTour)
+      description: '**Rol:** Admin, Recepcionista y Cliente'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema: *id014
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '502':
+          $ref: '#/components/responses/E502'
+    put:
+      tags:
+      - Reservas de tours
+      summary: Actualizar (ReservaTour)
+      description: '**Rol:** Admin y Recepcionista
+
+
+        Actualización parcial: solo se validan los campos que se envían.
+
+
+        Valida que el tour no haya empezado y que haya cupo. El cliente solo ve y crea sus propias reservas.'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema: *id014
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '502':
+          $ref: '#/components/responses/E502'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReservaTourEntrada'
+    delete:
+      tags:
+      - Reservas de tours
+      summary: Eliminar (ReservaTour)
+      description: '**Rol:** Admin'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mensaje'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '502':
+          $ref: '#/components/responses/E502'
+  /reservas-tour/filter/{offset}/{limit}:
+    parameters:
+    - *id004
+    - *id005
+    get:
+      tags:
+      - Reservas de tours
+      summary: Filtrar y paginar reservas de tours
+      description: '**Rol:** Admin, Recepcionista y Cliente
+
+
+        Todos los filtros son opcionales.'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ReservaTour'
+                  pagination:
+                    $ref: '#/components/schemas/Paginacion'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '422':
+          $ref: '#/components/responses/E422'
+        '502':
+          $ref: '#/components/responses/E502'
+      parameters:
+      - name: codigo
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: estado
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: cliente_id
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: tour_programado_id
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: cliente
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: tour
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: fecha
+        in: query
+        required: false
+        schema:
+          type: string
+  /reservas-tour/{id}/cancelar:
+    parameters:
+    - *id002
+    patch:
+      tags:
+      - Reservas de tours
+      summary: Cancelar una reserva
+      description: '**Rol:** Admin, Recepcionista y Cliente
+
+
+        Solo reservas PENDIENTE o CONFIRMADA que todavía no han empezado. El cliente solo puede cancelar las suyas.'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema: *id014
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '502':
+          $ref: '#/components/responses/E502'
+  /auth/login:
+    post:
+      tags:
+      - Autenticación
+      summary: Iniciar sesión
+      description: '**Rol:** Pública (sin token)
+
+
+        Devuelve el token de acceso (JWT) y el token de refresco.'
+      security: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token: &id015
+                    type: string
+                  tkRef: *id015
+        '401':
+          $ref: '#/components/responses/E401'
+        '422':
+          $ref: '#/components/responses/E422'
+        '502':
+          $ref: '#/components/responses/E502'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username: *id015
+                password:
+                  type: string
+                  format: password
+              required:
+              - username
+              - password
+              example:
+                username: su_usuario
+                password: Su#Clave2026
+  /auth/registro:
+    post:
+      tags:
+      - Autenticación
+      summary: Crear cuenta de cliente
+      description: '**Rol:** Pública (sin token)
+
+
+        Crea un usuario con rol Cliente. Si el correo o la cédula ya existen, indica que pida la activación en recepción.'
+      security: []
+      responses:
+        '201':
+          description: Cuenta creada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mensaje'
+        '400':
+          $ref: '#/components/responses/E400'
+        '409':
+          $ref: '#/components/responses/E409'
+        '502':
+          $ref: '#/components/responses/E502'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                nombre: *id015
+                apellidos: *id015
+                identificacion: *id015
+                email: *id015
+                telefono: *id015
+                username: *id015
+                password: *id015
+              required:
+              - nombre
+              - apellidos
+              - identificacion
+              - email
+              - username
+              - password
+              example:
+                nombre: María
+                apellidos: Rodríguez Solano
+                identificacion: 7-0123-0456
+                email: maria@correo.com
+                telefono: 8888-1234
+                username: mariarod26
+                password: Maria#2026
+  /auth/refresh-session/{id}:
+    parameters:
+    - *id002
+    patch:
+      tags:
+      - Autenticación
+      summary: Renovar la sesión
+      description: '**Rol:** Admin, Recepcionista y Cliente
+
+
+        Recibe el token de refresco y entrega tokens nuevos.'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  token: *id015
+                  tkRef: *id015
+        '401':
+          $ref: '#/components/responses/E401'
+        '422':
+          $ref: '#/components/responses/E422'
+        '502':
+          $ref: '#/components/responses/E502'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                tkRef: *id015
+              required:
+              - tkRef
+  /auth/cambiar-clave/{id}:
+    parameters:
+    - *id002
+    patch:
+      tags:
+      - Autenticación
+      summary: Cambiar la propia contraseña
+      description: '**Rol:** Admin, Recepcionista y Cliente
+
+
+        Solo sobre el propio usuario; valida la contraseña actual.'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mensaje'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '502':
+          $ref: '#/components/responses/E502'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                actual: *id015
+                nueva: *id015
+              required:
+              - actual
+              - nueva
+  /auth/loggout/{id}:
+    parameters:
+    - *id002
+    delete:
+      tags:
+      - Autenticación
+      summary: Cerrar sesión
+      description: '**Rol:** Admin, Recepcionista y Cliente
+
+
+        Invalida el token de refresco del propio usuario.'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mensaje'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '502':
+          $ref: '#/components/responses/E502'
+  /publico/tipos-habitacion:
+    get:
+      tags:
+      - Sitio público
+      summary: Tipos de habitación activos
+      description: '**Rol:** Pública (sin token)'
+      security: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/TipoPublico'
+        '502':
+          $ref: '#/components/responses/E502'
+  /publico/disponibilidad:
+    get:
+      tags:
+      - Sitio público
+      summary: Tipos de habitación libres por fechas
+      description: '**Rol:** Pública (sin token)
+
+
+        Devuelve los tipos con habitaciones libres y cuántas quedan (máximo 30 noches y 10 huéspedes).'
+      security: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/TipoPublico'
+        '422':
+          $ref: '#/components/responses/E422'
+        '502':
+          $ref: '#/components/responses/E502'
+      parameters:
+      - name: entrada
+        in: query
+        required: true
+        schema: &id016
+          type: string
+          format: date
+          example: '2026-12-05'
+      - name: salida
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+          example: '2026-12-08'
+      - name: huespedes
+        in: query
+        required: true
+        schema:
+          type: integer
+          example: 2
+  /publico/tours:
+    get:
+      tags:
+      - Sitio público
+      summary: Salidas de tours con cupo en los próximos 60 días
+      description: '**Rol:** Pública (sin token)'
+      security: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/TourPublico'
+        '502':
+          $ref: '#/components/responses/E502'
+  /publico/horario:
+    get:
+      tags:
+      - Sitio público
+      summary: Horario de check-in y check-out
+      description: '**Rol:** Pública (sin token)'
+      security: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      checkin:
+                        type: string
+                        example: '14:00'
+                      checkout:
+                        type: string
+                        example: '12:00'
+  /pagos:
+    get:
+      tags:
+      - Pagos
+      summary: Listar pagos
+      description: '**Rol:** Admin y Recepcionista'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Pago'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '502':
+          $ref: '#/components/responses/E502'
+    post:
+      tags:
+      - Pagos
+      summary: Registrar un pago
+      description: '**Rol:** Admin y Recepcionista
+
+
+        Se asocia a una reserva de hospedaje o de tour. En dólares se guarda el tipo de cambio del día. No se permite pagar
+        más del saldo.'
+      security:
+      - bearerAuth: []
+      responses:
+        '201':
+          description: Pago registrado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Pago'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '409':
+          $ref: '#/components/responses/E409'
+        '502':
+          $ref: '#/components/responses/E502'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PagoEntrada'
+  /pagos/{id}:
+    parameters:
+    - *id002
+    get:
+      tags:
+      - Pagos
+      summary: Obtener un pago
+      description: '**Rol:** Admin y Recepcionista'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Pago'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '502':
+          $ref: '#/components/responses/E502'
+  /pagos/filter/{offset}/{limit}:
+    parameters:
+    - *id004
+    - *id005
+    get:
+      tags:
+      - Pagos
+      summary: Filtrar y paginar pagos
+      description: '**Rol:** Admin y Recepcionista'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Pago'
+                  pagination:
+                    $ref: '#/components/schemas/Paginacion'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '422':
+          $ref: '#/components/responses/E422'
+        '502':
+          $ref: '#/components/responses/E502'
+      parameters:
+      - name: metodo
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: referencia
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: moneda
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: fecha
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: registrado_por
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: reserva_habitacion_id
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: reserva_tour_id
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: codigo
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: cliente
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: estado
+        in: query
+        required: false
+        schema:
+          type: string
+  /pagos/{id}/anular:
+    parameters:
+    - *id002
+    patch:
+      tags:
+      - Pagos
+      summary: Anular un pago
+      description: '**Rol:** Admin
+
+
+        Los pagos no se editan ni se borran: se anulan con un motivo y dejan de contar en saldos y reportes.'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Pago'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '502':
+          $ref: '#/components/responses/E502'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                motivo: *id015
+              required:
+              - motivo
+              example:
+                motivo: Monto digitado por error
+  /servicios-incluidos:
+    get:
+      tags:
+      - Servicios incluidos
+      summary: Listar servicios incluidos
+      description: '**Rol:** Admin, Recepcionista y Cliente'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ServicioIncluido'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '502':
+          $ref: '#/components/responses/E502'
+    post:
+      tags:
+      - Servicios incluidos
+      summary: Agregar relación
+      description: '**Rol:** Admin'
+      security:
+      - bearerAuth: []
+      responses:
+        '201':
+          description: Relación creada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/ServicioIncluido'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '409':
+          $ref: '#/components/responses/E409'
+        '502':
+          $ref: '#/components/responses/E502'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ServicioIncluido'
+  /servicios-incluidos/filter/{offset}/{limit}:
+    parameters:
+    - *id004
+    - *id005
+    get:
+      tags:
+      - Servicios incluidos
+      summary: Filtrar y paginar servicios incluidos
+      description: '**Rol:** Admin, Recepcionista y Cliente'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ServicioIncluido'
+                  pagination:
+                    $ref: '#/components/schemas/Paginacion'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '422':
+          $ref: '#/components/responses/E422'
+        '502':
+          $ref: '#/components/responses/E502'
+  /servicios-incluidos/{tipo_habitacion_id}/{servicio_habitacion_id}:
+    parameters:
+    - name: tipo_habitacion_id
+      in: path
+      required: true
+      schema:
+        type: integer
+    - name: servicio_habitacion_id
+      in: path
+      required: true
+      schema:
+        type: integer
+    delete:
+      tags:
+      - Servicios incluidos
+      summary: Quitar relación
+      description: '**Rol:** Admin'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mensaje'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '502':
+          $ref: '#/components/responses/E502'
+  /idiomas-guia:
+    get:
+      tags:
+      - Idiomas por guía
+      summary: Listar idiomas por guía
+      description: '**Rol:** Admin, Recepcionista y Cliente'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/IdiomaGuia'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '502':
+          $ref: '#/components/responses/E502'
+    post:
+      tags:
+      - Idiomas por guía
+      summary: Agregar relación
+      description: '**Rol:** Admin'
+      security:
+      - bearerAuth: []
+      responses:
+        '201':
+          description: Relación creada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    $ref: '#/components/schemas/IdiomaGuia'
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '409':
+          $ref: '#/components/responses/E409'
+        '502':
+          $ref: '#/components/responses/E502'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IdiomaGuia'
+  /idiomas-guia/filter/{offset}/{limit}:
+    parameters:
+    - *id004
+    - *id005
+    get:
+      tags:
+      - Idiomas por guía
+      summary: Filtrar y paginar idiomas por guía
+      description: '**Rol:** Admin, Recepcionista y Cliente'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/IdiomaGuia'
+                  pagination:
+                    $ref: '#/components/schemas/Paginacion'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '422':
+          $ref: '#/components/responses/E422'
+        '502':
+          $ref: '#/components/responses/E502'
+  /idiomas-guia/{guia_id}/{idioma_id}:
+    parameters:
+    - name: guia_id
+      in: path
+      required: true
+      schema:
+        type: integer
+    - name: idioma_id
+      in: path
+      required: true
+      schema:
+        type: integer
+    delete:
+      tags:
+      - Idiomas por guía
+      summary: Quitar relación
+      description: '**Rol:** Admin'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mensaje'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '502':
+          $ref: '#/components/responses/E502'
+  /fotos:
+    post:
+      tags:
+      - Fotos
+      summary: Subir una foto de un tipo de habitación o de un tour
+      description: '**Rol:** Admin
+
+
+        Recibe un archivo JPG, PNG o WEBP de máximo 2 MB en el campo foto, lo guarda en la carpeta resources/fotos
+        de la presentación y devuelve la ruta para enviarla luego en foto_url.'
+      security:
+      - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                foto:
+                  type: string
+                  format: binary
+              required:
+              - foto
+      responses:
+        '201':
+          description: Foto guardada
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      foto_url:
+                        type: string
+                        example: resources/fotos/20261130120000-a1b2c3d4e5f6.jpg
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+  /dashboard:
+    get:
+      tags:
+      - Dashboard y reportes
+      summary: Resumen del día
+      description: '**Rol:** Admin y Recepcionista
+
+
+        Llegadas y salidas de hoy, huéspedes en el hotel, ocupación de los próximos 7 días, cobros, tours del día y saldos
+        por cobrar.'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '502':
+          $ref: '#/components/responses/E502'
+  /reportes/{tipo}:
+    get:
+      tags:
+      - Dashboard y reportes
+      summary: Generar un reporte
+      description: '**Rol:** Admin y Recepcionista'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '422':
+          $ref: '#/components/responses/E422'
+        '502':
+          $ref: '#/components/responses/E502'
+      parameters:
+      - name: tipo
+        in: path
+        required: true
+        schema:
+          type: string
+          enum:
+          - ingresos
+          - ocupacion
+          - reservas
+          - tours
+      - name: desde
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+          example: '2026-11-01'
+      - name: hasta
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+          example: '2026-11-30'
+  /tipo-cambio:
+    get:
+      tags:
+      - Dashboard y reportes
+      summary: Tipo de cambio del dólar (simulado)
+      description: '**Rol:** Admin y Recepcionista'
+      security:
+      - bearerAuth: []
+      responses:
+        '200':
+          description: Operación correcta
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: object
+                    properties:
+                      fecha: *id016
+                      compra: &id017
+                        type: number
+                      venta: *id017
+                      aplicado: *id017
+                      fuente: *id015
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    Error:
+      type: object
+      properties:
+        error:
+          type: string
+          example: Mensaje del error
+    ErroresValidacion:
+      type: object
+      properties:
+        errors:
+          type: object
+          additionalProperties:
+            type: string
+          example:
+            nombre: El nombre es obligatorio.
+    Paginacion:
+      type: object
+      properties:
+        offset:
+          type: integer
+        limit:
+          type: integer
+        total:
+          type: integer
+    Mensaje:
+      type: object
+      properties:
+        message:
+          type: string
+    Rol:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        nombre: *id015
+    RolEntrada:
+      type: object
+      properties:
+        nombre: *id015
+      required:
+      - nombre
+      example:
+        nombre: Recepcionista
+    Usuario:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        rol_id: &id018
+          type: integer
+          minimum: 1
+        nombre: *id015
+        apellidos: *id015
+        identificacion: &id019
+          type: string
+          example: 7-0123-0456
+        email: &id020
+          type: string
+          format: email
+        username: &id021
+          type: string
+          pattern: ^[a-z0-9]{8,16}$
+        password: &id022
+          type: string
+          writeOnly: true
+          description: '8 a 64 caracteres con mayúscula, minúscula, número y #, $, @ o *'
+        telefono: &id023
+          type: string
+          pattern: ^[2-8][0-9]{3}-[0-9]{4}$
+          example: 8888-1234
+        activo: &id024
+          type: integer
+          enum:
+          - 0
+          - 1
+    UsuarioEntrada:
+      type: object
+      properties:
+        rol_id: *id018
+        nombre: *id015
+        apellidos: *id015
+        identificacion: *id019
+        email: *id020
+        username: *id021
+        password: *id022
+        telefono: *id023
+        activo: *id024
+      required:
+      - rol_id
+      - nombre
+      - apellidos
+      - email
+      example:
+        rol_id: 3
+        nombre: María
+        apellidos: Rodríguez Solano
+        identificacion: 7-0123-0456
+        email: maria@correo.com
+        telefono: 8888-1234
+    TipoHabitacion:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        nombre: *id015
+        descripcion: *id015
+        capacidad: *id018
+        precio_noche: *id017
+        foto_url:
+          type: string
+          nullable: true
+          example: resources/suite01.jpeg
+        activo: *id024
+    TipoHabitacionEntrada:
+      type: object
+      properties:
+        nombre: *id015
+        descripcion: *id015
+        capacidad: *id018
+        precio_noche: *id017
+        foto_url:
+          type: string
+          nullable: true
+          example: resources/suite01.jpeg
+        activo: *id024
+      required:
+      - nombre
+      - capacidad
+      - precio_noche
+      example:
+        nombre: Doble
+        descripcion: Dos camas o una matrimonial
+        capacidad: 2
+        precio_noche: 40000
+        activo: 1
+    ServicioHabitacion:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        nombre: *id015
+    ServicioHabitacionEntrada:
+      type: object
+      properties:
+        nombre: *id015
+      required:
+      - nombre
+      example:
+        nombre: Wi-Fi
+    Habitacion:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        tipo_habitacion_id: *id018
+        numero: *id015
+        piso: &id025
+          type: integer
+        estado: &id026
+          type: string
+          enum:
+          - DISPONIBLE
+          - MANTENIMIENTO
+          - FUERA_SERVICIO
+    HabitacionEntrada:
+      type: object
+      properties:
+        tipo_habitacion_id: *id018
+        numero: *id015
+        piso: *id025
+        estado: *id026
+      required:
+      - tipo_habitacion_id
+      - numero
+      - piso
+      example:
+        tipo_habitacion_id: 2
+        numero: '205'
+        piso: 2
+        estado: DISPONIBLE
+    Guia:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        nombre: *id015
+        telefono: &id027
+          type: string
+          example: 8888-1234
+        activo: *id024
+    GuiaEntrada:
+      type: object
+      properties:
+        nombre: *id015
+        telefono: *id027
+        activo: *id024
+      required:
+      - nombre
+      example:
+        nombre: Carlos Brown
+        telefono: 8765-4321
+        activo: 1
+    Idioma:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        nombre: *id015
+    IdiomaEntrada:
+      type: object
+      properties:
+        nombre: *id015
+      required:
+      - nombre
+      example:
+        nombre: Inglés
+    Tour:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        nombre: *id015
+        descripcion: *id015
+        duracion_minutos: *id018
+        precio_persona: *id017
+        cupo_maximo: *id018
+        punto_encuentro: *id015
+        latitud: &id028
+          type: number
+          nullable: true
+        longitud: &id029
+          type: number
+          nullable: true
+        foto_url: &id030
+          type: string
+          nullable: true
+        activo: *id024
+    TourEntrada:
+      type: object
+      properties:
+        nombre: *id015
+        descripcion: *id015
+        duracion_minutos: *id018
+        precio_persona: *id017
+        cupo_maximo: *id018
+        punto_encuentro: *id015
+        latitud: *id028
+        longitud: *id029
+        foto_url: *id030
+        activo: *id024
+      required:
+      - nombre
+      - duracion_minutos
+      - precio_persona
+      - cupo_maximo
+      - punto_encuentro
+      example:
+        nombre: Parque Nacional Cahuita
+        duracion_minutos: 240
+        precio_persona: 18000
+        cupo_maximo: 15
+        punto_encuentro: Entrada Kelly Creek
+        latitud: 9.7376
+        longitud: -82.8414
+        activo: 1
+    TourProgramado:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        tour_id: *id018
+        guia_id: &id031
+          type: integer
+          nullable: true
+        fecha_hora_inicio: &id032
+          type: string
+          example: '2026-12-05 14:00:00'
+        cupo: *id018
+        estado: &id033
+          type: string
+          enum:
+          - PROGRAMADO
+          - EN_CURSO
+          - FINALIZADO
+          - CANCELADO
+    TourProgramadoEntrada:
+      type: object
+      properties:
+        tour_id: *id018
+        guia_id: *id031
+        fecha_hora_inicio: *id032
+        cupo: *id018
+        estado: *id033
+      required:
+      - tour_id
+      - fecha_hora_inicio
+      - cupo
+      example:
+        tour_id: 1
+        guia_id: 2
+        fecha_hora_inicio: '2026-12-06 08:00:00'
+        cupo: 12
+        estado: PROGRAMADO
+    ReservaHabitacion:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        codigo:
+          type: string
+          readOnly: true
+          example: RH-0652
+        cliente_id: *id018
+        habitacion_id: *id018
+        tipo_habitacion_id: &id034
+          type: integer
+          writeOnly: true
+          description: 'Solo el cliente: el sistema asigna una habitación libre de ese tipo'
+        fecha_entrada: *id016
+        fecha_salida: &id035
+          type: string
+          format: date
+          example: '2026-12-08'
+        huespedes: *id018
+        precio_noche:
+          type: number
+          readOnly: true
+        total:
+          type: number
+          readOnly: true
+        estado: &id036
+          type: string
+          enum:
+          - PENDIENTE
+          - CONFIRMADA
+          - EN_CURSO
+          - FINALIZADA
+          - CANCELADA
+        checkin_at: &id037
+          type: string
+          nullable: true
+          example: '2026-12-05 15:12:00'
+        checkout_at: &id038
+          type: string
+          nullable: true
+    ReservaHabitacionEntrada:
+      type: object
+      properties:
+        cliente_id: *id018
+        habitacion_id: *id018
+        tipo_habitacion_id: *id034
+        fecha_entrada: *id016
+        fecha_salida: *id035
+        huespedes: *id018
+        estado: *id036
+        checkin_at: *id037
+        checkout_at: *id038
+      required:
+      - fecha_entrada
+      - fecha_salida
+      - huespedes
+      example:
+        cliente_id: 12
+        habitacion_id: 16
+        fecha_entrada: '2026-12-05'
+        fecha_salida: '2026-12-08'
+        huespedes: 2
+        estado: CONFIRMADA
+    ReservaTour:
+      type: object
+      properties:
+        id:
+          type: integer
+          readOnly: true
+        codigo:
+          type: string
+          readOnly: true
+          example: RT-1379
+        tour_programado_id: *id018
+        cliente_id: *id018
+        personas: *id018
+        precio_persona:
+          type: number
+          readOnly: true
+        total:
+          type: number
+          readOnly: true
+        estado: &id039
+          type: string
+          enum:
+          - PENDIENTE
+          - CONFIRMADA
+          - FINALIZADA
+          - CANCELADA
+    ReservaTourEntrada:
+      type: object
+      properties:
+        tour_programado_id: *id018
+        cliente_id: *id018
+        personas: *id018
+        estado: *id039
+      required:
+      - tour_programado_id
+      - personas
+      example:
+        tour_programado_id: 269
+        cliente_id: 12
+        personas: 2
+        estado: CONFIRMADA
+    TipoPublico:
+      type: object
+      properties:
+        id:
+          type: integer
+        nombre: *id015
+        descripcion: *id015
+        capacidad:
+          type: integer
+        precio_noche: *id017
+        foto_url:
+          type: string
+          nullable: true
+        servicios: *id015
+        libres:
+          type: integer
+          description: Solo en /publico/disponibilidad
+    TourPublico:
+      type: object
+      properties:
+        id:
+          type: integer
+        tour_id:
+          type: integer
+        tour_nombre: *id015
+        descripcion: *id015
+        duracion_minutos:
+          type: integer
+        precio_persona: *id017
+        punto_encuentro: *id015
+        fecha_hora_inicio: *id032
+        cupo:
+          type: integer
+        disponibles:
+          type: integer
+    Pago:
+      type: object
+      properties:
+        id:
+          type: integer
+        reserva_habitacion_id:
+          type: integer
+          nullable: true
+        reserva_tour_id:
+          type: integer
+          nullable: true
+        registrado_por:
+          type: integer
+        monto: *id017
+        moneda:
+          type: string
+          enum:
+          - CRC
+          - USD
+        tipo_cambio: *id017
+        metodo:
+          type: string
+          enum:
+          - EFECTIVO
+          - TARJETA
+          - SINPE
+        referencia:
+          type: string
+          nullable: true
+        pagado_at: *id032
+        estado:
+          type: string
+          enum:
+          - VIGENTE
+          - ANULADO
+    PagoEntrada:
+      type: object
+      properties:
+        reserva_habitacion_id:
+          type: integer
+          nullable: true
+        reserva_tour_id:
+          type: integer
+          nullable: true
+        monto: *id017
+        moneda:
+          type: string
+          enum:
+          - CRC
+          - USD
+        metodo:
+          type: string
+          enum:
+          - EFECTIVO
+          - TARJETA
+          - SINPE
+        referencia:
+          type: string
+          nullable: true
+      required:
+      - monto
+      - moneda
+      - metodo
+      example:
+        reserva_habitacion_id: 652
+        monto: 50000
+        moneda: CRC
+        metodo: SINPE
+        referencia: '12345678'
+    ServicioIncluido:
+      type: object
+      properties:
+        tipo_habitacion_id: *id018
+        servicio_habitacion_id: *id018
+      required:
+      - tipo_habitacion_id
+      - servicio_habitacion_id
+      example:
+        tipo_habitacion_id: 2
+        servicio_habitacion_id: 1
+    IdiomaGuia:
+      type: object
+      properties:
+        guia_id: *id018
+        idioma_id: *id018
+      required:
+      - guia_id
+      - idioma_id
+      example:
+        guia_id: 1
+        idioma_id: 2
+  responses:
+    E400:
+      description: Datos inválidos (errores de validación por campo)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErroresValidacion'
+    E401:
+      description: Token inválido o ausente
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E403:
+      description: El rol no tiene permiso para esta acción
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E404:
+      description: No encontrado
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E409:
+      description: Conflicto con una regla de negocio
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E422:
+      description: Parámetros inválidos
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    E502:
+      description: La capa de datos no está disponible
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'

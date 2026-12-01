@@ -46,19 +46,20 @@ class Reporte {
 
         $nochesRango = (int) (new \DateTimeImmutable($desde))->diff(new \DateTimeImmutable($hasta))->days + 1;
 
-        $filas = array_map(function ($fila) use ($nochesRango) {
+        $tipos = [];
+        foreach ($filas as $fila) {
             $disponibles = (int) $fila->habitaciones * $nochesRango;
             $fila->noches_disponibles = $disponibles;
             $fila->porcentaje = $disponibles > 0 ? round((float) $fila->noches_ocupadas * 100 / $disponibles, 1) : 0;
-            return $fila;
-        }, $filas);
+            $tipos[] = $fila;
+        }
 
         return $this->json($response, ['data' => [
             'reporte' => 'ocupacion',
             'desde' => $desde,
             'hasta' => $hasta,
             'noches_rango' => $nochesRango,
-            'tipos' => $filas,
+            'tipos' => $tipos,
         ]], 200);
     }
 
@@ -95,16 +96,17 @@ class Reporte {
 
         $porGuia = $eloquent->connection()->select('CALL sp_reporte_tours_por_guia(?, ?)', [$desde, $hasta]);
 
-        $calcular = function ($fila) {
+        $toursCalculados = [];
+        foreach ($porTour as $fila) {
             $fila->ocupacion = (int) $fila->cupo > 0 ? round((float) $fila->personas * 100 / (int) $fila->cupo, 1) : 0;
-            return $fila;
-        };
+            $toursCalculados[] = $fila;
+        }
 
         return $this->json($response, ['data' => [
             'reporte' => 'tours',
             'desde' => $desde,
             'hasta' => $hasta,
-            'tours' => array_map($calcular, $porTour),
+            'tours' => $toursCalculados,
             'guias' => $porGuia,
         ]], 200);
     }

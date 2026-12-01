@@ -20,7 +20,8 @@ import { FrmReservaTour } from '../forms/frm-reserva-tour/frm-reserva-tour';
 import { DialogoGeneral } from '../forms/dialogo-general/dialogo-general';
 import { FrmPago } from '../forms/frm-pago/frm-pago';
 import { PagoService } from '../../shared/services/pago-service';
-import { PagoInput } from '../../shared/models/pago-model';
+import { PagoInput, PagoModel } from '../../shared/models/pago-model';
+import { PrintService } from '../../shared/services/print.service';
 
 type FilterForm = {
   codigo: string;
@@ -29,6 +30,11 @@ type FilterForm = {
   fecha: string;
   estado: string;
 };
+
+function dinero(valor: unknown, moneda = 'CRC'): string {
+  const texto = Number(valor ?? 0).toLocaleString('es-CR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(/\s/g, ' ');
+  return (moneda === 'USD' ? '$' : '₡') + texto;
+}
 
 @Component({
   imports: [MatTooltipModule, MatButtonModule, MatIconModule, MatTableModule, MatDialogModule,
@@ -46,6 +52,7 @@ export class ReservaTourComponent implements OnInit {
   private readonly srvAuth = inject(AuthService);
   dialog = inject(MatDialog);
   private readonly srvPago = inject(PagoService);
+  private readonly srvPrint = inject(PrintService);
 
   esAdmin = computed(() => Number(this.srvAuth.userActualS().rol_id) === Roles.Admin);
 
@@ -119,6 +126,44 @@ export class ReservaTourComponent implements OnInit {
           this.alertar('error', this.mensajeError(error, 'No se pudo registrar el pago'));
         },
       });
+    });
+  }
+
+  onComprobante(reserva: ReservaTourModel): void {
+    this.srvPago.deReserva('TOUR', reserva.id!).subscribe({
+      next: (respuesta) => {
+        const pagos = respuesta.data.filter((pago: PagoModel) => pago.estado !== 'ANULADO');
+        const secciones = [{
+          titulo: 'Datos de la reserva',
+          columnas: ['Dato', 'Detalle'],
+          filas: [
+            ['Cliente', `${reserva.cliente_nombre ?? ''} ${reserva.cliente_apellidos ?? ''}`],
+            ['Identificación', reserva.cliente_identificacion ?? ''],
+            ['Tour', reserva.tour_nombre ?? ''],
+            ['Salida', this.aFecha(reserva.fecha_hora_inicio)?.toLocaleString('es-CR', { dateStyle: 'short', timeStyle: 'short' }) ?? ''],
+            ['Personas', String(reserva.personas)],
+            ['Estado', this.estado(reserva.estado).texto],
+          ],
+        }];
+        if (pagos.length > 0) {
+          secciones.push({
+            titulo: 'Pagos registrados',
+            columnas: ['Fecha', 'Método', 'Referencia', 'Monto'],
+            filas: pagos.map((pago: PagoModel) => [
+              this.aFecha(pago.pagado_at)?.toLocaleDateString('es-CR') ?? '', pago.metodo, pago.referencia ?? '', dinero(pago.monto, pago.moneda)]),
+          });
+        }
+        this.srvPrint.imprimir({
+          titulo: 'Comprobante de reserva',
+          subtitulo: `Reserva ${reserva.codigo ?? ''}`,
+          resumen: [`Total: ${dinero(reserva.total)}`, `Pagado: ${dinero(reserva.pagado)}`, `Saldo: ${dinero(this.saldo(reserva))}`],
+          secciones,
+          archivo: `comprobante-${reserva.codigo ?? reserva.id}`,
+        }, true);
+      },
+      error: (error: HttpErrorResponse) => {
+        this.alertar('error', this.mensajeError(error, 'No se pudo generar el comprobante'));
+      },
     });
   }
 

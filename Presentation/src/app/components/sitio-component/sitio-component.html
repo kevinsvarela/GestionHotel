@@ -1,0 +1,65 @@
+<div class="sitio">
+  <header class="barra">
+    <a routerLink="/" class="marca">
+      <img src="resources/logo-simplificado.png" alt="" class="logo-marca">
+      <span>Hotel Caribe</span>
+    </a>
+
+    <nav class="enlaces">
+      <button type="button" (click)="irA('habitaciones')">Habitaciones</button>
+      <button type="button" (click)="irA('tours')">Tours</button>
+      <button type="button" (click)="irA('contacto')">Contacto</button>
+      @if (esCliente()) {
+        <a routerLink="/mis-reservas" routerLinkActive="activo">Mis reservas</a>
+      }
+    </nav>
+
+    <div class="cuenta">
+      @if (esCliente()) {
+        <button type="button" class="boton-borde" [matMenuTriggerFor]="menuCuenta">
+          <mat-icon>account_circle</mat-icon>{{ srvAuth.userActualS().username }}
+        </button>
+        <mat-menu #menuCuenta="matMenu">
+          <button mat-menu-item routerLink="/mis-reservas"><mat-icon>event_note</mat-icon>Mis reservas</button>
+          <button mat-menu-item (click)="cambiarClave()"><mat-icon>key</mat-icon>Cambiar contraseña</button>
+          <mat-divider></mat-divider>
+          <button mat-menu-item (click)="cerrarSesion()"><mat-icon>logout</mat-icon>Cerrar sesión</button>
+        </mat-menu>
+      } @else if (esPersonal()) {
+        <a routerLink="/home" class="boton-borde"><mat-icon>dashboard</mat-icon>Ir al sistema</a>
+      } @else {
+        <button type="button" class="boton-borde" (click)="iniciarSesion()">Iniciar sesión</button>
+        <button type="button" class="boton-lleno" (click)="crearCuenta()">Crear cuenta</button>
+      }
+    </div>
+  </header>
+
+  <main>
+    <router-outlet />
+  </main>
+
+  <footer id="contacto" class="pie">
+    <div class="pie-columnas">
+      <div>
+        <div class="marca pie-marca"><img src="resources/logo-simplificado.png" alt="" class="logo-marca"><span>Hotel Caribe</span></div>
+        <p>Su descanso frente al mar Caribe de Costa Rica.</p>
+      </div>
+      <div>
+        <h3>Contacto</h3>
+        <p><mat-icon>place</mat-icon>Limón, Costa Rica</p>
+        <p><mat-icon>call</mat-icon>2758-0000</p>
+        <p><mat-icon>mail</mat-icon>reservas&#64;hotelcaribe.cr</p>
+      </div>
+      <div>
+        <h3>Reservas</h3>
+        <p><mat-icon>login</mat-icon>Check-in desde las {{ srvHorario.checkinTexto() }}</p>
+        <p><mat-icon>logout</mat-icon>Check-out hasta las {{ srvHorario.checkoutTexto() }}</p>
+        <p><mat-icon>payments</mat-icon>Pago en el hotel: efectivo, tarjeta o SINPE Móvil</p>
+      </div>
+    </div>
+    <div class="pie-final">
+      <span>© {{ anio }} Hotel Caribe</span>
+      <a routerLink="/login">Acceso del personal</a>
+    </div>
+  </footer>
+</div>

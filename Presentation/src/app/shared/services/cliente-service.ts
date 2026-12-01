@@ -78,4 +78,8 @@ export class ClienteService {
   eliminar(id: number) {
     return this.http.delete<any>(`${_SERVIDOR}/usuarios/${id}`);
   }
+
+  cambiarClave(id: number, password: string) {
+    return this.http.put<any>(`${_SERVIDOR}/usuarios/${id}`, { password });
+  }
 }

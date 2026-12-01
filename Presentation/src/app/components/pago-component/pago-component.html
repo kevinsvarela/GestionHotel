@@ -119,6 +119,10 @@
         <th mat-header-cell *matHeaderCellDef> Acciones </th>
         <td mat-cell *matCellDef="let pago">
           <div class="acciones">
+            <button mat-icon-button class="accion accion-info" matTooltip="Descargar recibo" aria-label="Descargar recibo"
+              (click)="onRecibo(pago)">
+              <mat-icon>receipt_long</mat-icon>
+            </button>
             @if (esAdmin() && pago.estado !== 'ANULADO') {
               <button mat-icon-button class="accion accion-borrar" matTooltip="Anular pago" aria-label="Anular pago"
                 (click)="onAnular(pago)">

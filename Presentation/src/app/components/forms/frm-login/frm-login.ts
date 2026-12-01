@@ -12,6 +12,7 @@ import { DialogoGeneral } from '../dialogo-general/dialogo-general';
 import { AuthService } from '../../../shared/services/auth-service';
 import { Router } from '@angular/router';
 import { Roles } from '../../../shared/models/roles';
+import { FrmRegistro } from '../frm-registro/frm-registro';
 
 @Component({
   selector: 'app-frm-login',
@@ -61,14 +62,12 @@ loggin(datos : LoginForm) {
          next: (res) => {
            this.cargando.set(false);
            if (res && res != 401) {
-             if (Number(this.srvAuth.userActualS().rol_id) === Roles.Cliente) {
-               this.srvAuth.loggout();
-               this.mensajeError.set('Este usuario no tiene acceso al sistema administrativo');
-               this.mostrarError.set(true);
-               return;
-             }
              this.dialogRef.close(true);
-             this.router.navigate(['/home']);
+             if (Number(this.srvAuth.userActualS().rol_id) === Roles.Cliente) {
+               this.router.navigateByUrl(this.destinoCliente());
+             } else {
+               this.router.navigate(['/home']);
+             }
            }else{
               this.mensajeError.set('Usuario o contraseña incorrecto');
               this.mostrarError.set(true);
@@ -82,18 +81,45 @@ loggin(datos : LoginForm) {
        })
  }
 
+ crearCuenta(): void {
+   this.dialog.open<FrmRegistro, unknown, boolean | undefined>(FrmRegistro, {
+     width: '92vw',
+     maxWidth: '36rem',
+     panelClass: 'dialogo-hotel',
+     autoFocus: false,
+     disableClose: true,
+   }).afterClosed().subscribe((creada) => {
+     if (creada === true) {
+       this.dialogRef.close(true);
+       this.router.navigateByUrl(this.destinoCliente());
+     }
+   });
+ }
+
+ volverAlSitio(): void {
+   this.dialogRef.close(false);
+   this.router.navigate(['/']);
+ }
+
+ private destinoCliente(): string {
+   const volver = this.router.parseUrl(this.router.url).queryParams['volver'];
+   return typeof volver === 'string' && volver.startsWith('/') && !volver.startsWith('//') && !volver.startsWith('/login')
+     ? volver
+     : '/';
+ }
+
  revisarMayusculas(evento: KeyboardEvent): void {
    this.bloqMayus.set(evento.getModifierState?.('CapsLock') ?? false);
  }
 
- //Sistema interno: la contraseña la restablece el administrador desde Usuarios
+ //La contraseña la restablece recepción (clientes) o el administrador desde Usuarios (personal)
  olvidoPassword(): void {
    this.dialog.open(DialogoGeneral, {
      width: '90vw',
      maxWidth: '24rem',
      data: {
        icono: 'lock_reset',
-       texto: 'Comuníquese con el administrador del sistema para que restablezca su contraseña.\n\nPor seguridad, el hotel no envía contraseñas por correo.',
+       texto: 'Si es huésped del hotel, llame a recepción al 2758-0000 o escriba a reservas@hotelcaribe.cr y le ayudarán a restablecer su contraseña.\n\nSi es parte del personal, comuníquese con el administrador del sistema.\n\nPor seguridad, el hotel no envía contraseñas por correo.',
        textoAceptar: ' Entendido ',
      },
    });

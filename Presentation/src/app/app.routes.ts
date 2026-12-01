@@ -7,7 +7,6 @@ const personal = [Roles.Admin, Roles.Recepcionista];
 const soloAdmin = [Roles.Admin];
 
 export const routes: Routes = [
-  { path: '', redirectTo: 'home', pathMatch: 'full'},
   { path: 'login',
     loadComponent: () => import('./components/login-component/login-component')
       .then(m => m.LoginComponent)
@@ -91,6 +90,24 @@ export const routes: Routes = [
     canActivate: [authGuard], data: {roles: personal},
     loadComponent: () => import('./components/reporte-component/reporte-component')
       .then(m => m.ReporteComponent)
+  },
+
+  //Sitio web del hotel para los clientes (sin el menú del personal)
+  { path: '',
+    data: {sitio: true},
+    loadComponent: () => import('./components/sitio-component/sitio-component')
+      .then(m => m.SitioComponent),
+    children: [
+      { path: '', pathMatch: 'full',
+        loadComponent: () => import('./components/portada-component/portada-component')
+          .then(m => m.PortadaComponent)
+      },
+      { path: 'mis-reservas',
+        canActivate: [authGuard], data: {roles: [Roles.Cliente]},
+        loadComponent: () => import('./components/mis-reservas-component/mis-reservas-component')
+          .then(m => m.MisReservasComponent)
+      },
+    ]
   },
 
   { path: '403',

@@ -19,7 +19,7 @@ class TipoHabitacion {
         $this->container->get('eloquent');
         if(isset($args['id'])){
             $tipoHabitacion = TipoHabitacionModel::query()
-                ->select(['id', 'nombre', 'descripcion', 'capacidad', 'precio_noche', 'activo'])
+                ->select(['id', 'nombre', 'descripcion', 'capacidad', 'precio_noche', 'foto_url', 'activo'])
                 ->find($args['id']);
  
             if ($tipoHabitacion === null) {
@@ -30,7 +30,7 @@ class TipoHabitacion {
         }
  
         $tiposHabitacion = TipoHabitacionModel::query()
-                ->select(['id', 'nombre', 'descripcion', 'capacidad', 'precio_noche', 'activo'])
+                ->select(['id', 'nombre', 'descripcion', 'capacidad', 'precio_noche', 'foto_url', 'activo'])
                 ->get()
                 ->toArray();
             return $this->json($response, ['data' => $tiposHabitacion], 200);
@@ -46,6 +46,7 @@ class TipoHabitacion {
         $descripcion = isset($data['descripcion']) ? trim((string) $data['descripcion']) : null;
         $capacidad = filter_var($data['capacidad'] ?? '', FILTER_VALIDATE_INT);
         $precioNoche = $data['precio_noche'] ?? '';
+        $fotoUrl = isset($data['foto_url']) ? trim((string) $data['foto_url']) : null;
         $activo = filter_var($data['activo'] ?? 1, FILTER_VALIDATE_INT);
  
         if ($nombre === '' || mb_strlen($nombre) > 60) {
@@ -63,6 +64,12 @@ class TipoHabitacion {
         if (!is_numeric($precioNoche) || $precioNoche <= 0) {
             $errors['precio_noche'] = 'Es obligatorio, debe ser numérico y mayor a 0.';
         }
+        if ($fotoUrl !== null && mb_strlen($fotoUrl) > 255) {
+            $errors['foto_url'] = 'Debe tener máximo 255 caracteres.';
+        }
+        if ($fotoUrl !== null && $fotoUrl === '') {
+            $fotoUrl = null;
+        }
         if ($activo === false || $activo < 0 || $activo > 1) {
             $errors['activo'] = 'Debe ser 0 o 1.';
         }
@@ -78,6 +85,7 @@ class TipoHabitacion {
                 'descripcion' => $descripcion,
                 'capacidad' => $capacidad,
                 'precio_noche' => $precioNoche,
+                'foto_url' => $fotoUrl,
                 'activo' => $activo,
             ]);
         } catch (QueryException $exception) {
@@ -116,6 +124,7 @@ class TipoHabitacion {
                 'descripcion',
                 'capacidad',
                 'precio_noche',
+                'foto_url',
                 'activo'
             ]);
 
@@ -190,6 +199,14 @@ class TipoHabitacion {
                     return $this->json($response, ['error' => 'Precio por noche inválido.'], 422);
                 }
                 $tipoHabitacion->precio_noche = $precioNoche;
+            }
+
+            if (isset($data['foto_url'])) {
+                $fotoUrl = trim((string) $data['foto_url']);
+                if (mb_strlen($fotoUrl) > 255) {
+                    return $this->json($response, ['error' => 'URL de la foto inválida.'], 422);
+                }
+                $tipoHabitacion->foto_url = $fotoUrl === '' ? null : $fotoUrl;
             }
 
             if (isset($data['activo'])) {

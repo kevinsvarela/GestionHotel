@@ -20,7 +20,9 @@ import { FrmReserva } from '../forms/frm-reserva/frm-reserva';
 import { DialogoGeneral } from '../forms/dialogo-general/dialogo-general';
 import { FrmPago } from '../forms/frm-pago/frm-pago';
 import { PagoService } from '../../shared/services/pago-service';
-import { PagoInput } from '../../shared/models/pago-model';
+import { PagoInput, PagoModel } from '../../shared/models/pago-model';
+import { PrintService } from '../../shared/services/print.service';
+import { HorarioService } from '../../shared/services/horario-service';
 
 type FilterForm = {
   codigo: string;
@@ -33,6 +35,11 @@ function ahora(): string {
   const fecha = new Date();
   const dos = (n: number) => String(n).padStart(2, '0');
   return `${fecha.getFullYear()}-${dos(fecha.getMonth() + 1)}-${dos(fecha.getDate())} ${dos(fecha.getHours())}:${dos(fecha.getMinutes())}:${dos(fecha.getSeconds())}`;
+}
+
+function dinero(valor: unknown, moneda = 'CRC'): string {
+  const texto = Number(valor ?? 0).toLocaleString('es-CR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(/\s/g, ' ');
+  return (moneda === 'USD' ? '$' : '₡') + texto;
 }
 
 @Component({
@@ -51,6 +58,8 @@ export class ReservaComponent implements OnInit {
   private readonly srvAuth = inject(AuthService);
   dialog = inject(MatDialog);
   private readonly srvPago = inject(PagoService);
+  private readonly srvPrint = inject(PrintService);
+  private readonly srvHorario = inject(HorarioService);
 
   esAdmin = computed(() => Number(this.srvAuth.userActualS().rol_id) === Roles.Admin);
 
@@ -158,6 +167,46 @@ export class ReservaComponent implements OnInit {
     });
   }
 
+  onComprobante(reserva: ReservaHabitacionModel): void {
+    this.srvPago.deReserva('HABITACION', reserva.id!).subscribe({
+      next: (respuesta) => {
+        const pagos = respuesta.data.filter((pago: PagoModel) => pago.estado !== 'ANULADO');
+        const secciones = [{
+          titulo: 'Datos de la reserva',
+          columnas: ['Dato', 'Detalle'],
+          filas: [
+            ['Cliente', `${reserva.cliente_nombre ?? ''} ${reserva.cliente_apellidos ?? ''}`],
+            ['Identificación', reserva.cliente_identificacion ?? ''],
+            ['Habitación', `${reserva.habitacion_numero ?? ''} · ${reserva.tipo_habitacion_nombre ?? ''}`],
+            ['Entrada', this.aFecha(reserva.fecha_entrada).toLocaleDateString('es-CR')],
+            ['Salida', this.aFecha(reserva.fecha_salida).toLocaleDateString('es-CR')],
+            ['Noches', String(this.noches(reserva))],
+            ['Huéspedes', String(reserva.huespedes)],
+            ['Estado', this.estado(reserva.estado).texto],
+          ],
+        }];
+        if (pagos.length > 0) {
+          secciones.push({
+            titulo: 'Pagos registrados',
+            columnas: ['Fecha', 'Método', 'Referencia', 'Monto'],
+            filas: pagos.map((pago: PagoModel) => [
+              this.aFecha(pago.pagado_at).toLocaleDateString('es-CR'), pago.metodo, pago.referencia ?? '', dinero(pago.monto, pago.moneda)]),
+          });
+        }
+        this.srvPrint.imprimir({
+          titulo: 'Comprobante de reserva',
+          subtitulo: `Reserva ${reserva.codigo ?? ''}`,
+          resumen: [`Total: ${dinero(reserva.total)}`, `Pagado: ${dinero(reserva.pagado)}`, `Saldo: ${dinero(this.saldo(reserva))}`],
+          secciones,
+          archivo: `comprobante-${reserva.codigo ?? reserva.id}`,
+        }, true);
+      },
+      error: (error: HttpErrorResponse) => {
+        this.alertar('error', this.mensajeError(error, 'No se pudo generar el comprobante'));
+      },
+    });
+  }
+
   private alertar(icono: string, mensaje: string) {
     return this.dialog.open(DialogoGeneral, {
       width: '30vw',
@@ -254,8 +303,15 @@ export class ReservaComponent implements OnInit {
     this.srvReserva.buscarPorId(id);
   }
 
+  onConfirmar(reserva: ReservaHabitacionModel): void {
+    this.actualizarEstado(reserva, { estado: 'CONFIRMADA' }, 'Reserva confirmada');
+  }
+
   onCheckin(reserva: ReservaHabitacionModel): void {
-    this.confirmar('login', `¿Registrar la llegada de ${reserva.cliente_nombre} ${reserva.cliente_apellidos} a la habitación ${reserva.habitacion_numero}?`, ' Hacer check-in ')
+    const aviso = this.srvHorario.llegadaAnticipada(reserva.fecha_entrada, new Date())
+      ? `\nEs una llegada anticipada: el check-in es desde las ${this.srvHorario.checkinTexto()}.`
+      : '';
+    this.confirmar('login', `¿Registrar la llegada de ${reserva.cliente_nombre} ${reserva.cliente_apellidos} a la habitación ${reserva.habitacion_numero}?${aviso}`, ' Hacer check-in ')
       .subscribe((confirmado) => {
         if (confirmado === true) {
           this.actualizarEstado(reserva, { estado: 'EN_CURSO', checkin_at: ahora() }, 'Check-in registrado');
@@ -264,7 +320,10 @@ export class ReservaComponent implements OnInit {
   }
 
   onCheckout(reserva: ReservaHabitacionModel): void {
-    this.confirmar('logout', `¿Registrar la salida de ${reserva.cliente_nombre} ${reserva.cliente_apellidos} de la habitación ${reserva.habitacion_numero}?`, ' Hacer check-out ')
+    const aviso = this.srvHorario.salidaTardia(reserva.fecha_salida, new Date())
+      ? `\nEs una salida tardía: el check-out es hasta las ${this.srvHorario.checkoutTexto()}.`
+      : '';
+    this.confirmar('logout', `¿Registrar la salida de ${reserva.cliente_nombre} ${reserva.cliente_apellidos} de la habitación ${reserva.habitacion_numero}?${aviso}`, ' Hacer check-out ')
       .subscribe((confirmado) => {
         if (confirmado === true) {
           this.actualizarEstado(reserva, { estado: 'FINALIZADA', checkout_at: ahora() }, 'Check-out registrado');

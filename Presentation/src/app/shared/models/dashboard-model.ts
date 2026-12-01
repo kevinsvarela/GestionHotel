@@ -10,6 +10,8 @@ export interface MovimientoHabitacion {
   fecha_entrada?: string;
   fecha_salida?: string;
   estado: string;
+  checkin_at?: string | null;
+  checkout_at?: string | null;
   total: Numero;
   pagado: Numero;
 }
