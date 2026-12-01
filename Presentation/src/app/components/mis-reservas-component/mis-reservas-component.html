@@ -54,6 +54,7 @@
           </div>
           <div class="acciones-reserva">
             <span class="estado" [class]="estado(reserva.estado).clase">{{ estado(reserva.estado).texto }}</span>
+            <button type="button" class="boton-borde" (click)="comprobanteHospedaje(reserva)"><mat-icon>receipt_long</mat-icon>Comprobante</button>
             @if (puedeCancelarHospedaje(reserva)) {
               <button type="button" class="boton-borde" (click)="cancelarHospedaje(reserva)"><mat-icon>event_busy</mat-icon>Cancelar</button>
             }
@@ -91,6 +92,7 @@
           </div>
           <div class="acciones-reserva">
             <span class="estado" [class]="estado(reserva.estado).clase">{{ estado(reserva.estado).texto }}</span>
+            <button type="button" class="boton-borde" (click)="comprobanteTour(reserva)"><mat-icon>receipt_long</mat-icon>Comprobante</button>
             @if (puedeCancelarTour(reserva)) {
               <button type="button" class="boton-borde" (click)="cancelarTour(reserva)"><mat-icon>event_busy</mat-icon>Cancelar</button>
             }

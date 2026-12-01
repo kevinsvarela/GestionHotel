@@ -16,6 +16,7 @@ export interface DocumentoReporte {
   resumen: string[];
   secciones: SeccionReporte[];
   archivo?: string;
+  marca?: string;
 }
 
 type DocumentoConTabla = jsPDF & { lastAutoTable?: { finalY: number } };
@@ -64,7 +65,7 @@ export class PrintService {
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(10);
     doc.setTextColor(...VERDE);
-    doc.text('Gestión Hotel', margen, 28);
+    doc.text(reporte.marca ?? 'Gestión Hotel', margen, 28);
 
     doc.setFontSize(16);
     doc.setTextColor(...TEXTO);

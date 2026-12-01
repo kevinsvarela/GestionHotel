@@ -10,6 +10,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { SitioService } from '../../shared/services/sitio-service';
 import { AuthService } from '../../shared/services/auth-service';
 import { HorarioService } from '../../shared/services/horario-service';
+import { PrintService } from '../../shared/services/print.service';
 import { ReservaHabitacionModel } from '../../shared/models/reserva-habitacion-model';
 import { ReservaTourModel } from '../../shared/models/reserva-tour-model';
 import { DialogoGeneral } from '../forms/dialogo-general/dialogo-general';
@@ -22,6 +23,11 @@ const ESTADOS: Record<string, { texto: string; clase: string }> = {
   FINALIZADA: { texto: 'Finalizada', clase: 'estado-gris' },
   CANCELADA: { texto: 'Cancelada', clase: 'estado-rojo' },
 };
+
+function dinero(valor: unknown): string {
+  const texto = Number(valor ?? 0).toLocaleString('es-CR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(/\s/g, ' ');
+  return '₡' + texto;
+}
 
 function aFecha(valor: string | undefined): Date {
   const texto = valor ?? '';
@@ -39,6 +45,7 @@ export class MisReservasComponent implements OnInit {
   readonly srvAuth = inject(AuthService);
   readonly srvHorario = inject(HorarioService);
   private readonly dialog = inject(MatDialog);
+  private readonly srvPrint = inject(PrintService);
 
   readonly hospedajes = computed(() => this.srvSitio.misHospedajes.hasValue() ? this.srvSitio.misHospedajes.value().data : []);
   readonly tours = computed(() => this.srvSitio.misTours.hasValue() ? this.srvSitio.misTours.value().data : []);
@@ -88,6 +95,42 @@ export class MisReservasComponent implements OnInit {
   cancelarTour(reserva: ReservaTourModel): void {
     this.confirmarCancelacion(`¿Cancelar la reserva ${reserva.codigo} del tour ${reserva.tour_nombre}?`,
       () => this.srvSitio.cancelarTour(reserva.id!));
+  }
+
+  comprobanteHospedaje(reserva: ReservaHabitacionModel): void {
+    const asignada = reserva.estado === 'CONFIRMADA' || reserva.estado === 'EN_CURSO' || reserva.estado === 'FINALIZADA';
+    this.descargarComprobante(reserva, [
+      ['Cliente', `${reserva.cliente_nombre ?? ''} ${reserva.cliente_apellidos ?? ''}`],
+      ['Identificación', reserva.cliente_identificacion ?? ''],
+      ['Habitación', asignada ? `${reserva.habitacion_numero ?? ''} · ${reserva.tipo_habitacion_nombre ?? ''}` : reserva.tipo_habitacion_nombre ?? ''],
+      ['Entrada', `${aFecha(reserva.fecha_entrada).toLocaleDateString('es-CR')} desde las ${this.srvHorario.checkinTexto()}`],
+      ['Salida', `${aFecha(reserva.fecha_salida).toLocaleDateString('es-CR')} hasta las ${this.srvHorario.checkoutTexto()}`],
+      ['Noches', String(this.noches(reserva))],
+      ['Huéspedes', String(reserva.huespedes)],
+      ['Estado', this.estado(reserva.estado).texto],
+    ]);
+  }
+
+  comprobanteTour(reserva: ReservaTourModel): void {
+    this.descargarComprobante(reserva, [
+      ['Cliente', `${reserva.cliente_nombre ?? ''} ${reserva.cliente_apellidos ?? ''}`],
+      ['Identificación', reserva.cliente_identificacion ?? ''],
+      ['Tour', reserva.tour_nombre ?? ''],
+      ['Salida', aFecha(reserva.fecha_hora_inicio).toLocaleString('es-CR', { dateStyle: 'short', timeStyle: 'short' })],
+      ['Personas', String(reserva.personas)],
+      ['Estado', this.estado(reserva.estado).texto],
+    ]);
+  }
+
+  private descargarComprobante(reserva: ReservaHabitacionModel | ReservaTourModel, filas: string[][]): void {
+    this.srvPrint.imprimir({
+      titulo: 'Comprobante de reserva',
+      subtitulo: `Reserva ${reserva.codigo ?? ''}`,
+      resumen: [`Total: ${dinero(reserva.total)}`, `Pagado: ${dinero(reserva.pagado)}`, `Saldo: ${dinero(this.saldo(reserva))}`],
+      secciones: [{ titulo: 'Datos de la reserva', columnas: ['Dato', 'Detalle'], filas }],
+      archivo: `comprobante-${reserva.codigo ?? reserva.id}`,
+      marca: 'Hotel Caribe',
+    }, true);
   }
 
   private confirmarCancelacion(texto: string, cancelar: () => Observable<unknown>): void {
