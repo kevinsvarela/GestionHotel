@@ -112,14 +112,14 @@ loggin(datos : LoginForm) {
    this.bloqMayus.set(evento.getModifierState?.('CapsLock') ?? false);
  }
 
- //Sistema interno: la contraseña la restablece el administrador desde Usuarios
+ //La contraseña la restablece recepción (clientes) o el administrador desde Usuarios (personal)
  olvidoPassword(): void {
    this.dialog.open(DialogoGeneral, {
      width: '90vw',
      maxWidth: '24rem',
      data: {
        icono: 'lock_reset',
-       texto: 'Comuníquese con el administrador del sistema para que restablezca su contraseña.\n\nPor seguridad, el hotel no envía contraseñas por correo.',
+       texto: 'Si es huésped del hotel, llame a recepción al 2758-0000 o escriba a reservas@hotelcaribe.cr y le ayudarán a restablecer su contraseña.\n\nSi es parte del personal, comuníquese con el administrador del sistema.\n\nPor seguridad, el hotel no envía contraseñas por correo.',
        textoAceptar: ' Entendido ',
      },
    });
