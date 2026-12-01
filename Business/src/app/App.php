@@ -52,7 +52,7 @@ $app->add(function (Request $request, RequestHandler $handler) use ($app): Respo
 	$origin = $request->getHeaderLine('Origin');
 	#Orígenes permitidos separados por coma: navegador (ng serve) y la app de Android con Capacitor
 	$allowedOrigins = array_map('trim', explode(',',
-		$_ENV['CORS_ALLOWED_ORIGIN'] ?? 'http://localhost:4200,https://localhost,http://localhost,capacitor://localhost'));
+		$_ENV['CORS_ALLOWED_ORIGINS'] ?? $_ENV['CORS_ALLOWED_ORIGIN'] ?? 'http://localhost:4200,https://localhost,http://localhost,capacitor://localhost'));
 	$permitido = in_array($origin, $allowedOrigins, true);
 
 	if ($request->getMethod() === 'OPTIONS' && $permitido) {
