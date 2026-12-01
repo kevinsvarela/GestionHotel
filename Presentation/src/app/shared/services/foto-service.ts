@@ -1,0 +1,31 @@
+import { inject, Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { map, Observable } from 'rxjs';
+import { environment } from '../../../environments/environment';
+
+const _SERVIDOR = environment.servidor;
+
+export const TIPOS_FOTO = ['image/jpeg', 'image/png', 'image/webp'];
+export const TAMANO_MAXIMO_FOTO = 2 * 1024 * 1024;
+
+@Injectable({ providedIn: 'root' })
+export class FotoService {
+  private readonly http = inject(HttpClient);
+
+  subir(archivo: File): Observable<string> {
+    const datos = new FormData();
+    datos.append('foto', archivo);
+    return this.http.post<{ data: { foto_url: string } }>(`${_SERVIDOR}/fotos`, datos)
+      .pipe(map((respuesta) => respuesta.data.foto_url));
+  }
+
+  validar(archivo: File): string {
+    if (!TIPOS_FOTO.includes(archivo.type)) {
+      return 'La foto debe ser JPG, PNG o WEBP';
+    }
+    if (archivo.size > TAMANO_MAXIMO_FOTO) {
+      return 'La foto debe pesar máximo 2 MB';
+    }
+    return '';
+  }
+}

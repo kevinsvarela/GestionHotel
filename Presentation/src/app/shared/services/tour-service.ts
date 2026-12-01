@@ -1,6 +1,8 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { HttpClient, httpResource } from '@angular/common/http';
-import { TourInput, TourModel } from '../models/tour-model';
+import { of, switchMap } from 'rxjs';
+import { TourConFoto, TourModel } from '../models/tour-model';
+import { FotoService } from './foto-service';
 import { environment } from '../../../environments/environment';
 
 type ParametrosTour = Record<string, string | number | boolean>;
@@ -22,6 +24,7 @@ interface RespuestaTour {
 @Injectable({ providedIn: 'root' })
 export class TourService {
   private readonly http = inject(HttpClient);
+  private readonly srvFoto = inject(FotoService);
   private readonly parametros = signal<ParametrosTour | null>(null);
   private readonly tourId = signal<number | null>(null);
   readonly offset = signal(0);
@@ -60,12 +63,19 @@ export class TourService {
     this.tourId.set(id);
   }
 
-  guardar(datos: TourInput, id?: number) {
-    if (id !== undefined) {
-      return this.http.put<any>(`${_SERVIDOR}/tours/${id}`, datos);
-    } else {
-      return this.http.post<any>(`${_SERVIDOR}/tours`, datos);
-    }
+  guardar(datos: TourConFoto, id?: number) {
+    const foto = datos.archivo !== null ? this.srvFoto.subir(datos.archivo) : of(datos.tour.foto_url);
+
+    return foto.pipe(
+      switchMap((fotoUrl) => {
+        const tour = { ...datos.tour, foto_url: fotoUrl };
+        if (id !== undefined) {
+          return this.http.put<any>(`${_SERVIDOR}/tours/${id}`, tour);
+        } else {
+          return this.http.post<any>(`${_SERVIDOR}/tours`, tour);
+        }
+      })
+    );
   }
 
   eliminar(id: number) {

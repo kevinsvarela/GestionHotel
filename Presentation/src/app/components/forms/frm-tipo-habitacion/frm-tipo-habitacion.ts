@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -10,6 +10,7 @@ import {
 } from '@angular/forms/signals';
 import { TipoConServicios, TipoHabitacionInput, TipoHabitacionModel } from '../../../shared/models/tipo-habitacion-model';
 import { ServicioHabitacionService } from '../../../shared/services/servicio-habitacion-service';
+import { FotoService } from '../../../shared/services/foto-service';
 
 interface TipoDialogData {
   title: string;
@@ -34,6 +35,7 @@ export class FrmTipoHabitacion implements OnInit {
   readonly dialogRef = inject(MatDialogRef<FrmTipoHabitacion, TipoConServicios | false | undefined>);
   private readonly data = inject<TipoDialogData>(MAT_DIALOG_DATA);
   readonly srvServicio = inject(ServicioHabitacionService);
+  private readonly srvFoto = inject(FotoService);
   readonly soloLectura = this.data.info === true;
 
   objTipo = signal<TipoForm>({
@@ -41,9 +43,38 @@ export class FrmTipoHabitacion implements OnInit {
     descripcion: '',
     capacidad: 1,
     precio_noche: 0,
+    foto_url: '',
     servicios: [],
     activo: 1,
   });
+
+  readonly archivo = signal<File | null>(null);
+  readonly vistaPrevia = signal('');
+  readonly errorFoto = signal('');
+  readonly fotoMostrada = computed(() => this.vistaPrevia() !== '' ? this.vistaPrevia() : this.objTipo().foto_url);
+
+  elegirFoto(evento: Event): void {
+    const entrada = evento.target as HTMLInputElement;
+    const archivo = entrada.files?.[0] ?? null;
+    entrada.value = '';
+    if (archivo === null) {
+      return;
+    }
+    const error = this.srvFoto.validar(archivo);
+    this.errorFoto.set(error);
+    if (error !== '') {
+      return;
+    }
+    this.archivo.set(archivo);
+    this.vistaPrevia.set(URL.createObjectURL(archivo));
+  }
+
+  quitarFoto(): void {
+    this.archivo.set(null);
+    this.vistaPrevia.set('');
+    this.errorFoto.set('');
+    this.objTipo.update((datos) => ({ ...datos, foto_url: '' }));
+  }
 
   frmTipo = form(this.objTipo, (s) => {
     disabled(s, () => this.soloLectura);
@@ -90,9 +121,11 @@ export class FrmTipoHabitacion implements OnInit {
             descripcion: tipo.descripcion.trim(),
             capacidad: Number(tipo.capacidad),
             precio_noche: Number(tipo.precio_noche),
+            foto_url: tipo.foto_url,
             activo: Number(tipo.activo),
           },
           servicios: tipo.servicios.map(Number),
+          archivo: this.archivo(),
         });
       }
     }
@@ -107,6 +140,7 @@ export class FrmTipoHabitacion implements OnInit {
         descripcion: this.data.data.descripcion ?? '',
         capacidad: Number(this.data.data.capacidad),
         precio_noche: Number(this.data.data.precio_noche),
+        foto_url: this.data.data.foto_url ?? '',
         servicios: [...(this.data.servicios ?? [])],
         activo: Number(this.data.data.activo ?? 1),
       });

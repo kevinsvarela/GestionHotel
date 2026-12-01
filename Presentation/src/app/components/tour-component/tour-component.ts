@@ -14,7 +14,7 @@ import { form, FormField } from '@angular/forms/signals';
 import { TourService } from '../../shared/services/tour-service';
 import { AuthService } from '../../shared/services/auth-service';
 import { Roles } from '../../shared/models/roles';
-import { TourInput, TourModel } from '../../shared/models/tour-model';
+import { TourConFoto, TourModel } from '../../shared/models/tour-model';
 import { FrmTour } from '../forms/frm-tour/frm-tour';
 import { DuracionPipe } from '../../shared/helpers/pipes/duracion-pipe';
 import { DialogoGeneral } from '../forms/dialogo-general/dialogo-general';
@@ -131,7 +131,7 @@ export class TourComponent implements OnInit {
   }
 
   public mostrarDialogo(titulo: string, datos?: TourModel, info?: boolean, id?: number) {
-    const dialogRef = this.dialog.open<FrmTour, unknown, TourInput | false | undefined>(FrmTour, {
+    const dialogRef = this.dialog.open<FrmTour, unknown, TourConFoto | false | undefined>(FrmTour, {
       width: '92vw',
       maxWidth: '40rem',
       panelClass: 'dialogo-hotel',

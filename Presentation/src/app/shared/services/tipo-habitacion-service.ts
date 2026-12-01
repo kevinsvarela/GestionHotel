@@ -3,6 +3,7 @@ import { HttpClient, httpResource } from '@angular/common/http';
 import { forkJoin, map, Observable, of, switchMap } from 'rxjs';
 import { TipoConServicios, TipoHabitacionModel } from '../models/tipo-habitacion-model';
 import { ServicioIncluidoModel } from '../models/servicio-habitacion-model';
+import { FotoService } from './foto-service';
 import { environment } from '../../../environments/environment';
 
 type ParametrosTipo = Record<string, string | number | boolean>;
@@ -28,6 +29,7 @@ interface RespuestaTipo {
 @Injectable({ providedIn: 'root' })
 export class TipoHabitacionService {
   private readonly http = inject(HttpClient);
+  private readonly srvFoto = inject(FotoService);
   private readonly parametros = signal<ParametrosTipo | null>(null);
   private readonly tipoId = signal<number | null>(null);
   readonly offset = signal(0);
@@ -81,11 +83,15 @@ export class TipoHabitacionService {
   }
 
   guardar(datos: TipoConServicios, id?: number): Observable<unknown> {
-    const peticion = id !== undefined
-      ? this.http.put<{ data: TipoHabitacionModel }>(`${_SERVIDOR}/tipos-habitacion/${id}`, datos.tipo)
-      : this.http.post<{ data: TipoHabitacionModel }>(`${_SERVIDOR}/tipos-habitacion`, datos.tipo);
+    const foto = datos.archivo !== null ? this.srvFoto.subir(datos.archivo) : of(datos.tipo.foto_url);
 
-    return peticion.pipe(
+    return foto.pipe(
+      switchMap((fotoUrl) => {
+        const tipo = { ...datos.tipo, foto_url: fotoUrl };
+        return id !== undefined
+          ? this.http.put<{ data: TipoHabitacionModel }>(`${_SERVIDOR}/tipos-habitacion/${id}`, tipo)
+          : this.http.post<{ data: TipoHabitacionModel }>(`${_SERVIDOR}/tipos-habitacion`, tipo);
+      }),
       map((respuesta) => Number(id ?? respuesta.data.id)),
       switchMap((tipoId) => this.sincronizarServicios(tipoId, datos.servicios))
     );
