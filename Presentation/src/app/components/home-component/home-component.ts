@@ -51,7 +51,7 @@ export class HomeComponent implements OnInit {
   readonly saludo = computed(() => {
     const hora = new Date().getHours();
     const texto = hora < 12 ? 'Buenos días' : hora < 19 ? 'Buenas tardes' : 'Buenas noches';
-    const usuario = this.srvAuth.userActualS().username;
+    const usuario = this.srvAuth.primerNombre();
     return usuario ? `${texto}, ${usuario}` : texto;
   });
 

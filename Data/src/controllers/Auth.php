@@ -29,7 +29,7 @@ final class Auth {
         $usuario = UsuarioModel::query()
             ->where('activo', 1)
             ->where($username !== '' ? 'username' : 'email', $username !== '' ? $username : $email)
-            ->first(['id', 'rol_id', 'username', 'email', 'password']);
+            ->first(['id', 'rol_id', 'nombre', 'username', 'email', 'password']);
 
         if ($usuario === null || !password_verify($password, (string) $usuario->password)) {
             return $this->json($response, ['error' => 'Credenciales inválidas.'], 401);
@@ -37,6 +37,7 @@ final class Auth {
 
         return $this->json($response, [
             'id' => (int) $usuario->id,
+            'nombre' => $usuario->nombre,
             'username' => $usuario->username,
             'email' => $usuario->email,
             'rol_id' => (int) $usuario->rol_id,
@@ -80,7 +81,7 @@ final class Auth {
             ->where('id', $userId)
             ->where('tkRef', $token)
             ->where('activo', 1)
-            ->first(['id', 'username', 'email', 'rol_id']);
+            ->first(['id', 'nombre', 'username', 'email', 'rol_id']);
 
         if ($usuario === null) {
             return $this->json($response, ['error' => 'tkRef inválido.'], 401);
@@ -88,6 +89,7 @@ final class Auth {
 
         return $this->json($response, [
             'id' => (int) $usuario->id,
+            'nombre' => $usuario->nombre,
             'username' => $usuario->username,
             'email' => $usuario->email,
             'rol_id' => (int) $usuario->rol_id,

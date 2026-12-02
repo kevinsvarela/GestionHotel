@@ -62,7 +62,7 @@ export class SitioComponent {
       disableClose: true,
     }).afterClosed().subscribe((creada) => {
       if (creada === true) {
-        this.avisar('check', `¡Bienvenido, ${this.srvAuth.userActualS().username}! Ya puede reservar en línea.`);
+        this.avisar('check', `¡Bienvenido, ${this.srvAuth.primerNombre()}! Ya puede reservar en línea.`);
       }
     });
   }
