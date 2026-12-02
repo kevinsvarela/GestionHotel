@@ -9,6 +9,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatSelectModule } from '@angular/material/select';
+import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { form, FormField } from '@angular/forms/signals';
@@ -42,9 +43,15 @@ function dinero(valor: unknown, moneda = 'CRC'): string {
   return (moneda === 'USD' ? '$' : '₡') + texto;
 }
 
+function aTexto(fecha: Date): string {
+  const mes = String(fecha.getMonth() + 1).padStart(2, '0');
+  const dia = String(fecha.getDate()).padStart(2, '0');
+  return `${fecha.getFullYear()}-${mes}-${dia}`;
+}
+
 @Component({
   imports: [MatTooltipModule, MatButtonModule, MatIconModule, MatTableModule, MatDialogModule,
-    MatFormFieldModule, MatInputModule, MatSelectModule, MatPaginatorModule, FormField, DatePipe, CurrencyPipe],
+    MatFormFieldModule, MatInputModule, MatSelectModule, MatDatepickerModule, MatPaginatorModule, FormField, DatePipe, CurrencyPipe],
   selector: 'app-reserva-component',
   styleUrl: './reserva-component.css',
   templateUrl: './reserva-component.html',
@@ -356,6 +363,14 @@ export class ReservaComponent implements OnInit {
           },
         });
       });
+  }
+
+  fechaCalendario(texto: string): Date | null {
+    return texto === '' ? null : new Date(`${texto.substring(0, 10)}T00:00:00`);
+  }
+
+  cambiarFecha(campo: 'fecha_entrada', fecha: Date | null): void {
+    this.objFilter.update((actual) => ({ ...actual, [campo]: fecha ? aTexto(fecha) : '' }));
   }
 
   onPage(evento: PageEvent): void {

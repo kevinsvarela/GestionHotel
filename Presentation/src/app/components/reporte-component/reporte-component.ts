@@ -3,9 +3,10 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTableModule } from '@angular/material/table';
-import { form, FormField, required, validate } from '@angular/forms/signals';
+import { form, required, validate } from '@angular/forms/signals';
 import { ReporteService } from '../../shared/services/reporte-service';
 import { AuthService } from '../../shared/services/auth-service';
 import { PrintService, SeccionReporte } from '../../shared/services/print.service';
@@ -102,7 +103,7 @@ function seccion(titulo: string, columnas: string[], filas: string[][], derecha:
 }
 
 @Component({
-  imports: [MatButtonModule, MatIconModule, MatFormFieldModule, MatInputModule, MatProgressSpinnerModule, MatTableModule, FormField],
+  imports: [MatButtonModule, MatIconModule, MatFormFieldModule, MatInputModule, MatDatepickerModule, MatProgressSpinnerModule, MatTableModule],
   selector: 'app-reporte-component',
   styleUrl: './reporte-component.css',
   templateUrl: './reporte-component.html',
@@ -185,6 +186,14 @@ export class ReporteComponent {
       desde: aIso(new Date(fecha.getFullYear(), fecha.getMonth(), 1)),
       hasta: aIso(new Date(fecha.getFullYear(), fecha.getMonth() + 1, 0)),
     };
+  }
+
+  fechaCalendario(texto: string): Date | null {
+    return texto === '' ? null : new Date(`${texto.substring(0, 10)}T00:00:00`);
+  }
+
+  cambiarFecha(campo: 'desde' | 'hasta', fecha: Date | null): void {
+    this.objRango.update((actual) => ({ ...actual, [campo]: fecha ? aIso(fecha) : '' }));
   }
 
   esteMes(): void {

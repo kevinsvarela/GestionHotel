@@ -23,9 +23,18 @@
         <input matInput [formField]="frmFilter.tour">
       </mat-form-field>
 
-      <mat-form-field>
+      <mat-form-field (click)="pickerFecha.open()">
         <mat-label>Fecha</mat-label>
-        <input matInput type="date" [formField]="frmFilter.fecha">
+        <input matInput readonly [matDatepicker]="pickerFecha"
+          [value]="fechaCalendario(objFilter().fecha)" (dateChange)="cambiarFecha('fecha', $event.value)">
+        @if (objFilter().fecha) {
+          <button mat-icon-button matIconSuffix type="button" aria-label="Quitar fecha"
+            (click)="cambiarFecha('fecha', null); $event.stopPropagation()">
+            <mat-icon>close</mat-icon>
+          </button>
+        }
+        <mat-datepicker-toggle matIconSuffix [for]="pickerFecha"></mat-datepicker-toggle>
+        <mat-datepicker #pickerFecha></mat-datepicker>
       </mat-form-field>
 
       <mat-form-field>
