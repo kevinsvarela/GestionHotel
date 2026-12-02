@@ -1,7 +1,7 @@
 /* Paleta del hotel: verde #155600 (principal), texto #352D39,
    turquesa #1E9C99, amarillo #FCDC4D y rojo #A72608 */
 
-.container{
+.contenedor{
     position: absolute;
     top: 64px;
     bottom: 0;
@@ -122,10 +122,14 @@ section{
     background-color: rgba(255, 255, 255, 0.15);
 }
 
-.container-login{
+.contenedor-login{
     top: 0;
 }
 
-.container-sitio{
+.contenedor-login .contenido{
+    scrollbar-gutter: auto;
+}
+
+.contenedor-sitio{
     top: 0;
 }

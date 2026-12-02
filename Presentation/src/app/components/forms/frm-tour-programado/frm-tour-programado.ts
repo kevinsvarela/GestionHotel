@@ -5,6 +5,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
+import { MatDatepickerModule } from '@angular/material/datepicker';
 import { disabled, form, FormField, FormRoot, min, required, RootFieldContext, validate } from '@angular/forms/signals';
 import { EstadoTourProgramado, TourProgramadoInput, TourProgramadoModel } from '../../../shared/models/tour-programado-model';
 import { TourService } from '../../../shared/services/tour-service';
@@ -19,6 +20,12 @@ interface ProgramadoDialogData {
 
 type ErrorCampo = { kind: string; message: string } | null;
 
+function aTexto(fecha: Date): string {
+  const mes = String(fecha.getMonth() + 1).padStart(2, '0');
+  const dia = String(fecha.getDate()).padStart(2, '0');
+  return `${fecha.getFullYear()}-${mes}-${dia}`;
+}
+
 type ProgramadoForm = {
   tour_id: number;
   guia_id: number | null;
@@ -30,7 +37,7 @@ type ProgramadoForm = {
 
 @Component({
   imports: [MatDialogModule, MatIconModule, MatButtonModule, MatFormFieldModule,
-            MatInputModule, MatSelectModule, FormRoot, FormField, DuracionPipe],
+            MatInputModule, MatSelectModule, MatDatepickerModule, FormRoot, FormField, DuracionPipe],
   selector: 'app-frm-tour-programado',
   styleUrl: './frm-tour-programado.css',
   templateUrl: './frm-tour-programado.html',
@@ -43,6 +50,7 @@ export class FrmTourProgramado implements OnInit {
   readonly srvGuia = inject(GuiaService);
   readonly soloLectura = this.data.info === true;
   readonly esNuevo = this.data.data === undefined;
+  readonly minimoFecha: Date | null = this.esNuevo ? new Date(`${aTexto(new Date())}T00:00:00`) : null;
 
   readonly estados: { valor: EstadoTourProgramado; texto: string }[] = [
     { valor: 'PROGRAMADO', texto: 'Programado' },
@@ -129,6 +137,14 @@ export class FrmTourProgramado implements OnInit {
       }
     }
   });
+
+  aFecha(texto: string): Date | null {
+    return texto === '' ? null : new Date(`${texto.substring(0, 10)}T00:00:00`);
+  }
+
+  cambiarFecha(fecha: Date | null): void {
+    this.objProgramado.update((programado) => ({ ...programado, fecha: fecha ? aTexto(fecha) : '' }));
+  }
 
   onTourChange(): void {
     const tour = this.tourSeleccionado();

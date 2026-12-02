@@ -28,7 +28,7 @@
     </mat-toolbar>
     }
 
-    <mat-sidenav-container class="container" [class.container-login]="enLogin()" [class.container-sitio]="enSitio()">
+    <mat-sidenav-container class="contenedor" [class.contenedor-login]="enLogin()" [class.contenedor-sitio]="enSitio()">
     <mat-sidenav #sidenav mode="side" class="sidenav" [opened]="authService.isLoggedIn() && !enSitio()">
             <mat-nav-list>
                 <mat-list-item class="usuario">
