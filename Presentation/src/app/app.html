@@ -43,7 +43,7 @@
                         <div class="grupo">{{grupo.titulo}}</div>
                     }
                     @for(item of grupo.items; track item.route) {
-                        <a mat-list-item class="opcion" [routerLink]="item.route" routerLinkActive="activo">
+                        <a mat-list-item class="opcion" [routerLink]="item.route" routerLinkActive="activo" (click)="cerrarEnMovil(sidenav)">
                             <span class="flex items-center gap-3">
                                 <mat-icon>{{item.icon}}</mat-icon>
                                 {{item.label}}

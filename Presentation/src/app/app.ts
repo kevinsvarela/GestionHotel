@@ -10,7 +10,7 @@ import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatListModule } from '@angular/material/list';
-import { MatSidenavModule } from '@angular/material/sidenav';
+import { MatSidenav, MatSidenavModule } from '@angular/material/sidenav';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatDividerModule } from '@angular/material/divider';
@@ -117,6 +117,12 @@ export class App {
       ruta = ruta.firstChild;
     }
     return ruta.pathFromRoot.some((parte) => parte.data['sitio'] === true);
+  }
+
+  cerrarEnMovil(sidenav: MatSidenav): void {
+    if (window.matchMedia('(max-width: 767.98px)').matches) {
+      sidenav.close();
+    }
   }
 
     loggout(){
