@@ -89,6 +89,7 @@
 }
 
 .seccion-encabezado p {
+    margin-top: 6px;
     color: rgba(53, 45, 57, 0.7);
 }
 
