@@ -3,6 +3,7 @@
     <mat-toolbar class="header" [class.header-login]="enLogin()">
         <div class="flex items-center gap-2" [class.invisible]="enLogin()">
             <button matIconButton class="botonMenu" (click)="sidenav.toggle();"
+                [attr.aria-label]="sidenav.opened ? 'Cerrar menú' : 'Abrir menú'"
                 [matTooltip]="sidenav.opened ? 'Cerrar menú' : 'Abrir menú'" matTooltipPosition="right"
                 [disabled]="!this.authService.isLoggedIn()">
                 <mat-icon>menu</mat-icon>
@@ -52,7 +53,7 @@
                 }
             </mat-nav-list>
         </mat-sidenav>
-        <mat-sidenav-content class="contenido">
+        <mat-sidenav-content class="contenido" [attr.role]="enSitio() ? null : 'main'">
             <router-outlet />
         </mat-sidenav-content>
     </mat-sidenav-container>

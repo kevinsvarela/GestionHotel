@@ -12,7 +12,7 @@ $dotenv->load();
 AppFactory::setContainer($container);
 $app = AppFactory::create();
 $app->addBodyParsingMiddleware();
-$app->addErrorMiddleware(true, true, true);
+$app->addErrorMiddleware(filter_var($_ENV['APP_DEBUG'] ?? false, FILTER_VALIDATE_BOOLEAN), true, true);
 
 require_once "routes.php";
 require_once "config.php";
