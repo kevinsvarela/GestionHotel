@@ -38,7 +38,7 @@ $app->add(new JwtAuthentication(
     [new RequestPathRule(['/'], ['/api/auth/login', '/api/auth/registro', '/api/publico'])],
 ));
 
-$errorMiddleware = $app->addErrorMiddleware(true,true,true);
+$errorMiddleware = $app->addErrorMiddleware(filter_var($_ENV['APP_DEBUG'] ?? false, FILTER_VALIDATE_BOOLEAN),true,true);
 $errorMiddleware->setErrorHandler(AuthorizationException::class,
     function ($request,AuthorizationException $exception, bool $displayErrorDetails) use($app) {
         $response = $app->getResponseFactory()->createResponse(401);
