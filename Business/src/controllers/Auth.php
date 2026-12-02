@@ -169,9 +169,13 @@ final class Auth extends Tokens {
             $upstream = $service->post('usuarios', json_encode($usuario, JSON_THROW_ON_ERROR));
             $respuesta = json_decode((string) $upstream->getBody(), true);
             if ($upstream->getStatusCode() === 409) {
+                $existente = $this->clienteSinCuenta($service, $usuario['email'], $usuario['identificacion']);
+                if ($existente !== null) {
+                    return $this->activarCuenta($response, $service, (int) $existente['id'], $usuario['username'], $usuario['password']);
+                }
                 $mensaje = (string) ($respuesta['error'] ?? 'Ya existe una cuenta con esos datos.');
                 if (stripos($mensaje, 'identificación') !== false || stripos($mensaje, 'email') !== false) {
-                    $mensaje .= ' Si ya se hospedó con nosotros, pida en recepción que le activen el acceso en línea.';
+                    $mensaje .= ' Si ya se hospedó con nosotros, escriba el mismo correo y la misma identificación que dio en recepción. Si ya tiene cuenta, inicie sesión.';
                 }
                 return $this->json($response, ['error' => $mensaje], 409);
             }
@@ -184,6 +188,28 @@ final class Auth extends Tokens {
         } catch (RequestException) {
             return $this->json($response, ['error' => 'No se pudo crear la cuenta.'], 502);
         }
+    }
+
+    private function clienteSinCuenta(DataService $service, string $email, string $identificacion): ?array {
+        $candidatos = $service->obtenerTodos('usuarios', ['email' => $email, 'rol_id' => RolMiddleware::CLIENTE]);
+        foreach ($candidatos as $candidato) {
+            $mismoEmail = strtolower(trim((string) $candidato['email'])) === $email;
+            $mismaIdentificacion = strtoupper(trim((string) ($candidato['identificacion'] ?? ''))) === strtoupper($identificacion);
+            $sinCuenta = trim((string) ($candidato['username'] ?? '')) === '';
+            if ($mismoEmail && $mismaIdentificacion && $sinCuenta && (int) $candidato['activo'] === 1) {
+                return $candidato;
+            }
+        }
+        return null;
+    }
+
+    private function activarCuenta(Response $response, DataService $service, int $id, string $username, string $password): Response {
+        $upstream = $service->put('usuarios/' . $id, json_encode(['username' => $username, 'password' => $password], JSON_THROW_ON_ERROR));
+        if ($upstream->getStatusCode() === 200) {
+            return $this->json($response, ['message' => 'Encontramos sus datos de una estadía anterior y activamos su acceso en línea. Ya puede iniciar sesión.'], 201);
+        }
+        $respuesta = json_decode((string) $upstream->getBody(), true);
+        return $this->json($response, ['error' => (string) ($respuesta['error'] ?? 'No se pudo activar la cuenta.')], $upstream->getStatusCode());
     }
 
     public function refreshSession(Request $request, Response $response, array $args): Response {
