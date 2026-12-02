@@ -3,16 +3,18 @@ Proyecto Final Desarrollo de Software IV
 
 ## Configuración local
 
-Los archivos con claves no se suben al repositorio. Antes de levantar Docker por primera vez, copie las plantillas:
+No hace falta copiar ni configurar nada: el entorno se levanta con
 
 ```
-Copy-Item Business/.env.example Business/.env
-Copy-Item Data/.env.example Data/.env
-Copy-Item db_password.txt.example db_password.txt
+docker-compose up -d
 ```
 
-La clave de `db_password.txt` debe ser la misma que `DB_PASSW` en `Data/.env`. Cambie `KEY` y `KEY_REF` por llaves propias. Después:
+Si `Business/.env` o `Data/.env` no existen, Docker usa las plantillas `Business/.env.example` y `Data/.env.example`, que traen valores de desarrollo. La clave inicial de MySQL es la de `db_password.txt.example` y coincide con `DB_PASSW` de `Data/.env.example`.
 
-```
-docker compose up -d --build
-```
+Para usar claves propias, copie las plantillas a `Business/.env` y `Data/.env` (no se suben al repositorio) y cambie `KEY` y `KEY_REF`. Si cambia la clave de MySQL, cámbiela también en `db_password.txt.example` antes de levantar la base por primera vez.
+
+Sitio, API y documentación en desarrollo:
+
+- Sitio y sistema: http://localhost
+- API: http://localhost:9090/api
+- Swagger: http://localhost:9090/api/docs/

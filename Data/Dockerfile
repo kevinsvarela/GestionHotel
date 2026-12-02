@@ -12,7 +12,8 @@ php -r "unlink('composer-setup.php');" && \
 mv composer.phar /usr/local/bin/composer
 
 COPY ./Data/composer.json .
-COPY ./Data/.env .
+COPY ./Data/.env* ./
+RUN if [ ! -f .env ]; then cp .env.example .env; fi
 
 RUN apt update && apt install -y zip
 RUN apt update && apt install -y git
