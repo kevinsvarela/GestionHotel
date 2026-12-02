@@ -28,22 +28,28 @@
   </div>
 
   <div class="caja-filtro grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-4">
-    <mat-form-field>
+    <mat-form-field (click)="pickerDesde.open()">
       <mat-label>Desde</mat-label>
-      <input matInput type="date" [formField]="frmRango.desde">
+      <input matInput readonly [matDatepicker]="pickerDesde"
+        [value]="fechaCalendario(objRango().desde)" (dateChange)="cambiarFecha('desde', $event.value)">
+      <mat-datepicker-toggle matIconSuffix [for]="pickerDesde"></mat-datepicker-toggle>
+      <mat-datepicker #pickerDesde></mat-datepicker>
       @if (frmRango.desde().invalid()) {
         @for (error of frmRango.desde().errors(); track error.kind) {
-          <mat-error>{{ error.message }}</mat-error>
+          <mat-hint class="hint-error">{{ error.message }}</mat-hint>
         }
       }
     </mat-form-field>
 
-    <mat-form-field>
+    <mat-form-field (click)="pickerHasta.open()">
       <mat-label>Hasta</mat-label>
-      <input matInput type="date" [formField]="frmRango.hasta">
+      <input matInput readonly [matDatepicker]="pickerHasta" [min]="fechaCalendario(objRango().desde)"
+        [value]="fechaCalendario(objRango().hasta)" (dateChange)="cambiarFecha('hasta', $event.value)">
+      <mat-datepicker-toggle matIconSuffix [for]="pickerHasta"></mat-datepicker-toggle>
+      <mat-datepicker #pickerHasta></mat-datepicker>
       @if (frmRango.hasta().invalid()) {
         @for (error of frmRango.hasta().errors(); track error.kind) {
-          <mat-error>{{ error.message }}</mat-error>
+          <mat-hint class="hint-error">{{ error.message }}</mat-hint>
         }
       }
     </mat-form-field>
