@@ -104,7 +104,12 @@ export class AuthService {
             return new User();
         }else{
             const tokenD = this.srvTokens.decodeToken();
-            return new User({id: tokenD.sub, username: tokenD.username, rol_id: tokenD.rol_id});
+            return new User({id: tokenD.sub, username: tokenD.username, nombre: tokenD.nombre ?? '', rol_id: tokenD.rol_id});
         }
+    }
+
+    primerNombre(): string {
+        const usuario = this.userActualS();
+        return usuario.nombre.trim().split(/\s+/)[0] || usuario.username;
     }
 }

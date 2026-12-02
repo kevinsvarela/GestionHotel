@@ -1,6 +1,9 @@
 import { Service } from '@angular/core';
 import jsPDF from 'jspdf';
 import { autoTable, CellInput } from 'jspdf-autotable';
+import { Capacitor } from '@capacitor/core';
+import { Directory, Filesystem } from '@capacitor/filesystem';
+import { Share } from '@capacitor/share';
 
 export interface SeccionReporte {
   titulo: string;
@@ -137,11 +140,20 @@ export class PrintService {
       doc.text(`Página ${pagina} de ${paginas}`, ancho - margen, alto - 16, { align: 'right' });
     }
 
-    if (save) {
-      const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-      doc.save(`${reporte.archivo ?? 'reporte'}-${timestamp}.pdf`);
+    const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
+    const nombre = `${reporte.archivo ?? 'reporte'}-${timestamp}.pdf`;
+    if (Capacitor.isNativePlatform()) {
+      this.compartir(doc, nombre).catch(() => undefined);
+    } else if (save) {
+      doc.save(nombre);
     } else {
       doc.output('dataurlnewwindow');
     }
+  }
+
+  private async compartir(doc: jsPDF, nombre: string): Promise<void> {
+    const contenido = doc.output('datauristring').split(',')[1];
+    const archivo = await Filesystem.writeFile({ path: nombre, data: contenido, directory: Directory.Cache });
+    await Share.share({ title: nombre, url: archivo.uri, dialogTitle: 'Abrir o guardar el PDF' });
   }
 }

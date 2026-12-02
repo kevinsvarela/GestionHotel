@@ -2,7 +2,7 @@
   <header class="encabezado">
     <div>
       <h1>Mis reservas</h1>
-      <p>Hola, {{ srvAuth.userActualS().username }}. Aquí puede ver el estado de sus reservas y cancelar las que todavía no empiezan.</p>
+      <p>Hola, {{ srvAuth.primerNombre() }}. Aquí puede ver el estado de sus reservas y cancelar las que todavía no empiezan.</p>
     </div>
     <a routerLink="/" class="boton-lleno"><mat-icon>add</mat-icon>Nueva reserva</a>
   </header>

@@ -224,6 +224,7 @@
 }
 
 .dlg-subtitulo {
+    margin-top: 3px;
     font-size: 0.85rem;
     color: rgba(53, 45, 57, 0.6);
 }

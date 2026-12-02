@@ -544,8 +544,6 @@ CREATE PROCEDURE sp_filtrar_reservas_tour(
     IN p_limit INT
 )
 BEGIN
-    DECLARE v_hoy DATETIME DEFAULT DATE(CONVERT_TZ(NOW(), @@session.time_zone, '-06:00'));
-
     SELECT rt.id, rt.codigo, rt.tour_programado_id, t.nombre AS tour_nombre, tp.fecha_hora_inicio,
            tp.estado AS salida_estado, rt.cliente_id, c.nombre AS cliente_nombre, c.apellidos AS cliente_apellidos,
            c.identificacion AS cliente_identificacion, rt.personas, rt.precio_persona, rt.total, rt.estado,
@@ -566,10 +564,7 @@ BEGIN
            OR c.identificacion LIKE CONCAT('%', p_cliente, '%'))
       AND (p_tour IS NULL OR t.nombre LIKE CONCAT('%', p_tour, '%'))
       AND (p_fecha IS NULL OR DATE(tp.fecha_hora_inicio) = p_fecha)
-    ORDER BY tp.fecha_hora_inicio < v_hoy,
-             CASE WHEN tp.fecha_hora_inicio >= v_hoy THEN tp.fecha_hora_inicio END,
-             tp.fecha_hora_inicio DESC,
-             rt.id DESC
+    ORDER BY rt.id DESC
     LIMIT p_limit OFFSET p_offset;
 END //
 

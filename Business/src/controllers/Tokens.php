@@ -21,6 +21,7 @@ class Tokens {
             'iat' => $now,
             'exp' => $now + $config->jwt_ttl,
             'sub' => (string) $credenciales['id'],
+            'nombre' => $credenciales['nombre'] ?? null,
             'username' => $credenciales['username'] ?? null,
             'email' => $credenciales['email'] ?? null,
             'rol_id' => (int) $credenciales['rol_id'],
