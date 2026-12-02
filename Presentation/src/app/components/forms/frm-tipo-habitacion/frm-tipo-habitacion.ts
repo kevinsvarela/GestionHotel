@@ -51,7 +51,7 @@ export class FrmTipoHabitacion implements OnInit {
   readonly archivo = signal<File | null>(null);
   readonly vistaPrevia = signal('');
   readonly errorFoto = signal('');
-  readonly fotoMostrada = computed(() => this.vistaPrevia() !== '' ? this.vistaPrevia() : this.objTipo().foto_url);
+  readonly fotoMostrada = computed(() => this.vistaPrevia() !== '' ? this.vistaPrevia() : this.srvFoto.url(this.objTipo().foto_url));
 
   elegirFoto(evento: Event): void {
     const entrada = evento.target as HTMLInputElement;
