@@ -42,12 +42,15 @@
 
     <p class="dlg-seccion">Fecha y cupo</p>
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-      <mat-form-field appearance="outline">
+      <mat-form-field appearance="outline" (click)="!soloLectura && pickerFecha.open()">
         <mat-label>Fecha</mat-label>
-        <input matInput type="date" [formField]="frmProgramado.fecha" />
+        <input matInput readonly [matDatepicker]="pickerFecha" [min]="minimoFecha" [disabled]="soloLectura"
+          [value]="aFecha(objProgramado().fecha)" (dateChange)="cambiarFecha($event.value)" />
+        <mat-datepicker-toggle matIconSuffix [for]="pickerFecha" [disabled]="soloLectura"></mat-datepicker-toggle>
+        <mat-datepicker #pickerFecha (closed)="frmProgramado.fecha().markAsTouched()"></mat-datepicker>
         @if (frmProgramado.fecha().touched() && frmProgramado.fecha().invalid()) {
           @for (error of frmProgramado.fecha().errors(); track error.kind) {
-            <mat-error>{{ error.message }}</mat-error>
+            <mat-hint class="hint-error">{{ error.message }}</mat-hint>
           }
         }
       </mat-form-field>
