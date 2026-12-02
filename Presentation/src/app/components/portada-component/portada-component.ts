@@ -11,6 +11,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { form, FormField, FormRoot, max, min, required, validate } from '@angular/forms/signals';
 import { SitioService } from '../../shared/services/sitio-service';
+import { FotoService } from '../../shared/services/foto-service';
 import { AuthService } from '../../shared/services/auth-service';
 import { Roles } from '../../shared/models/roles';
 import { BusquedaHospedaje, TipoPublicoModel, TourPublicoModel } from '../../shared/models/sitio-model';
@@ -38,6 +39,7 @@ function fechaTexto(fecha: Date): string {
 export class PortadaComponent implements OnInit {
   readonly srvSitio = inject(SitioService);
   private readonly srvAuth = inject(AuthService);
+  private readonly srvFoto = inject(FotoService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly dialog = inject(MatDialog);
@@ -161,7 +163,7 @@ export class PortadaComponent implements OnInit {
   }
 
   foto(url: string | null, indice: number): string {
-    return url && url !== '' ? url : FOTOS[indice % FOTOS.length];
+    return this.srvFoto.url(url && url !== '' ? url : FOTOS[indice % FOTOS.length]);
   }
 
   reservarHabitacion(tipo: TipoPublicoModel): void {

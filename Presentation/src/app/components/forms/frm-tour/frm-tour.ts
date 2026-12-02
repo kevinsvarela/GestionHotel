@@ -54,7 +54,7 @@ export class FrmTour implements OnInit {
   readonly archivo = signal<File | null>(null);
   readonly vistaPrevia = signal('');
   readonly errorFoto = signal('');
-  readonly fotoMostrada = computed(() => this.vistaPrevia() !== '' ? this.vistaPrevia() : this.objTour().foto_url);
+  readonly fotoMostrada = computed(() => this.vistaPrevia() !== '' ? this.vistaPrevia() : this.srvFoto.url(this.objTour().foto_url));
 
   elegirFoto(evento: Event): void {
     const entrada = evento.target as HTMLInputElement;

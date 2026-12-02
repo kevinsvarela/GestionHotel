@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { map, Observable } from 'rxjs';
+import { Capacitor } from '@capacitor/core';
 import { environment } from '../../../environments/environment';
 
 const _SERVIDOR = environment.servidor;
@@ -17,6 +18,13 @@ export class FotoService {
     datos.append('foto', archivo);
     return this.http.post<{ data: { foto_url: string } }>(`${_SERVIDOR}/fotos`, datos)
       .pipe(map((respuesta) => respuesta.data.foto_url));
+  }
+
+  url(ruta: string | null | undefined): string {
+    if (!ruta || !ruta.startsWith('resources/fotos/') || !Capacitor.isNativePlatform()) {
+      return ruta ?? '';
+    }
+    return `${new URL(_SERVIDOR).origin}/${ruta}`;
   }
 
   validar(archivo: File): string {
