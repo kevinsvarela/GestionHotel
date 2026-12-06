@@ -40,6 +40,11 @@ export const routes: Routes = [
     loadComponent: () => import('./components/habitacion-component/habitacion-component')
       .then(m => m.HabitacionComponent)
   },
+  { path: 'mapa-disponibilidad',
+    canActivate: [authGuard], data: {roles: personal},
+    loadComponent: () => import('./components/mapa-disponibilidad-component/mapa-disponibilidad-component')
+      .then(m => m.MapaDisponibilidadComponent)
+  },
   { path: 'tipo-habitacion',
     canActivate: [authGuard], data: {roles: soloAdmin},
     loadComponent: () => import('./components/tipo-habitacion-component/tipo-habitacion-component')

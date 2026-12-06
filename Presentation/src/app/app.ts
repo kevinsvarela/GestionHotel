@@ -84,6 +84,7 @@ export class App {
     ]},
     {titulo: 'Hospedaje', items: [
       {label: 'Habitaciones', icon: 'bed', route: 'habitacion', rol: [1, 2]},
+      {label: 'Mapa de disponibilidad', icon: 'grid_view', route: 'mapa-disponibilidad', rol: [1, 2]},
       {label: 'Tipos de habitación', icon: 'category', route: 'tipo-habitacion', rol: [1]},
       {label: 'Servicios', icon: 'room_service', route: 'servicio-habitacion', rol: [1]},
     ]},

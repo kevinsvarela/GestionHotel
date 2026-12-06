@@ -126,6 +126,9 @@ $app->group('/api', function(RouteCollectorProxy $api) use ($soloAdmin, $persona
     $api->group('/dashboard', function(RouteCollectorProxy $endpoint) use ($personal) {
         $endpoint->get('',Dashboard::class . ':resumen')->add($personal);
     });
+    $api->group('/mapa-disponibilidad', function(RouteCollectorProxy $endpoint) use ($personal) {
+        $endpoint->get('',Mapa::class . ':disponibilidad')->add($personal);
+    });
     $api->group('/reportes', function(RouteCollectorProxy $endpoint) use ($personal) {
         $endpoint->get('/{tipo}',Reporte::class . ':generar')->add($personal);
     });

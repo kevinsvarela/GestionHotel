@@ -1,0 +1,4 @@
+---
+name: implementer
+model: sonnet
+---

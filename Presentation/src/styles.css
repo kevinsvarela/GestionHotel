@@ -322,3 +322,7 @@
 .mat-mdc-form-field-hint.hint-error {
     color: #A72608;
 }
+
+.tooltip-mapa .mdc-tooltip__surface {
+    white-space: pre-line;
+}

@@ -107,6 +107,9 @@ $app->group('/api', function (RouteCollectorProxy $api) {
     $api->group('/dashboard', function (RouteCollectorProxy $endpoint) {
         $endpoint->get('', Dashboard::class . ':resumen');
     });
+    $api->group('/mapa-disponibilidad', function (RouteCollectorProxy $endpoint) {
+        $endpoint->get('', Mapa::class . ':disponibilidad');
+    });
     $api->group('/reportes', function (RouteCollectorProxy $endpoint) {
         $endpoint->get('/ingresos', Reporte::class . ':ingresos');
         $endpoint->get('/ocupacion', Reporte::class . ':ocupacion');
