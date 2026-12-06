@@ -77,6 +77,8 @@ services:
     networks:
       - red_negocio
       - red_presentacion
+      #Salida a internet solo para enviar correos (las otras redes son internas)
+      - red_salida
 
   webpresentacion:
     container_name: web_presentacion
@@ -116,6 +118,7 @@ services:
       - red_publica
 
 networks:
+  red_salida:
   red_publica:
   red_presentacion:
     internal: true
