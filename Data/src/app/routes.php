@@ -23,6 +23,7 @@ $app->group('/api', function (RouteCollectorProxy $api) {
     $api->group('/usuarios', function (RouteCollectorProxy $endpoint) {
         $endpoint->get('[/{id}]', Usuario::class . ':read');
         $endpoint->get('/filter/{offset}/{limit}', Usuario::class . ':filter');
+        $endpoint->get('/{id}/historial', Usuario::class . ':historial');
         $endpoint->post('', Usuario::class . ':create');
         $endpoint->put('/{id}', Usuario::class . ':update');
         $endpoint->delete('/{id}', Usuario::class . ':delete');

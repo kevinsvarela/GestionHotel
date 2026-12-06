@@ -120,6 +120,11 @@ export const routes: Routes = [
         loadComponent: () => import('./components/tour-detalle-component/tour-detalle-component')
           .then(m => m.TourDetalleComponent)
       },
+      { path: 'mi-perfil',
+        canActivate: [authGuard], data: {roles: [Roles.Cliente]},
+        loadComponent: () => import('./components/perfil-component/perfil-component')
+          .then(m => m.PerfilComponent)
+      },
       { path: 'mis-reservas',
         canActivate: [authGuard], data: {roles: [Roles.Cliente]},
         loadComponent: () => import('./components/mis-reservas-component/mis-reservas-component')

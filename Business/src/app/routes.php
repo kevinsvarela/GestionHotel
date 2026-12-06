@@ -39,9 +39,17 @@ $app->group('/api', function(RouteCollectorProxy $api) use ($soloAdmin, $persona
     $api->group('/usuarios', function(RouteCollectorProxy $endpoint) use ($soloAdmin, $personal) {
         $endpoint->get('[/{id}]',Usuario::class . ':read')->add($personal);
         $endpoint->get('/filter/{offset}/{limit}',Usuario::class . ':filter')->add($personal);
+        $endpoint->get('/{id}/historial',Usuario::class . ':historial')->add($personal);
         $endpoint->post('',Usuario::class .':create')->add($personal);
         $endpoint->put('/{id}',Usuario::class. ':update')->add($personal);
         $endpoint->delete('/{id}',Usuario::class . ':delete')->add($soloAdmin);
+    });
+    #El cliente ve y edita su propio perfil y su foto
+    $api->group('/perfil', function(RouteCollectorProxy $endpoint) use ($soloCliente) {
+        $endpoint->get('',Perfil::class . ':read')->add($soloCliente);
+        $endpoint->put('',Perfil::class . ':update')->add($soloCliente);
+        $endpoint->post('/foto',Perfil::class . ':subirFoto')->add($soloCliente);
+        $endpoint->delete('/foto',Perfil::class . ':quitarFoto')->add($soloCliente);
     });
     $api->group('/tipos-habitacion', function(RouteCollectorProxy $endpoint) use ($soloAdmin, $todos) {
         $endpoint->get('[/{id}]',TipoHabitacion::class . ':read')->add($todos);

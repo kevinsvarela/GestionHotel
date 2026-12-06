@@ -9,7 +9,8 @@ $container->set('config', function(){
         'jwt_ref_ttl' => (int) ($_ENV['JWT_REF_TTL'] ?? 604800),
         'fotos' => rtrim($_ENV['FOTOS_DIR'] ?? '/var/www/html/fotos', '/'),
         'fotos_tours' => rtrim($_ENV['FOTOS_TOURS_DIR'] ?? '/var/www/html/fotos_tours', '/'),
-        'fotos_habitaciones' => rtrim($_ENV['FOTOS_HABITACIONES_DIR'] ?? '/var/www/html/fotos_habitaciones', '/')
+        'fotos_habitaciones' => rtrim($_ENV['FOTOS_HABITACIONES_DIR'] ?? '/var/www/html/fotos_habitaciones', '/'),
+        'fotos_perfiles' => rtrim($_ENV['FOTOS_PERFILES_DIR'] ?? '/var/www/html/fotos_perfiles', '/')
     ];
 });
 

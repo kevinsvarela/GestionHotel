@@ -21,7 +21,7 @@ class Usuario {
         $this->container->get('eloquent');
         if(isset($args['id'])){
             $usuario = UsuarioModel::query()
-                ->select(['id', 'rol_id', 'nombre', 'apellidos', 'identificacion', 'email', 'username', 'telefono', 'activo'])
+                ->select(['id', 'rol_id', 'nombre', 'apellidos', 'identificacion', 'email', 'username', 'telefono', 'foto_url', 'activo'])
                 ->find($args['id']);
  
             if ($usuario === null) {
@@ -32,7 +32,7 @@ class Usuario {
         }
  
         $usuarios = UsuarioModel::query()
-                ->select(['id', 'rol_id', 'nombre', 'apellidos', 'identificacion', 'email', 'username', 'telefono', 'activo'])
+                ->select(['id', 'rol_id', 'nombre', 'apellidos', 'identificacion', 'email', 'username', 'telefono', 'foto_url', 'activo'])
                 ->get()
                 ->toArray();
             return $this->json($response, ['data' => $usuarios], 200);
@@ -310,6 +310,14 @@ class Usuario {
                 $usuario->telefono = $telefono === '' ? null : $telefono;
             }
 
+            if (array_key_exists('foto_url', $data)) {
+                $fotoUrl = trim((string) $data['foto_url']);
+                if (mb_strlen($fotoUrl) > 255) {
+                    return $this->json($response, ['error' => 'Foto inválida.'], 422);
+                }
+                $usuario->foto_url = $fotoUrl === '' ? null : $fotoUrl;
+            }
+
             if (isset($data['activo'])) {
                 $activo = filter_var($data['activo'], FILTER_VALIDATE_INT);
                 if ($activo === false || $activo < 0 || $activo > 1) {
@@ -376,6 +384,31 @@ class Usuario {
         }
     }
  
+    public function historial(Request $request, Response $response, array $args): Response {
+        $this->container->get('eloquent');
+        $cliente = UsuarioModel::query()->select(['id', 'rol_id'])->find($args['id']);
+        if ($cliente === null || (int) $cliente->rol_id !== self::ROL_CLIENTE) {
+            return $this->json($response, ['error' => 'Cliente no encontrado.'], 404);
+        }
+
+        $conexion = $this->container->get('eloquent')->connection();
+        $hospedaje = $conexion->select('CALL sp_historial_cliente_hospedaje(?)', [$cliente->id]);
+        $tours = $conexion->select('CALL sp_historial_cliente_tours(?)', [$cliente->id]);
+        $pagos = $conexion->select('CALL sp_historial_cliente_pagos(?)', [$cliente->id]);
+
+        $saldo = 0.0;
+        foreach (array_merge($hospedaje, $tours) as $reserva) {
+            $saldo += (float) $reserva->saldo;
+        }
+
+        return $this->json($response, ['data' => [
+            'hospedaje' => $hospedaje,
+            'tours' => $tours,
+            'pagos' => $pagos,
+            'saldo' => round($saldo, 2),
+        ]], 200);
+    }
+
     private function json(Response $response, array $payload, int $status): Response{
     $response->getBody()->write(json_encode($payload,
         JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
