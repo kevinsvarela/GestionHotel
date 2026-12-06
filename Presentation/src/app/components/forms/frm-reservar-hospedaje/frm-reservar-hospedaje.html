@@ -13,8 +13,10 @@
   <div class="grid gap-2 pt-3">
     <div class="fila"><span><mat-icon>login</mat-icon>Llegada</span><strong>{{ entrada | fecha:'larga' }}, desde las {{ srvHorario.checkinTexto() }}</strong></div>
     <div class="fila"><span><mat-icon>logout</mat-icon>Salida</span><strong>{{ salida | fecha:'larga' }}, hasta las {{ srvHorario.checkoutTexto() }}</strong></div>
-    <div class="fila"><span><mat-icon>group</mat-icon>Huéspedes</span><strong>{{ data.busqueda.huespedes }}</strong></div>
-    <div class="fila"><span><mat-icon>nights_stay</mat-icon>{{ noches }} {{ noches === 1 ? 'noche' : 'noches' }} × {{ data.tipo.precio_noche | currency:'CRC':'symbol-narrow':'1.0-0' }}</span>
+    <div class="fila"><span><mat-icon>group</mat-icon>Huéspedes</span><strong>{{ data.busqueda.huespedes }} {{ data.busqueda.huespedes === 1 ? 'huésped' : 'huéspedes' }}</strong></div>
+    <div class="fila"><span><mat-icon>payments</mat-icon>Precio por noche</span><strong>{{ data.tipo.precio_noche | currency:'CRC':'symbol-narrow':'1.0-0' }}</strong></div>
+    <div class="fila"><span><mat-icon>nights_stay</mat-icon>Estadía</span><strong>{{ noches }} {{ noches === 1 ? 'noche' : 'noches' }}</strong></div>
+    <div class="fila"><span><mat-icon>receipt_long</mat-icon>Total a pagar en el hotel</span>
       <strong class="total">{{ total | currency:'CRC':'symbol-narrow':'1.0-0' }}</strong></div>
   </div>
   <p class="nota">

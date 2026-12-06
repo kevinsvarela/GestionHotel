@@ -1,6 +1,7 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { HttpClient, httpResource } from '@angular/common/http';
 import { forkJoin, map, Observable, of, switchMap } from 'rxjs';
+import { FotoTourModel } from '../models/sitio-model';
 import { TipoConServicios, TipoHabitacionModel } from '../models/tipo-habitacion-model';
 import { ServicioIncluidoModel } from '../models/servicio-habitacion-model';
 import { FotoService } from './foto-service';
@@ -37,6 +38,12 @@ export class TipoHabitacionService {
 
   readonly tipos = httpResource<RespuestaTiposHabitacion>(() => `${_SERVIDOR}/tipos-habitacion`);
 
+  private readonly tipoFotos = signal(0);
+
+  //Fotos del carrusel del tipo elegido en la pantalla de gestión
+  readonly fotosTipo = httpResource<{ data: FotoTourModel[] }>(() =>
+    this.tipoFotos() > 0 ? `${_SERVIDOR}/publico/tipos-habitacion/${this.tipoFotos()}/fotos` : undefined);
+
   readonly serviciosIncluidos = httpResource<{ data: ServicioIncluidoModel[] }>(() => `${_SERVIDOR}/servicios-incluidos`);
 
   readonly tiposFiltrados = httpResource<RespuestaTiposFiltrados>(() => {
@@ -55,6 +62,21 @@ export class TipoHabitacionService {
     const id = this.tipoId();
     return id === null ? undefined : `${_SERVIDOR}/tipos-habitacion/${id}`;
   });
+
+  verFotos(tipoId: number): void {
+    this.tipoFotos.set(tipoId);
+  }
+
+  subirFoto(tipoId: number, archivo: File) {
+    const datos = new FormData();
+    datos.append('tipo_habitacion_id', String(tipoId));
+    datos.append('foto', archivo);
+    return this.http.post<{ data: { id: number } }>(`${_SERVIDOR}/fotos-tipo-habitacion`, datos);
+  }
+
+  eliminarFoto(id: number) {
+    return this.http.delete<any>(`${_SERVIDOR}/fotos-tipo-habitacion/${id}`);
+  }
 
   filtrar(parametros: ParametrosTipo): void {
     this.offset.set(0);

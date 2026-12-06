@@ -34,6 +34,7 @@
 }
 
 .buscador {
+    scroll-margin-top: 90px;
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
     gap: 0 12px;
@@ -60,7 +61,7 @@
     max-width: 1100px;
     margin: 0 auto;
     padding: 48px 32px;
-    scroll-margin-top: 70px;
+    scroll-margin-top: 80px;
 }
 
 .seccion-alterna {
@@ -198,6 +199,13 @@
     color: rgba(53, 45, 57, 0.6);
 }
 
+.tarjeta-botones {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
 .total {
     font-size: 0.82rem;
     color: rgba(53, 45, 57, 0.7);
@@ -241,4 +249,26 @@
     .seccion {
         padding: 32px 16px;
     }
+}
+
+.filtros-tours {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.filtros-tours mat-form-field {
+    width: 16rem;
+    max-width: 100%;
+}
+
+.total strong {
+    font-size: 1rem;
+    color: #155600;
+}
+
+.total.elegir {
+    font-style: italic;
 }

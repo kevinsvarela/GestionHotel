@@ -135,7 +135,7 @@ export class ClienteComponent implements OnInit {
   public mostrarDialogo(titulo: string, datos?: ClienteModel, info?: boolean, id?: number) {
     const dialogRef = this.dialog.open<FrmCliente, unknown, ClienteInput | false | undefined>(FrmCliente, {
       width: '92vw',
-      maxWidth: '36rem',
+      maxWidth: info ? '56rem' : '36rem',
       panelClass: 'dialogo-hotel',
       autoFocus: false,
       data: { title: titulo, data: datos, info: info },

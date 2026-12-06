@@ -26,6 +26,34 @@ export interface TourPublicoModel {
   fecha_hora_inicio: string;
   cupo: number;
   disponibles: number;
+  guia_nombre: string | null;
+  idiomas: string | null;
+}
+
+export interface TourDetalleModel {
+  id: number;
+  nombre: string;
+  descripcion: string | null;
+  duracion_minutos: number;
+  precio_persona: number;
+  punto_encuentro: string;
+  latitud: number | null;
+  longitud: number | null;
+  foto_url: string | null;
+}
+
+export interface FotoTourModel {
+  id: number;
+  foto_url: string;
+}
+
+export interface FotoPendienteModel {
+  id: number;
+  tour_id: number;
+  tour_nombre: string;
+  foto_url: string;
+  fecha_subida: string;
+  usuario_nombre: string;
 }
 
 export interface BusquedaHospedaje {

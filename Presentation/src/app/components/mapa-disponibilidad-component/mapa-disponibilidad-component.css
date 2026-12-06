@@ -1,0 +1,130 @@
+.leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 0 20px 16px;
+  font-size: 0.85rem;
+  color: #352D39;
+}
+
+.leyenda-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.muestra {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+}
+
+.mapa {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  min-width: 760px;
+}
+
+.mapa th,
+.mapa td {
+  border-top: 1px solid #E6E9E4;
+  text-align: center;
+}
+
+.col-habitacion {
+  position: sticky;
+  left: 0;
+  background: #ffffff;
+  text-align: left !important;
+  padding: 8px 16px;
+  min-width: 150px;
+  z-index: 1;
+}
+
+.col-habitacion .numero {
+  display: block;
+  font-weight: 700;
+  color: #352D39;
+}
+
+.col-habitacion .tipo {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: rgba(53, 45, 57, 0.6);
+}
+
+.col-dia {
+  padding: 6px 2px;
+  font-weight: 400;
+  color: #352D39;
+  min-width: 46px;
+}
+
+.col-dia span {
+  display: block;
+  line-height: 1.2;
+}
+
+.dia-semana,
+.dia-mes {
+  font-size: 0.7rem;
+  color: rgba(53, 45, 57, 0.6);
+  text-transform: capitalize;
+}
+
+.dia-numero {
+  font-weight: 700;
+}
+
+.col-dia.hoy {
+  background: rgba(21, 86, 0, 0.1);
+}
+
+.col-dia.hoy .dia-numero {
+  color: #155600;
+}
+
+.celda {
+  height: 40px;
+  border-left: 2px solid #ffffff;
+}
+
+.celda.hoy {
+  box-shadow: inset 0 0 0 2px rgba(21, 86, 0, 0.45);
+}
+
+.celda-libre {
+  background: rgba(21, 86, 0, 0.12);
+}
+
+.celda-ocupada {
+  background: #C94A2A;
+}
+
+.celda-mantenimiento {
+  background: #F2C94C;
+}
+
+.celda-fuera {
+  background: #A9A3AD;
+}
+
+.sin-datos,
+.aviso-mapa {
+  padding: 24px;
+  text-align: center;
+  color: rgba(53, 45, 57, 0.6);
+}
+
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 0 20px;
+}
+
+.filtros mat-form-field {
+  width: 220px;
+}

@@ -1,0 +1,40 @@
+.sin-fotos {
+  padding: 0 1.25rem 1.5rem;
+  color: #6b6570;
+}
+
+.fotos-pendientes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: 1rem;
+  padding: 0 1.25rem 1.25rem;
+}
+
+.foto-pendiente {
+  border: 1px solid #E6E9E4;
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.foto-pendiente img {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.foto-pendiente .datos {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.75rem;
+  font-size: 0.85rem;
+  color: #352D39;
+}
+
+.foto-pendiente .acciones {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0 0.75rem 0.75rem;
+}

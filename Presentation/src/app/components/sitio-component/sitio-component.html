@@ -17,10 +17,16 @@
     <div class="cuenta">
       @if (esCliente()) {
         <button type="button" class="boton-borde" [matMenuTriggerFor]="menuCuenta">
-          <mat-icon>account_circle</mat-icon>{{ srvAuth.userActualS().username }}
+          @if (fotoPerfil()) {
+            <img class="avatar-menu" [src]="fotoPerfil()" alt="" />
+          } @else {
+            <mat-icon>account_circle</mat-icon>
+          }
+          {{ srvPerfil.perfil()?.username ?? srvAuth.userActualS().username }}
         </button>
         <mat-menu #menuCuenta="matMenu">
           <button mat-menu-item routerLink="/mis-reservas"><mat-icon>event_note</mat-icon>Mis reservas</button>
+          <button mat-menu-item routerLink="/mi-perfil"><mat-icon>person</mat-icon>Mi perfil</button>
           <button mat-menu-item (click)="cambiarClave()"><mat-icon>key</mat-icon>Cambiar contraseña</button>
           <mat-divider></mat-divider>
           <button mat-menu-item (click)="cerrarSesion()"><mat-icon>logout</mat-icon>Cerrar sesión</button>

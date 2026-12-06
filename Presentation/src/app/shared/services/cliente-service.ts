@@ -1,6 +1,6 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { HttpClient, httpResource } from '@angular/common/http';
-import { ClienteInput, ClienteModel } from '../models/cliente-model';
+import { ClienteInput, ClienteModel, HistorialCliente } from '../models/cliente-model';
 import { Roles } from '../models/roles';
 import { environment } from '../../../environments/environment';
 
@@ -73,6 +73,10 @@ export class ClienteService {
     } else {
       return this.http.post<any>(`${_SERVIDOR}/usuarios`, { ...datos, rol_id: Roles.Cliente });
     }
+  }
+
+  historial(id: number) {
+    return this.http.get<{ data: HistorialCliente }>(`${_SERVIDOR}/usuarios/${id}/historial`);
   }
 
   eliminar(id: number) {

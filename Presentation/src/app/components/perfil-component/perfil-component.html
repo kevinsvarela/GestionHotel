@@ -1,0 +1,190 @@
+<section class="perfil">
+  @if (cargando()) {
+    <div class="cargando"><mat-progress-spinner mode="indeterminate" diameter="40"></mat-progress-spinner></div>
+  } @else {
+    <header class="cabecera">
+      <div class="avatar-zona">
+        <div class="avatar">
+          @if (fotoUrl()) {
+            <img [src]="fotoUrl()" alt="Su foto de perfil" />
+          } @else {
+            <mat-icon>person</mat-icon>
+          }
+        </div>
+        <label class="boton-camara" matTooltip="{{ fotoUrl() ? 'Cambiar foto' : 'Agregar foto' }}">
+          <mat-icon>photo_camera</mat-icon>
+          <span class="sr-only">{{ fotoUrl() ? 'Cambiar foto' : 'Agregar foto' }}</span>
+          <input type="file" accept="image/jpeg,image/png,image/webp" (change)="elegirFoto($event)" hidden />
+        </label>
+      </div>
+      <h1>{{ srvPerfil.perfil()?.nombre }} {{ srvPerfil.perfil()?.apellidos }}</h1>
+      <p class="usuario">&#64;{{ srvPerfil.perfil()?.username }}</p>
+      <p class="correo">{{ srvPerfil.perfil()?.email }}</p>
+      @if (fotoUrl() && !eventoFoto()) {
+        <button type="button" class="enlace-quitar" (click)="quitarFoto()">Quitar foto</button>
+      }
+    </header>
+
+    @if (mensaje()) {
+      <p class="mensaje" [class.mensaje-error]="esError()" role="status">
+        <mat-icon>{{ esError() ? 'error' : 'check_circle' }}</mat-icon>{{ mensaje() }}
+      </p>
+    }
+
+    @if (errorFoto()) {
+      <p class="mensaje mensaje-error"><mat-icon>error</mat-icon>{{ errorFoto() }}</p>
+    }
+
+    @if (eventoFoto()) {
+      <article class="tarjeta">
+        <h2><mat-icon>crop</mat-icon>Elija cómo se verá su foto</h2>
+        <p class="ayuda">Mueva el círculo, arrastre la imagen y ajuste el zoom para elegir qué parte se verá.</p>
+        <div class="zona-recorte">
+          <image-cropper
+            [imageChangedEvent]="eventoFoto()"
+            [maintainAspectRatio]="true"
+            [aspectRatio]="1"
+            [roundCropper]="true"
+            [resizeToWidth]="400"
+            [onlyScaleDown]="true"
+            [allowMoveImage]="true"
+            [transform]="transformacion()"
+            [imageQuality]="88"
+            format="jpeg"
+            output="blob"
+            (imageCropped)="recortada($event)"
+            (loadImageFailed)="falloImagen()">
+          </image-cropper>
+        </div>
+        <div class="zoom">
+          <mat-icon>zoom_out</mat-icon>
+          <input type="range" min="1" max="4" step="0.05" aria-label="Zoom"
+            [value]="zoom()" (input)="cambiarZoom(+$any($event.target).value)" />
+          <mat-icon>zoom_in</mat-icon>
+        </div>
+        <div class="botones">
+          <button type="button" class="boton-borde" (click)="cancelarFoto()">Cancelar</button>
+          <button type="button" class="boton-lleno" [disabled]="!recorte() || subiendo()" (click)="guardarFoto()">
+            <mat-icon>check</mat-icon>Usar esta foto
+          </button>
+        </div>
+      </article>
+    }
+
+    <article class="tarjeta">
+      <h2><mat-icon>badge</mat-icon>Datos personales</h2>
+      <form [formRoot]="frmPerfil" class="formulario">
+        <div class="fila">
+          <mat-form-field appearance="outline">
+            <mat-label>Nombre</mat-label>
+            <input matInput autocomplete="given-name" [formField]="frmPerfil.nombre" />
+            @if (frmPerfil.nombre().touched() && frmPerfil.nombre().invalid()) {
+              @for (error of frmPerfil.nombre().errors(); track error.kind) {
+                <mat-error>{{ error.message }}</mat-error>
+              }
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Apellidos</mat-label>
+            <input matInput autocomplete="family-name" [formField]="frmPerfil.apellidos" />
+            @if (frmPerfil.apellidos().touched() && frmPerfil.apellidos().invalid()) {
+              @for (error of frmPerfil.apellidos().errors(); track error.kind) {
+                <mat-error>{{ error.message }}</mat-error>
+              }
+            }
+          </mat-form-field>
+        </div>
+
+        <div class="fila">
+          <mat-form-field appearance="outline">
+            <mat-label>Cédula o pasaporte</mat-label>
+            <input matInput [value]="identificacion()" disabled />
+            <mat-hint>No se puede modificar</mat-hint>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Nombre de usuario</mat-label>
+            <input matInput autocomplete="username" [formField]="frmPerfil.username" />
+            @if (frmPerfil.username().touched() && frmPerfil.username().invalid()) {
+              @for (error of frmPerfil.username().errors(); track error.kind) {
+                <mat-error>{{ error.message }}</mat-error>
+              }
+            }
+          </mat-form-field>
+        </div>
+
+        <div class="fila">
+          <mat-form-field appearance="outline">
+            <mat-label>Correo</mat-label>
+            <input matInput type="email" autocomplete="email" [formField]="frmPerfil.email" />
+            @if (frmPerfil.email().touched() && frmPerfil.email().invalid()) {
+              @for (error of frmPerfil.email().errors(); track error.kind) {
+                <mat-error>{{ error.message }}</mat-error>
+              }
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Teléfono</mat-label>
+            <input matInput placeholder="####-####" autocomplete="tel" [formField]="frmPerfil.telefono" />
+            @if (frmPerfil.telefono().touched() && frmPerfil.telefono().invalid()) {
+              @for (error of frmPerfil.telefono().errors(); track error.kind) {
+                <mat-error>{{ error.message }}</mat-error>
+              }
+            }
+          </mat-form-field>
+        </div>
+
+        <div class="botones">
+          <button type="submit" class="boton-lleno" [disabled]="guardando()"><mat-icon>check</mat-icon>Guardar cambios</button>
+        </div>
+      </form>
+    </article>
+
+    <article class="tarjeta">
+      <h2><mat-icon>lock</mat-icon>Seguridad</h2>
+      <form [formRoot]="frmClave" class="formulario">
+        <mat-form-field appearance="outline">
+          <mat-label>Contraseña actual</mat-label>
+          <input matInput [type]="verClave() ? 'text' : 'password'" autocomplete="current-password" [formField]="frmClave.actual" />
+          <button mat-icon-button matSuffix type="button" (click)="alternarVerClave()"
+            [attr.aria-label]="verClave() ? 'Ocultar contraseñas' : 'Ver contraseñas'">
+            <mat-icon>{{ verClave() ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+          @if (frmClave.actual().touched() && frmClave.actual().invalid()) {
+            @for (error of frmClave.actual().errors(); track error.kind) {
+              <mat-error>{{ error.message }}</mat-error>
+            }
+          }
+        </mat-form-field>
+
+        <div class="fila">
+          <mat-form-field appearance="outline">
+            <mat-label>Contraseña nueva</mat-label>
+            <input matInput [type]="verClave() ? 'text' : 'password'" autocomplete="new-password" [formField]="frmClave.nueva" />
+            @if (frmClave.nueva().touched() && frmClave.nueva().invalid()) {
+              @for (error of frmClave.nueva().errors(); track error.kind) {
+                <mat-error>{{ error.message }}</mat-error>
+              }
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Repita la contraseña nueva</mat-label>
+            <input matInput [type]="verClave() ? 'text' : 'password'" autocomplete="new-password" [formField]="frmClave.confirmacion" />
+            @if (frmClave.confirmacion().touched() && frmClave.confirmacion().invalid()) {
+              @for (error of frmClave.confirmacion().errors(); track error.kind) {
+                <mat-error>{{ error.message }}</mat-error>
+              }
+            }
+          </mat-form-field>
+        </div>
+
+        <div class="botones">
+          <button type="submit" class="boton-lleno" [disabled]="cambiandoClave()"><mat-icon>key</mat-icon>Cambiar contraseña</button>
+        </div>
+      </form>
+    </article>
+  }
+</section>

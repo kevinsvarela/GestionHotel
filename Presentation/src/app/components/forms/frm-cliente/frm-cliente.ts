@@ -7,7 +7,10 @@ import { MatInputModule } from '@angular/material/input';
 import {
   disabled, form, FormField, FormRoot, maxLength, minLength, pattern, required,
 } from '@angular/forms/signals';
-import { ClienteInput, ClienteModel } from '../../../shared/models/cliente-model';
+import { CurrencyPipe, DatePipe } from '@angular/common';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { ClienteService } from '../../../shared/services/cliente-service';
+import { ClienteInput, ClienteModel, HistorialCliente } from '../../../shared/models/cliente-model';
 
 interface ClienteDialogData {
   title: string;
@@ -17,7 +20,7 @@ interface ClienteDialogData {
 
 @Component({
   imports: [MatDialogModule, MatIconModule, MatButtonModule, MatFormFieldModule,
-            MatInputModule, FormRoot, FormField],
+            MatInputModule, FormRoot, FormField, CurrencyPipe, DatePipe, MatProgressSpinnerModule],
   selector: 'app-frm-cliente',
   styleUrl: './frm-cliente.css',
   templateUrl: './frm-cliente.html',
@@ -27,6 +30,10 @@ export class FrmCliente implements OnInit {
   readonly dialogRef = inject(MatDialogRef<FrmCliente, ClienteInput | false | undefined>);
   private readonly data = inject<ClienteDialogData>(MAT_DIALOG_DATA);
   readonly soloLectura = this.data.info === true;
+  private readonly srvCliente = inject(ClienteService);
+  historial = signal<HistorialCliente | null>(null);
+  cargandoHistorial = signal(false);
+  errorHistorial = signal(false);
 
   objCliente = signal<ClienteInput>({
     nombre: '',
@@ -96,6 +103,34 @@ export class FrmCliente implements OnInit {
         email: this.data.data.email,
         telefono: this.data.data.telefono ?? '',
       });
+    }
+    if (this.soloLectura && this.data.data?.id !== undefined) {
+      this.cargandoHistorial.set(true);
+      this.srvCliente.historial(this.data.data.id).subscribe({
+        next: (respuesta) => {
+          this.historial.set(respuesta.data);
+          this.cargandoHistorial.set(false);
+        },
+        error: () => {
+          this.errorHistorial.set(true);
+          this.cargandoHistorial.set(false);
+        },
+      });
+    }
+  }
+
+  aFecha(valor: string): Date {
+    return new Date(valor.replace(' ', 'T'));
+  }
+
+  claseEstado(estado: string): string {
+    switch (estado) {
+      case 'CANCELADA':
+      case 'ANULADO': return 'estado-rojo';
+      case 'PENDIENTE': return 'estado-amarillo';
+      case 'FINALIZADA': return 'estado-gris';
+      case 'NO_SE_PRESENTO': return 'estado-rojo';
+      default: return 'estado-verde';
     }
   }
 }

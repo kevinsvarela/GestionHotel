@@ -11,6 +11,7 @@ import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTableModule } from '@angular/material/table';
 import { form, FormField } from '@angular/forms/signals';
+import { FotoService } from '../../shared/services/foto-service';
 import { TipoHabitacionService } from '../../shared/services/tipo-habitacion-service';
 import { ServicioHabitacionService } from '../../shared/services/servicio-habitacion-service';
 import { TipoConServicios, TipoHabitacionModel } from '../../shared/models/tipo-habitacion-model';
@@ -37,7 +38,12 @@ export class TipoHabitacionComponent implements OnInit {
 
   srvTipo = inject(TipoHabitacionService);
   readonly srvServicio = inject(ServicioHabitacionService);
+  private readonly srvFoto = inject(FotoService);
   dialog = inject(MatDialog);
+
+  //Galería: fotos del carrusel que se muestra en la página de cada habitación del sitio
+  tipoGaleria = signal<number | null>(null);
+  fotosGaleria = computed(() => this.srvTipo.fotosTipo.value()?.data ?? []);
 
   buscarID = signal<number | null>(null);
   private accion: 'editar' | 'info' = 'editar';
@@ -210,6 +216,70 @@ export class TipoHabitacionComponent implements OnInit {
         },
       });
     });
+  }
+
+  urlFoto(ruta: string): string {
+    return this.srvFoto.url(ruta);
+  }
+
+  elegirTipoGaleria(id: number): void {
+    this.tipoGaleria.set(id);
+    this.srvTipo.verFotos(id);
+  }
+
+  onSubirFoto(evento: Event): void {
+    const entrada = evento.target as HTMLInputElement;
+    const archivo = entrada.files?.[0];
+    const tipo = this.tipoGaleria();
+    entrada.value = '';
+    if (!archivo || tipo === null) {
+      return;
+    }
+    const problema = this.srvFoto.validar(archivo);
+    if (problema !== '') {
+      this.alertar('error', problema);
+      return;
+    }
+    this.srvTipo.subirFoto(tipo, archivo).subscribe({
+      next: () => {
+        this.srvTipo.fotosTipo.reload();
+        this.alertar('check', 'Foto agregada al carrusel');
+      },
+      error: (error: HttpErrorResponse) => this.alertar('error', this.mensajeFoto(error, 'No se pudo subir la foto')),
+    });
+  }
+
+  onEliminarFoto(id: number): void {
+    this.dialog.open(DialogoGeneral, {
+      width: '30vw',
+      maxWidth: '22rem',
+      data: {
+        icono: 'warning',
+        texto: '¿Desea eliminar esta foto del carrusel?',
+        textoAceptar: ' Eliminar ',
+        textoCancelar: ' Cancelar ',
+      },
+    }).afterClosed().subscribe((confirmado) => {
+      if (confirmado !== true) {
+        return;
+      }
+      this.srvTipo.eliminarFoto(id).subscribe({
+        complete: () => {
+          this.srvTipo.fotosTipo.reload();
+          this.alertar('check', 'Foto eliminada');
+        },
+        error: (error: HttpErrorResponse) => this.alertar('error', this.mensajeFoto(error, 'No se pudo eliminar la foto')),
+      });
+    });
+  }
+
+  private mensajeFoto(error: HttpErrorResponse, porDefecto: string): string {
+    const payload = error.error as { error?: string; errors?: Record<string, string> } | null;
+    if (typeof payload?.error === 'string') {
+      return payload.error;
+    }
+    const mensajes = Object.values(payload?.errors ?? {});
+    return mensajes.length > 0 ? mensajes.join('\n') : `${porDefecto} (HTTP ${error.status}).`;
   }
 
   onPage(evento: PageEvent): void {

@@ -48,3 +48,8 @@
 .final {
     border-bottom: none;
 }
+
+.descripcion-tour {
+    color: rgba(53, 45, 57, 0.85);
+    padding-bottom: 6px;
+}

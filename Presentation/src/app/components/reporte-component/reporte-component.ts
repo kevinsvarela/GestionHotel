@@ -9,7 +9,7 @@ import { MatTableModule } from '@angular/material/table';
 import { form, required, validate } from '@angular/forms/signals';
 import { ReporteService } from '../../shared/services/reporte-service';
 import { AuthService } from '../../shared/services/auth-service';
-import { PrintService, SeccionReporte } from '../../shared/services/print.service';
+import { DocumentoReporte, PrintService, SeccionReporte } from '../../shared/services/print.service';
 import {
   DatosReporte, ReporteIngresos, ReporteOcupacion, ReporteReservas, ReporteTours, ReservasEstado, TipoReporte
 } from '../../shared/models/reporte-model';
@@ -52,7 +52,7 @@ const enteros = new Intl.NumberFormat('es-CR', { maximumFractionDigits: 0 });
 
 const METODOS: Record<string, string> = { EFECTIVO: 'Efectivo', TARJETA: 'Tarjeta', SINPE: 'SINPE Móvil' };
 const ESTADOS: Record<string, string> = {
-  PENDIENTE: 'Pendiente', CONFIRMADA: 'Confirmada', EN_CURSO: 'En curso', FINALIZADA: 'Finalizada', CANCELADA: 'Cancelada'
+  PENDIENTE: 'Pendiente', CONFIRMADA: 'Confirmada', EN_CURSO: 'En curso', FINALIZADA: 'Finalizada', CANCELADA: 'Cancelada', NO_SE_PRESENTO: 'No se presentó'
 };
 
 function num(valor: unknown): number {
@@ -211,22 +211,37 @@ export class ReporteComponent {
   }
 
   exportar(guardar: boolean): void {
+    const documento = this.documento();
+    if (documento !== null) {
+      this.srvPrint.imprimir(documento, guardar);
+    }
+  }
+
+  exportarCsv(): void {
+    const documento = this.documento();
+    if (documento !== null) {
+      this.srvPrint.exportarCsv(documento);
+    }
+  }
+
+  //Mismo contenido para el PDF y el CSV
+  private documento(): DocumentoReporte | null {
     const vista = this.vista();
     const consulta = this.srvReporte.consulta();
     if (vista === null || consulta === null) {
-      return;
+      return null;
     }
     const ahora = new Date();
     const hora = `${String(ahora.getHours()).padStart(2, '0')}:${String(ahora.getMinutes()).padStart(2, '0')}`;
     const usuario = this.srvAuth.userActualS().username;
-    this.srvPrint.imprimir({
+    return {
       titulo: this.reporteActual().titulo,
       subtitulo: `Del ${fechaTexto(consulta.desde)} al ${fechaTexto(consulta.hasta)} · Generado el ${fechaTexto(aIso(ahora))} ${hora}`
         + (usuario ? ` por ${usuario}` : ''),
       resumen: vista.tarjetas.map((tarjeta) => `${tarjeta.etiqueta}: ${tarjeta.valor}`),
       secciones: vista.secciones,
       archivo: `reporte-${consulta.tipo}`,
-    }, guardar);
+    };
   }
 
   private construir(datos: DatosReporte): VistaReporte {

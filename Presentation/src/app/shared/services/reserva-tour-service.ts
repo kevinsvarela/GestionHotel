@@ -1,6 +1,7 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { HttpClient, httpResource } from '@angular/common/http';
 import { ReservaTourInput, ReservaTourModel } from '../models/reserva-tour-model';
+import { ComprobanteCorreoService } from './comprobante-correo-service';
 import { environment } from '../../../environments/environment';
 
 type ParametrosReserva = Record<string, string | number | boolean>;
@@ -22,6 +23,7 @@ interface RespuestaReserva {
 @Injectable({ providedIn: 'root' })
 export class ReservaTourService {
   private readonly http = inject(HttpClient);
+  private readonly srvCorreo = inject(ComprobanteCorreoService);
   private readonly parametros = signal<ParametrosReserva | null>(null);
   private readonly reservaId = signal<number | null>(null);
   readonly offset = signal(0);
@@ -64,7 +66,7 @@ export class ReservaTourService {
     if (id !== undefined) {
       return this.http.put<any>(`${_SERVIDOR}/reservas-tour/${id}`, datos);
     } else {
-      return this.http.post<any>(`${_SERVIDOR}/reservas-tour`, datos);
+      return this.http.post<any>(`${_SERVIDOR}/reservas-tour`, datos).pipe(this.srvCorreo.alCrear('tour'));
     }
   }
 

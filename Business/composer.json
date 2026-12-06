@@ -7,7 +7,8 @@
         "guzzlehttp/guzzle": "^8.2",
         "respect/validation": "^3.0",
         "firebase/php-jwt": "^7.2",
-        "jimtools/jwt-auth": "^3.0.1"
+        "jimtools/jwt-auth": "^3.0.1",
+        "phpmailer/phpmailer": "^7.4"
     },
     "autoload": {
         "psr-4": {

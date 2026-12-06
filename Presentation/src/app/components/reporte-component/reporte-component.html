@@ -11,6 +11,9 @@
       <button type="button" class="boton-borde" [disabled]="vista() === null" (click)="exportar(false)">
         <mat-icon>picture_as_pdf</mat-icon>Ver PDF
       </button>
+      <button type="button" class="boton-borde" [disabled]="vista() === null" (click)="exportarCsv()">
+        <mat-icon>table_view</mat-icon>Descargar CSV
+      </button>
       <button type="button" class="boton-lleno" [disabled]="vista() === null" (click)="exportar(true)">
         <mat-icon>download</mat-icon>Descargar PDF
       </button>

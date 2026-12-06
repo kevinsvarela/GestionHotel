@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, effect, inject, untracked } from '@angular/core';
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { filter, take } from 'rxjs';
@@ -13,6 +13,8 @@ import { Roles } from '../../shared/models/roles';
 import { FrmRegistro } from '../forms/frm-registro/frm-registro';
 import { CambioClave, FrmCambiarClave } from '../forms/frm-cambiar-clave/frm-cambiar-clave';
 import { DialogoGeneral } from '../forms/dialogo-general/dialogo-general';
+import { PerfilService } from '../../shared/services/perfil-service';
+import { FotoService } from '../../shared/services/foto-service';
 
 @Component({
   imports: [RouterModule, MatButtonModule, MatDialogModule, MatIconModule, MatMenuModule, MatDividerModule],
@@ -25,6 +27,20 @@ export class SitioComponent {
   readonly srvHorario = inject(HorarioService);
   private readonly router = inject(Router);
   private readonly dialog = inject(MatDialog);
+  readonly srvPerfil = inject(PerfilService);
+  private readonly srvFoto = inject(FotoService);
+
+  readonly fotoPerfil = computed(() => this.srvFoto.url(this.srvPerfil.perfil()?.foto_url));
+
+  constructor() {
+    effect(() => {
+      if (this.esCliente()) {
+        untracked(() => this.srvPerfil.cargar().subscribe({ error: () => undefined }));
+      } else {
+        untracked(() => this.srvPerfil.limpiar());
+      }
+    });
+  }
 
   readonly anio = new Date().getFullYear();
 
@@ -66,6 +82,7 @@ export class SitioComponent {
       }
     });
   }
+
 
   cambiarClave(): void {
     this.dialog.open<FrmCambiarClave, unknown, CambioClave | false | undefined>(FrmCambiarClave, {

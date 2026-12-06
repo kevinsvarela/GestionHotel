@@ -22,6 +22,7 @@ class Dashboard {
 
         $eloquent = $this->container->get('eloquent');
         TourProgramado::actualizarEstados();
+        ReservaHabitacion::marcarNoShows();
 
         $semana = $dia->modify('+6 days')->format('Y-m-d');
         $inicioMes = $dia->format('Y-m-01');

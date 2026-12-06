@@ -7,6 +7,7 @@ import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { form, FormField, FormRoot, max, min, required, validate } from '@angular/forms/signals';
@@ -18,11 +19,15 @@ import { BusquedaHospedaje, TipoPublicoModel, TourPublicoModel } from '../../sha
 import { DuracionPipe } from '../../shared/helpers/pipes/duracion-pipe';
 import { FechaPipe } from '../../shared/helpers/pipes/fecha-pipe';
 import { FrmReservarHospedaje } from '../forms/frm-reservar-hospedaje/frm-reservar-hospedaje';
-import { FrmReservarTour } from '../forms/frm-reservar-tour/frm-reservar-tour';
 import { DialogoGeneral } from '../forms/dialogo-general/dialogo-general';
 
 const FOTOS = ['resources/Beach.jpg', 'resources/Cascade.jpg', 'resources/Nature.jpg', 'resources/Bird.jpeg'];
 const MAX_HUESPEDES = 10;
+
+interface TourAgrupado {
+  tour: TourPublicoModel;
+  salidas: TourPublicoModel[];
+}
 
 function fechaTexto(fecha: Date): string {
   const dos = (n: number) => String(n).padStart(2, '0');
@@ -31,7 +36,7 @@ function fechaTexto(fecha: Date): string {
 
 @Component({
   imports: [MatButtonModule, MatDialogModule, MatFormFieldModule, MatIconModule, MatInputModule,
-    MatProgressSpinnerModule, MatDatepickerModule, FormRoot, FormField, CurrencyPipe, DuracionPipe, FechaPipe],
+    MatProgressSpinnerModule, MatDatepickerModule, MatSelectModule, FormRoot, FormField, CurrencyPipe, DuracionPipe, FechaPipe],
   selector: 'app-portada-component',
   styleUrl: './portada-component.css',
   templateUrl: './portada-component.html',
@@ -111,9 +116,40 @@ export class PortadaComponent implements OnInit {
   private readonly todosLosTours = computed<TourPublicoModel[]>(() =>
     this.srvSitio.tours.hasValue() ? this.srvSitio.tours.value().data : []);
 
-  readonly tours = computed(() => this.todosLosTours().slice(0, this.limiteTours()));
+  readonly filtroIdioma = signal('');
+  readonly filtroFecha = signal('');
 
-  readonly hayMasTours = computed(() => this.todosLosTours().length > this.limiteTours());
+  //Idiomas que ofrecen los guías de las salidas disponibles
+  readonly opcionesIdioma = computed(() => {
+    const idiomas = new Set<string>();
+    this.todosLosTours().forEach((salida) =>
+      (salida.idiomas ?? '').split(', ').filter((idioma) => idioma !== '').forEach((idioma) => idiomas.add(idioma)));
+    return [...idiomas].sort((a, b) => a.localeCompare(b));
+  });
+
+  readonly hayFiltroTours = computed(() => this.filtroIdioma() !== '' || this.filtroFecha() !== '');
+
+  //Una tarjeta por tour con sus salidas (ya vienen ordenadas por fecha)
+  private readonly toursAgrupados = computed<TourAgrupado[]>(() => {
+    const grupos = new Map<number, TourAgrupado>();
+    this.todosLosTours()
+      .filter((salida) =>
+        (this.filtroIdioma() === '' || (salida.idiomas ?? '').split(', ').includes(this.filtroIdioma()))
+        && (this.filtroFecha() === '' || salida.fecha_hora_inicio.slice(0, 10) === this.filtroFecha()))
+      .forEach((salida) => {
+        const grupo = grupos.get(salida.tour_id);
+        if (grupo) {
+          grupo.salidas.push(salida);
+        } else {
+          grupos.set(salida.tour_id, { tour: salida, salidas: [salida] });
+        }
+      });
+    return [...grupos.values()];
+  });
+
+  readonly tours = computed(() => this.toursAgrupados().slice(0, this.limiteTours()));
+
+  readonly hayMasTours = computed(() => this.toursAgrupados().length > this.limiteTours());
 
   ngOnInit(): void {
     this.srvSitio.tipos.reload();
@@ -158,6 +194,25 @@ export class PortadaComponent implements OnInit {
     });
   }
 
+  cambiarFiltroIdioma(idioma: string): void {
+    this.filtroIdioma.set(idioma);
+    this.limiteTours.set(6);
+  }
+
+  cambiarFiltroFecha(fecha: Date | null): void {
+    this.filtroFecha.set(fecha ? fechaTexto(fecha) : '');
+    this.limiteTours.set(6);
+  }
+
+  limpiarFiltroTours(): void {
+    this.cambiarFiltroIdioma('');
+    this.cambiarFiltroFecha(null);
+  }
+
+  verTour(tourId: number): void {
+    this.router.navigate(['/tour', tourId]);
+  }
+
   verMasTours(): void {
     this.limiteTours.update((limite) => limite + 6);
   }
@@ -166,11 +221,16 @@ export class PortadaComponent implements OnInit {
     return this.srvFoto.url(url && url !== '' ? url : FOTOS[indice % FOTOS.length]);
   }
 
+  verHabitacion(tipo: TipoPublicoModel): void {
+    this.router.navigate(['/habitaciones', tipo.id], { queryParams: this.busqueda() ?? {} });
+  }
+
   reservarHabitacion(tipo: TipoPublicoModel): void {
     const busqueda = this.busqueda();
     if (busqueda === null) {
-      this.avisar('event', 'Elija primero las fechas y la cantidad de huéspedes en el buscador para ver si hay habitaciones libres.');
-      this.desplazar('buscador');
+      //El diálogo bloquea el scroll de la página: se sube al buscador cuando se cierra
+      this.avisar('event', 'Elija primero las fechas y la cantidad de huéspedes en el buscador para ver si hay habitaciones libres.')
+        .afterClosed().subscribe(() => setTimeout(() => this.desplazar('buscador'), 50));
       return;
     }
     if (!this.puedeReservar()) {
@@ -194,30 +254,6 @@ export class PortadaComponent implements OnInit {
       }).subscribe({
         next: (respuesta) => {
           this.srvSitio.disponibles.reload();
-          this.avisarReserva(respuesta?.data?.codigo);
-        },
-        error: (error: HttpErrorResponse) => this.avisar('error', this.mensajeError(error, 'No se pudo registrar la reserva')),
-      });
-    });
-  }
-
-  reservarTour(tour: TourPublicoModel): void {
-    if (!this.puedeReservar()) {
-      return;
-    }
-    this.dialog.open<FrmReservarTour, TourPublicoModel, number | false | undefined>(FrmReservarTour, {
-      width: '92vw',
-      maxWidth: '30rem',
-      panelClass: 'dialogo-hotel',
-      autoFocus: false,
-      data: tour,
-    }).afterClosed().subscribe((personas) => {
-      if (personas === undefined || personas === false) {
-        return;
-      }
-      this.srvSitio.reservarTour({ tour_programado_id: tour.id, personas }).subscribe({
-        next: (respuesta) => {
-          this.srvSitio.tours.reload();
           this.avisarReserva(respuesta?.data?.codigo);
         },
         error: (error: HttpErrorResponse) => this.avisar('error', this.mensajeError(error, 'No se pudo registrar la reserva')),
@@ -263,8 +299,8 @@ export class PortadaComponent implements OnInit {
     });
   }
 
-  private avisar(icono: string, texto: string): void {
-    this.dialog.open(DialogoGeneral, {
+  private avisar(icono: string, texto: string) {
+    return this.dialog.open(DialogoGeneral, {
       width: '90vw',
       maxWidth: '24rem',
       data: { icono: icono, texto: texto, textoAceptar: ' Aceptar ' },

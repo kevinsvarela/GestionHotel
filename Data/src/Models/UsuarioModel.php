@@ -20,6 +20,7 @@ class UsuarioModel extends Model {
         'username',
         'password',
         'telefono',
+        'foto_url',
         'activo',
     ];
 

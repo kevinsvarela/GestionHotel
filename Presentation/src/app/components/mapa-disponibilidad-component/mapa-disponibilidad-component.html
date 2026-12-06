@@ -1,0 +1,87 @@
+<section class="m-6 tarjeta-tabla">
+  <header class="flex flex-wrap items-center justify-between gap-3 p-5">
+    <div class="flex items-center gap-3">
+      <span class="icono-titulo"><mat-icon>grid_view</mat-icon></span>
+      <div>
+        <h1 class="text-[1.15rem] font-bold text-[#352D39]">Mapa de disponibilidad</h1>
+        <p class="text-sm text-[#352D39]/60">{{ titulo() }}</p>
+      </div>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <button type="button" class="boton-borde" (click)="mover(-DIAS_VISIBLES)" aria-label="Período anterior">
+        <mat-icon>chevron_left</mat-icon>Anterior
+      </button>
+      <button type="button" class="boton-borde" [class.activo]="inicio() === hoy" (click)="irAHoy()">Hoy</button>
+      <button type="button" class="boton-borde" (click)="mover(DIAS_VISIBLES)" aria-label="Período siguiente">
+        Siguiente<mat-icon>chevron_right</mat-icon>
+      </button>
+    </div>
+  </header>
+
+  <div class="filtros">
+    <mat-form-field>
+      <mat-label>Tipo de habitación</mat-label>
+      <mat-select [value]="filtroTipo()" (selectionChange)="filtroTipo.set($event.value)">
+        <mat-option value="">Todos</mat-option>
+        @for (tipo of tipos(); track tipo) {
+          <mat-option [value]="tipo">{{ tipo }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>Piso</mat-label>
+      <mat-select [value]="filtroPiso()" (selectionChange)="filtroPiso.set($event.value)">
+        <mat-option value="">Todos</mat-option>
+        @for (piso of pisos(); track piso) {
+          <mat-option [value]="piso">Piso {{ piso }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  <div class="leyenda">
+    @for (item of leyenda; track item.clase) {
+      <span class="leyenda-item"><span class="muestra" [class]="'celda-' + item.clase"></span>{{ item.texto }}</span>
+    }
+  </div>
+
+  @if (srvMapa.mapa.error()) {
+    <p class="aviso-mapa">No se pudo cargar el mapa de disponibilidad.</p>
+  } @else if (srvMapa.mapa.isLoading() && filas().length === 0) {
+    <div class="flex justify-center p-8"><mat-spinner diameter="36"></mat-spinner></div>
+  } @else {
+    <div class="overflow-x-auto">
+      <table class="mapa">
+        <caption class="sr-only">Estado de cada habitación por día</caption>
+        <thead>
+          <tr>
+            <th class="col-habitacion" scope="col">Habitación</th>
+            @for (dia of dias(); track dia.iso) {
+              <th scope="col" class="col-dia" [class.hoy]="dia.hoy">
+                <span class="dia-semana">{{ dia.semana }}</span>
+                <span class="dia-numero">{{ dia.numero }}</span>
+                <span class="dia-mes">{{ dia.mes }}</span>
+              </th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (fila of filas(); track fila.habitacion.id) {
+            <tr>
+              <th scope="row" class="col-habitacion">
+                <span class="numero">{{ fila.habitacion.numero }}</span>
+                <span class="tipo">{{ fila.habitacion.tipo }} · piso {{ fila.habitacion.piso }}</span>
+              </th>
+              @for (celda of fila.celdas; track $index) {
+                <td class="celda" [class]="'celda celda-' + celda.estado" [class.hoy]="dias()[$index].hoy"
+                  [matTooltip]="celda.texto" matTooltipClass="tooltip-mapa"></td>
+              }
+            </tr>
+          } @empty {
+            <tr><td class="sin-datos" [attr.colspan]="DIAS_VISIBLES + 1">No hay habitaciones que coincidan</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>

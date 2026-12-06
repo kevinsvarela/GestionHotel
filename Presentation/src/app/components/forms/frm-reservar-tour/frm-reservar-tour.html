@@ -11,6 +11,10 @@
 
 <mat-dialog-content class="dlg-contenido">
   <form id="frmReservarTour" [formRoot]="frmReserva" class="grid gap-2 pt-3">
+    @if (tour.descripcion) {
+      <p class="descripcion-tour">{{ tour.descripcion }}</p>
+    }
+    <div class="fila"><span><mat-icon>schedule</mat-icon>Duración</span><strong>{{ tour.duracion_minutos | duracion }}</strong></div>
     <div class="fila"><span><mat-icon>event</mat-icon>Salida</span><strong>{{ inicio | fecha:'horaLarga' }}</strong></div>
     <div class="fila"><span><mat-icon>place</mat-icon>Punto de encuentro</span><strong>{{ tour.punto_encuentro }}</strong></div>
     <div class="fila"><span><mat-icon>confirmation_number</mat-icon>Espacios disponibles</span><strong>{{ tour.disponibles }}</strong></div>

@@ -21,7 +21,7 @@ export class FotoService {
   }
 
   url(ruta: string | null | undefined): string {
-    if (!ruta || !ruta.startsWith('resources/fotos/') || !Capacitor.isNativePlatform()) {
+    if (!ruta || !(ruta.startsWith('resources/fotos/') || ruta.startsWith('resources/profile/')) || !Capacitor.isNativePlatform()) {
       return ruta ?? '';
     }
     return `${new URL(_SERVIDOR).origin}/${ruta}`;

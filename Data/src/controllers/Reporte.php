@@ -21,6 +21,7 @@ class Reporte {
         [$desde, $hasta] = $rango;
         $eloquent = $this->container->get('eloquent');
 
+        ReservaHabitacion::marcarNoShows();
         $resumen = $eloquent->connection()->select('CALL sp_reporte_ingresos_resumen(?, ?)', [$desde, $hasta]);
 
         $detalle = $eloquent->connection()->select('CALL sp_reporte_ingresos_detalle(?, ?)', [$desde, $hasta]);
@@ -42,6 +43,7 @@ class Reporte {
         [$desde, $hasta] = $rango;
         $eloquent = $this->container->get('eloquent');
 
+        ReservaHabitacion::marcarNoShows();
         $filas = $eloquent->connection()->select('CALL sp_reporte_ocupacion(?, ?)', [$desde, $hasta]);
 
         $nochesRango = (int) (new \DateTimeImmutable($desde))->diff(new \DateTimeImmutable($hasta))->days + 1;
@@ -71,6 +73,7 @@ class Reporte {
         [$desde, $hasta] = $rango;
         $eloquent = $this->container->get('eloquent');
 
+        ReservaHabitacion::marcarNoShows();
         $hospedaje = $eloquent->connection()->select('CALL sp_reporte_reservas_hospedaje(?, ?)', [$desde, $hasta]);
 
         $tours = $eloquent->connection()->select('CALL sp_reporte_reservas_tours(?, ?)', [$desde, $hasta]);

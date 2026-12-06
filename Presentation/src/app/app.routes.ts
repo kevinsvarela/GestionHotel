@@ -23,6 +23,11 @@ export const routes: Routes = [
     loadComponent: () => import('./components/reserva-component/reserva-component')
       .then(m => m.ReservaComponent)
   },
+  { path: 'escanear-reserva',
+    canActivate: [authGuard], data: {roles: personal},
+    loadComponent: () => import('./components/escanear-reserva-component/escanear-reserva-component')
+      .then(m => m.EscanearReservaComponent)
+  },
   { path: 'reserva-tour',
     canActivate: [authGuard], data: {roles: personal},
     loadComponent: () => import('./components/reserva-tour-component/reserva-tour-component')
@@ -39,6 +44,11 @@ export const routes: Routes = [
     canActivate: [authGuard], data: {roles: personal},
     loadComponent: () => import('./components/habitacion-component/habitacion-component')
       .then(m => m.HabitacionComponent)
+  },
+  { path: 'mapa-disponibilidad',
+    canActivate: [authGuard], data: {roles: personal},
+    loadComponent: () => import('./components/mapa-disponibilidad-component/mapa-disponibilidad-component')
+      .then(m => m.MapaDisponibilidadComponent)
   },
   { path: 'tipo-habitacion',
     canActivate: [authGuard], data: {roles: soloAdmin},
@@ -92,6 +102,13 @@ export const routes: Routes = [
       .then(m => m.ReporteComponent)
   },
 
+  //Bitácora de acciones (solo el administrador)
+  { path: 'bitacora',
+    canActivate: [authGuard], data: {roles: soloAdmin},
+    loadComponent: () => import('./components/bitacora-component/bitacora-component')
+      .then(m => m.BitacoraComponent)
+  },
+
   //Sitio web del hotel para los clientes (sin el menú del personal)
   { path: '',
     data: {sitio: true},
@@ -101,6 +118,19 @@ export const routes: Routes = [
       { path: '', pathMatch: 'full',
         loadComponent: () => import('./components/portada-component/portada-component')
           .then(m => m.PortadaComponent)
+      },
+      { path: 'habitaciones/:id',
+        loadComponent: () => import('./components/habitacion-detalle-component/habitacion-detalle-component')
+          .then(m => m.HabitacionDetalleComponent)
+      },
+      { path: 'tour/:id',
+        loadComponent: () => import('./components/tour-detalle-component/tour-detalle-component')
+          .then(m => m.TourDetalleComponent)
+      },
+      { path: 'mi-perfil',
+        canActivate: [authGuard], data: {roles: [Roles.Cliente]},
+        loadComponent: () => import('./components/perfil-component/perfil-component')
+          .then(m => m.PerfilComponent)
       },
       { path: 'mis-reservas',
         canActivate: [authGuard], data: {roles: [Roles.Cliente]},

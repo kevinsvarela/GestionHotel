@@ -1,0 +1,53 @@
+
+.resumen-saldo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.6rem 0.9rem;
+  border-radius: 0.75rem;
+  background: rgba(21, 86, 0, 0.1);
+  color: #155600;
+}
+
+.resumen-saldo.con-saldo {
+  background: rgba(167, 38, 8, 0.1);
+  color: #A72608;
+}
+
+.historial-titulo {
+  margin: 0.4rem 0 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #352D39;
+}
+
+.historial-vacio {
+  margin: 0;
+  font-size: 0.85rem;
+  color: rgba(53, 45, 57, 0.6);
+}
+
+.historial-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+
+.historial-tabla th {
+  text-align: left;
+  padding: 0.4rem 0.5rem;
+  color: rgba(53, 45, 57, 0.65);
+  border-bottom: 1px solid rgba(53, 45, 57, 0.15);
+  white-space: nowrap;
+}
+
+.historial-tabla td {
+  padding: 0.4rem 0.5rem;
+  border-bottom: 1px solid rgba(53, 45, 57, 0.08);
+  white-space: nowrap;
+}
+
+.monto-anulado {
+  text-decoration: line-through;
+  opacity: 0.6;
+}

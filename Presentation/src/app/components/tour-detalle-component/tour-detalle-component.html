@@ -1,0 +1,68 @@
+@if (srvSitio.tourDetalle.isLoading()) {
+  <div class="cargando"><mat-progress-spinner mode="indeterminate" diameter="40"></mat-progress-spinner></div>
+} @else if (tour(); as t) {
+  <section class="portada-tour" [style.background-image]="'url(' + portada() + ')'">
+    <div class="portada-tour-contenido">
+      <a routerLink="/" fragment="tours" class="volver"><mat-icon>arrow_back</mat-icon>Todos los tours</a>
+      <h1>{{ t.nombre }}</h1>
+      <p class="datos">
+        <span><mat-icon>schedule</mat-icon>{{ t.duracion_minutos | duracion }}</span>
+        <span><mat-icon>place</mat-icon>{{ t.punto_encuentro }}</span>
+        <span><mat-icon>payments</mat-icon>{{ t.precio_persona | currency:'CRC':'symbol-narrow':'1.0-0' }} por persona</span>
+      </p>
+    </div>
+  </section>
+
+  <section class="seccion">
+    <h2>Sobre este tour</h2>
+    <p class="descripcion">{{ t.descripcion }}</p>
+  </section>
+
+  <section class="seccion seccion-alterna">
+    <h2>Fechas disponibles</h2>
+    <div class="salidas">
+      @for (salida of salidas(); track salida.id) {
+        <article class="salida">
+          <div>
+            <strong>{{ salida.fecha_hora_inicio | fecha:'horaLarga' }}</strong>
+            <p class="detalle">
+              <mat-icon>confirmation_number</mat-icon>{{ salida.disponibles }} {{ salida.disponibles === 1 ? 'espacio' : 'espacios' }}
+              @if (salida.guia_nombre) { · <mat-icon>person</mat-icon>Guía {{ salida.guia_nombre }} }
+              @if (salida.idiomas) { · <mat-icon>translate</mat-icon>{{ salida.idiomas }} }
+            </p>
+          </div>
+          <button type="button" class="boton-lleno" (click)="reservar(salida)">Reservar</button>
+        </article>
+      } @empty {
+        <p class="vacio"><mat-icon>event_busy</mat-icon>No hay salidas con espacio por ahora. Vuelva a consultar pronto.</p>
+      }
+    </div>
+  </section>
+
+  <section class="seccion">
+    <div class="encabezado-fotos">
+      <h2>Fotos de otros viajeros</h2>
+      <label class="boton-borde subir">
+        <mat-icon>add_a_photo</mat-icon>Subir una foto
+        <input type="file" accept="image/jpeg,image/png,image/webp" hidden (change)="elegirFoto($event)" />
+      </label>
+    </div>
+    @if (fotos().length > 0) {
+      <div class="carrusel-caja">
+        <button type="button" class="flecha izquierda" aria-label="Anterior" (click)="mover(-1)"><mat-icon>chevron_left</mat-icon></button>
+        <div #carrusel class="carrusel">
+          @for (foto of fotos(); track foto.id) {
+            <img [src]="urlFoto(foto.foto_url)" [alt]="'Foto del tour ' + t.nombre" loading="lazy" />
+          }
+        </div>
+        <button type="button" class="flecha derecha" aria-label="Siguiente" (click)="mover(1)"><mat-icon>chevron_right</mat-icon></button>
+      </div>
+    } @else {
+      <p class="vacio"><mat-icon>photo_library</mat-icon>Aún no hay fotos. ¡Sea el primero en compartir una!</p>
+    }
+    <p class="nota-fotos">Las fotos se publican después de que el personal las revise (JPG, PNG o WEBP, máximo 2 MB).</p>
+  </section>
+} @else {
+  <p class="aviso"><mat-icon>error</mat-icon>{{ errorTour() || 'No se encontró el tour.' }}
+    <a routerLink="/">Volver al inicio</a></p>
+}

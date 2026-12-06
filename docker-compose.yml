@@ -40,6 +40,9 @@ services:
       - ./Business/tests:/var/www/html/tests
       - ./Business/phpunit.xml:/var/www/html/phpunit.xml
       - ./Presentation/resources/fotos:/var/www/html/fotos
+      - ./Presentation/resources/tours:/var/www/html/fotos_tours
+      - ./Presentation/resources/habitaciones:/var/www/html/fotos_habitaciones
+      - ./Presentation/resources/profile:/var/www/html/fotos_perfiles
     build:
       context: .
       dockerfile: ./Business/Dockerfile
@@ -55,6 +58,9 @@ services:
       dockerfile: Dockerfile
     volumes:
       - ./Presentation/resources/fotos:/usr/share/nginx/html/resources/fotos:ro
+      - ./Presentation/resources/tours:/usr/share/nginx/html/resources/tours:ro
+      - ./Presentation/resources/habitaciones:/usr/share/nginx/html/resources/habitaciones:ro
+      - ./Presentation/resources/profile:/usr/share/nginx/html/resources/profile:ro
     ports:
       - 80:80
     depends_on:

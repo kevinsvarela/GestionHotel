@@ -126,3 +126,37 @@
     (page)="onPage($event)" aria-label="Seleccionar página de tours">
   </mat-paginator>
 </section>
+
+<section class="m-6 tarjeta-tabla">
+  <header class="flex items-center gap-3 p-5">
+    <span class="icono-titulo"><mat-icon>photo_library</mat-icon></span>
+    <h2 class="text-[1.15rem] font-bold text-[#352D39]">Fotos pendientes de aprobación</h2>
+  </header>
+
+  @if (fotosPendientes().length === 0) {
+    <p class="sin-fotos">
+      @if (srvTour.fotosPendientes.isLoading()) { Cargando... } @else { No hay fotos esperando revisión }
+    </p>
+  } @else {
+    <div class="fotos-pendientes">
+      @for (foto of fotosPendientes(); track foto.id) {
+        <article class="foto-pendiente">
+          <img [src]="urlFoto(foto.foto_url)" [alt]="'Foto propuesta para ' + foto.tour_nombre" loading="lazy" />
+          <div class="datos">
+            <strong>{{ foto.tour_nombre }}</strong>
+            <span>{{ foto.usuario_nombre }}</span>
+            <span>{{ foto.fecha_subida | date: 'dd/MM/yyyy HH:mm' }}</span>
+          </div>
+          <div class="acciones">
+            <button type="button" class="boton-lleno" (click)="onResolverFoto(foto.id, 'APROBADA')">
+              <mat-icon>check</mat-icon>Aprobar
+            </button>
+            <button type="button" class="boton-borde" (click)="onResolverFoto(foto.id, 'RECHAZADA')">
+              <mat-icon>close</mat-icon>Rechazar
+            </button>
+          </div>
+        </article>
+      }
+    </div>
+  }
+</section>

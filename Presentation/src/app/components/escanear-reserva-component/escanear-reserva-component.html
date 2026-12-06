@@ -1,0 +1,24 @@
+<section class="m-6 tarjeta-tabla">
+  <header class="flex items-center gap-3 p-5">
+    <span class="icono-titulo"><mat-icon>qr_code_scanner</mat-icon></span>
+    <div>
+      <h1 class="text-[1.15rem] font-bold text-[#352D39]">Escanear reserva</h1>
+      <p class="text-sm text-[#352D39]/60">Apunte la cámara al QR del comprobante para abrir la reserva</p>
+    </div>
+  </header>
+
+  <div class="contenido">
+    @if (esApp) {
+      <button type="button" class="boton-escanear" [disabled]="escaneando()" (click)="escanear()">
+        <mat-icon>photo_camera</mat-icon>
+        {{ escaneando() ? 'Escaneando...' : 'Escanear código QR' }}
+      </button>
+      <p class="nota">Después del escaneo se abre la reserva y el check-in se confirma manualmente.</p>
+    } @else {
+      <p class="nota">El escáner solo está disponible en la aplicación Android.</p>
+    }
+    @if (mensaje() !== '') {
+      <p class="mensaje" role="alert">{{ mensaje() }}</p>
+    }
+  </div>
+</section>

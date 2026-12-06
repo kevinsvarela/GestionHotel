@@ -55,6 +55,30 @@ class Publico {
         ]);
     }
 
+    public function tour(Request $request, Response $response, array $args): Response {
+        $id = filter_var($args['id'] ?? '', FILTER_VALIDATE_INT);
+        if ($id === false || $id < 1) {
+            return $this->json($response, ['error' => 'Tour no válido.'], 422);
+        }
+        return $this->reenviar($response, 'publico/tours/' . $id);
+    }
+
+    public function fotosTour(Request $request, Response $response, array $args): Response {
+        $id = filter_var($args['id'] ?? '', FILTER_VALIDATE_INT);
+        if ($id === false || $id < 1) {
+            return $this->json($response, ['error' => 'Tour no válido.'], 422);
+        }
+        return $this->reenviar($response, 'publico/tours/' . $id . '/fotos');
+    }
+
+    public function fotosTipoHabitacion(Request $request, Response $response, array $args): Response {
+        $id = filter_var($args['id'] ?? '', FILTER_VALIDATE_INT);
+        if ($id === false || $id < 1) {
+            return $this->json($response, ['error' => 'Tipo de habitación no válido.'], 422);
+        }
+        return $this->reenviar($response, 'publico/tipos-habitacion/' . $id . '/fotos');
+    }
+
     private function reenviar(Response $response, string $path, array $query = []): Response {
         try {
             $dataservice = $this->container->get(DataService::class);

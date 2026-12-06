@@ -1,0 +1,3 @@
+SET NAMES utf8mb4;
+
+ALTER TABLE usuarios ADD COLUMN foto_url VARCHAR(255) NULL AFTER telefono;
