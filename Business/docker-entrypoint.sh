@@ -29,13 +29,22 @@ ENV_FILE=/var/www/html/.env
     echo "APP_TIMEZONE='${APP_TIMEZONE:-America/Costa_Rica}'"
     [ -n "$CORS_ALLOWED_ORIGINS" ] && echo "CORS_ALLOWED_ORIGINS='${CORS_ALLOWED_ORIGINS}'"
     [ -n "$INTERNAL_KEY" ] && echo "INTERNAL_KEY='${INTERNAL_KEY}'"
+    [ -n "$MAIL_HOST" ] && echo "MAIL_HOST='${MAIL_HOST}'"
+    [ -n "$MAIL_PORT" ] && echo "MAIL_PORT='${MAIL_PORT}'"
+    [ -n "$MAIL_SECURE" ] && echo "MAIL_SECURE='${MAIL_SECURE}'"
+    [ -n "$MAIL_USER" ] && echo "MAIL_USER='${MAIL_USER}'"
+    [ -n "$MAIL_PASS" ] && echo "MAIL_PASS='${MAIL_PASS}'"
+    [ -n "$MAIL_FROM" ] && echo "MAIL_FROM='${MAIL_FROM}'"
+    [ -n "$MAIL_FROM_NAME" ] && echo "MAIL_FROM_NAME='${MAIL_FROM_NAME}'"
     true
 } > "$ENV_FILE"
 chown www-data:www-data "$ENV_FILE"
 chmod 640 "$ENV_FILE"
 
-mkdir -p /var/www/html/fotos
-chown www-data:www-data /var/www/html/fotos
+for carpeta in fotos fotos_tours fotos_habitaciones fotos_perfiles; do
+    mkdir -p "/var/www/html/${carpeta}"
+    chown www-data:www-data "/var/www/html/${carpeta}"
+done
 
 echo "[negocio] Escuchando en el puerto ${PORT}; capa de datos: ${API_DATA:-http://webdatos/api}"
 exec docker-php-entrypoint "$@"
