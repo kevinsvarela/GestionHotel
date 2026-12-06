@@ -20,6 +20,7 @@ export interface DocumentoReporte {
   secciones: SeccionReporte[];
   archivo?: string;
   marca?: string;
+  qr?: string;
 }
 
 type DocumentoConTabla = jsPDF & { lastAutoTable?: { finalY: number } };
@@ -83,12 +84,26 @@ export class PrintService {
       y += 14;
     }
 
+    const tamanoQr = 64;
+    const anchoTexto = ancho - margen * 2 - (reporte.qr ? tamanoQr + 12 : 0);
+    const inicioQr = y;
+    if (reporte.qr) {
+      doc.addImage(reporte.qr, 'PNG', ancho - margen - tamanoQr, y - 4, tamanoQr, tamanoQr);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(7);
+      doc.setTextColor(...GRIS);
+      doc.text('Escanear para el check-in', ancho - margen - tamanoQr / 2, y + tamanoQr + 6, { align: 'center' });
+    }
+
     if (reporte.resumen.length > 0) {
       doc.setFont('helvetica', 'bold');
       doc.setTextColor(...TEXTO);
-      const lineas: string[] = doc.splitTextToSize(String(limpiar(reporte.resumen.join('     '))), ancho - margen * 2);
+      const lineas: string[] = doc.splitTextToSize(String(limpiar(reporte.resumen.join('     '))), anchoTexto);
       doc.text(lineas, margen, y);
       y += lineas.length * 12 + 6;
+    }
+    if (reporte.qr) {
+      y = Math.max(y, inicioQr + tamanoQr + 14);
     }
 
     for (const seccion of reporte.secciones) {

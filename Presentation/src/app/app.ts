@@ -14,6 +14,7 @@ import { MatSidenav, MatSidenavModule } from '@angular/material/sidenav';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatDividerModule } from '@angular/material/divider';
+import { Capacitor } from '@capacitor/core';
 import { AuthService } from './shared/services/auth-service';
 
 type MenuItem = {
@@ -21,6 +22,7 @@ type MenuItem = {
   icon : string;
   route : string;
   rol : number[];
+  soloApp?: boolean;
 }
 
 type MenuGrupo = {
@@ -81,6 +83,7 @@ export class App {
       {label: 'Hospedaje', icon: 'hotel', route: 'reserva', rol: [1, 2]},
       {label: 'Tours', icon: 'event_available', route: 'reserva-tour', rol: [1, 2]},
       {label: 'Pagos', icon: 'payments', route: 'pago', rol: [1, 2]},
+      {label: 'Escanear reserva', icon: 'qr_code_scanner', route: 'escanear-reserva', rol: [1, 2], soloApp: true},
     ]},
     {titulo: 'Hospedaje', items: [
       {label: 'Habitaciones', icon: 'bed', route: 'habitacion', rol: [1, 2]},
@@ -107,7 +110,7 @@ export class App {
   protected readonly menuVisible = computed(() => {
     const rol = Number(this.authService.userActualS().rol_id);
     return this.menuGrupos
-      .map(grupo => ({...grupo, items: grupo.items.filter(item => item.rol.includes(rol))}))
+      .map(grupo => ({...grupo, items: grupo.items.filter(item => item.rol.includes(rol) && (!item.soloApp || Capacitor.isNativePlatform()))}))
       .filter(grupo => grupo.items.length > 0);
   });
 

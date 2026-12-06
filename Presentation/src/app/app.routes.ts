@@ -23,6 +23,11 @@ export const routes: Routes = [
     loadComponent: () => import('./components/reserva-component/reserva-component')
       .then(m => m.ReservaComponent)
   },
+  { path: 'escanear-reserva',
+    canActivate: [authGuard], data: {roles: personal},
+    loadComponent: () => import('./components/escanear-reserva-component/escanear-reserva-component')
+      .then(m => m.EscanearReservaComponent)
+  },
   { path: 'reserva-tour',
     canActivate: [authGuard], data: {roles: personal},
     loadComponent: () => import('./components/reserva-tour-component/reserva-tour-component')

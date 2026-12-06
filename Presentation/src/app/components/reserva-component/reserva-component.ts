@@ -1,7 +1,9 @@
 import { Component, computed, effect, inject, OnInit, signal, untracked } from '@angular/core';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
+import { ActivatedRoute } from '@angular/router';
 import { forkJoin } from 'rxjs';
+import QRCode from 'qrcode';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -67,6 +69,7 @@ export class ReservaComponent implements OnInit {
   private readonly srvPago = inject(PagoService);
   private readonly srvPrint = inject(PrintService);
   private readonly srvHorario = inject(HorarioService);
+  private readonly route = inject(ActivatedRoute);
 
   esAdmin = computed(() => Number(this.srvAuth.userActualS().rol_id) === Roles.Admin);
 
@@ -176,7 +179,8 @@ export class ReservaComponent implements OnInit {
 
   onComprobante(reserva: ReservaHabitacionModel): void {
     this.srvPago.deReserva('HABITACION', reserva.id!).subscribe({
-      next: (respuesta) => {
+      next: async (respuesta) => {
+        const qr = reserva.codigo ? await QRCode.toDataURL(reserva.codigo, { margin: 1, width: 256 }) : undefined;
         const pagos = respuesta.data.filter((pago: PagoModel) => pago.estado !== 'ANULADO');
         const secciones = [{
           titulo: 'Datos de la reserva',
@@ -206,6 +210,7 @@ export class ReservaComponent implements OnInit {
           resumen: [`Total: ${dinero(reserva.total)}`, `Pagado: ${dinero(reserva.pagado)}`, `Saldo: ${dinero(this.saldo(reserva))}`],
           secciones,
           archivo: `comprobante-${reserva.codigo ?? reserva.id}`,
+          qr,
         }, true);
       },
       error: (error: HttpErrorResponse) => {
@@ -387,6 +392,9 @@ export class ReservaComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.objFilter.set({ codigo: '', cliente: '', fecha_entrada: '', estado: '' });
+    //Si llega desde el escáner de QR, se filtra por el código de esa reserva
+    const codigo = this.route.snapshot.queryParamMap.get('codigo') ?? '';
+    this.objFilter.set({ codigo, cliente: '', fecha_entrada: '', estado: '' });
+    this.panelFilterState.set(codigo !== '');
   }
 }
