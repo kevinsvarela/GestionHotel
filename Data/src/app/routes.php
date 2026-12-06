@@ -117,7 +117,14 @@ $app->group('/api', function (RouteCollectorProxy $api) {
         $endpoint->get('/tipos-habitacion', Publico::class . ':tiposHabitacion');
         $endpoint->get('/disponibilidad', Publico::class . ':disponibilidad');
         $endpoint->get('/tours', Publico::class . ':tours');
+        $endpoint->get('/tours/{id}', Publico::class . ':tour');
+        $endpoint->get('/tours/{id}/fotos', Publico::class . ':fotosTour');
         $endpoint->get('/habitacion-libre', Publico::class . ':habitacionLibre');
+    });
+    $api->group('/fotos-tour', function (RouteCollectorProxy $endpoint) {
+        $endpoint->get('/pendientes', FotoTour::class . ':pendientes');
+        $endpoint->post('', FotoTour::class . ':create');
+        $endpoint->put('/{id}', FotoTour::class . ':resolver');
     });
     $api->group('/idiomas-guia', function (RouteCollectorProxy $endpoint) {
         $endpoint->get('', IdiomaGuia::class . ':read');

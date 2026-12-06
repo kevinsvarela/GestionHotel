@@ -2,6 +2,7 @@ import { inject, Injectable, signal } from '@angular/core';
 import { HttpClient, httpResource } from '@angular/common/http';
 import { of, switchMap } from 'rxjs';
 import { TourConFoto, TourModel } from '../models/tour-model';
+import { FotoPendienteModel } from '../models/sitio-model';
 import { FotoService } from './foto-service';
 import { environment } from '../../../environments/environment';
 
@@ -42,6 +43,8 @@ export class TourService {
     };
   });
 
+  readonly fotosPendientes = httpResource<{ data: FotoPendienteModel[] }>(() => `${_SERVIDOR}/fotos-tour/pendientes`);
+
   readonly todos = httpResource<{ data: TourModel[] }>(() => `${_SERVIDOR}/tours`);
 
   readonly tourPorId = httpResource<RespuestaTour>(() => {
@@ -76,6 +79,10 @@ export class TourService {
         }
       })
     );
+  }
+
+  resolverFoto(id: number, estado: 'APROBADA' | 'RECHAZADA') {
+    return this.http.patch<any>(`${_SERVIDOR}/fotos-tour/${id}`, { estado });
   }
 
   eliminar(id: number) {

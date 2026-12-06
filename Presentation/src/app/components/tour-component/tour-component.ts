@@ -1,5 +1,5 @@
 import { Component, computed, effect, inject, OnInit, signal, untracked } from '@angular/core';
-import { CurrencyPipe } from '@angular/common';
+import { CurrencyPipe, DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { MatButtonModule } from '@angular/material/button';
 import { MatTooltipModule } from '@angular/material/tooltip';
@@ -17,6 +17,7 @@ import { Roles } from '../../shared/models/roles';
 import { TourConFoto, TourModel } from '../../shared/models/tour-model';
 import { FrmTour } from '../forms/frm-tour/frm-tour';
 import { DuracionPipe } from '../../shared/helpers/pipes/duracion-pipe';
+import { FotoService } from '../../shared/services/foto-service';
 import { DialogoGeneral } from '../forms/dialogo-general/dialogo-general';
 
 type FilterForm = {
@@ -27,7 +28,7 @@ type FilterForm = {
 
 @Component({
   imports: [MatTooltipModule, MatButtonModule, MatIconModule, MatTableModule, MatDialogModule,
-    MatFormFieldModule, MatInputModule, MatSelectModule, MatPaginatorModule, FormField, CurrencyPipe, DuracionPipe],
+    MatFormFieldModule, MatInputModule, MatSelectModule, MatPaginatorModule, FormField, CurrencyPipe, DatePipe, DuracionPipe],
   selector: 'app-tour-component',
   styleUrl: './tour-component.css',
   templateUrl: './tour-component.html',
@@ -39,7 +40,10 @@ export class TourComponent implements OnInit {
 
   srvTour = inject(TourService);
   private readonly srvAuth = inject(AuthService);
+  private readonly srvFoto = inject(FotoService);
   dialog = inject(MatDialog);
+
+  fotosPendientes = computed(() => this.srvTour.fotosPendientes.value()?.data ?? []);
 
   esAdmin = computed(() => Number(this.srvAuth.userActualS().rol_id) === Roles.Admin);
 
@@ -196,6 +200,23 @@ export class TourComponent implements OnInit {
           this.alertar('error', this.mensajeError(error, 'No se pudo eliminar el tour'));
         },
       });
+    });
+  }
+
+  urlFoto(ruta: string): string {
+    return this.srvFoto.url(ruta);
+  }
+
+  onResolverFoto(id: number, estado: 'APROBADA' | 'RECHAZADA'): void {
+    this.srvTour.resolverFoto(id, estado).subscribe({
+      complete: () => {
+        this.srvTour.fotosPendientes.reload();
+        this.alertar('check', estado === 'APROBADA' ? 'Foto aprobada' : 'Foto rechazada');
+      },
+      error: (error: HttpErrorResponse) => {
+        this.srvTour.fotosPendientes.reload();
+        this.alertar('error', this.mensajeError(error, 'No se pudo resolver la foto'));
+      },
     });
   }
 

@@ -7,11 +7,12 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { form, FormField, FormRoot, max, min, required } from '@angular/forms/signals';
 import { TourPublicoModel } from '../../../shared/models/sitio-model';
+import { DuracionPipe } from '../../../shared/helpers/pipes/duracion-pipe';
 import { FechaPipe } from '../../../shared/helpers/pipes/fecha-pipe';
 
 @Component({
   imports: [MatDialogModule, MatIconModule, MatButtonModule, MatFormFieldModule, MatInputModule,
-    FormRoot, FormField, CurrencyPipe, FechaPipe],
+    FormRoot, FormField, CurrencyPipe, FechaPipe, DuracionPipe],
   selector: 'app-frm-reservar-tour',
   styleUrl: './frm-reservar-tour.css',
   templateUrl: './frm-reservar-tour.html',

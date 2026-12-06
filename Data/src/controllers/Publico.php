@@ -64,6 +64,34 @@ class Publico {
         return $this->json($response, ['data' => $tours], 200);
     }
 
+    public function tour(Request $request, Response $response, array $args): Response {
+        $id = filter_var($args['id'] ?? '', FILTER_VALIDATE_INT);
+        if ($id === false || $id < 1) {
+            return $this->json($response, ['error' => 'Tour no válido.'], 422);
+        }
+        $eloquent = $this->container->get('eloquent');
+        $tour = $eloquent->connection()->selectOne('CALL sp_obtener_tour_publico(?)', [$id]);
+        if ($tour === null) {
+            return $this->json($response, ['error' => 'Tour no encontrado.'], 404);
+        }
+        $tour->id = (int) $tour->id;
+        $tour->duracion_minutos = (int) $tour->duracion_minutos;
+        $tour->precio_persona = (float) $tour->precio_persona;
+        $tour->latitud = $tour->latitud === null ? null : (float) $tour->latitud;
+        $tour->longitud = $tour->longitud === null ? null : (float) $tour->longitud;
+        return $this->json($response, ['data' => $tour], 200);
+    }
+
+    public function fotosTour(Request $request, Response $response, array $args): Response {
+        $id = filter_var($args['id'] ?? '', FILTER_VALIDATE_INT);
+        if ($id === false || $id < 1) {
+            return $this->json($response, ['error' => 'Tour no válido.'], 422);
+        }
+        $eloquent = $this->container->get('eloquent');
+        $filas = $eloquent->connection()->select('CALL sp_obtener_fotos_tour(?)', [$id]);
+        return $this->json($response, ['data' => $filas], 200);
+    }
+
     public function habitacionLibre(Request $request, Response $response, array $args): Response {
         $params = $request->getQueryParams();
         $tipo = filter_var($params['tipo'] ?? '', FILTER_VALIDATE_INT);

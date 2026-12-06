@@ -102,6 +102,10 @@ export const routes: Routes = [
         loadComponent: () => import('./components/portada-component/portada-component')
           .then(m => m.PortadaComponent)
       },
+      { path: 'tour/:id',
+        loadComponent: () => import('./components/tour-detalle-component/tour-detalle-component')
+          .then(m => m.TourDetalleComponent)
+      },
       { path: 'mis-reservas',
         canActivate: [authGuard], data: {roles: [Roles.Cliente]},
         loadComponent: () => import('./components/mis-reservas-component/mis-reservas-component')

@@ -9,8 +9,9 @@ use App\Services\RolMiddleware;
 $soloAdmin = new RolMiddleware([RolMiddleware::ADMIN]);
 $personal = new RolMiddleware([RolMiddleware::ADMIN, RolMiddleware::RECEPCIONISTA]);
 $todos = new RolMiddleware([RolMiddleware::ADMIN, RolMiddleware::RECEPCIONISTA, RolMiddleware::CLIENTE]);
+$soloCliente = new RolMiddleware([RolMiddleware::CLIENTE]);
 
-$app->group('/api', function(RouteCollectorProxy $api) use ($soloAdmin, $personal, $todos) {
+$app->group('/api', function(RouteCollectorProxy $api) use ($soloAdmin, $personal, $todos, $soloCliente) {
     $api->group('/auth', function(RouteCollectorProxy $endpoint) {
         $endpoint->post('/login', Auth::class . ':login');
         $endpoint->delete('/loggout/{id}', Auth::class . ':loggout');
@@ -22,6 +23,8 @@ $app->group('/api', function(RouteCollectorProxy $api) use ($soloAdmin, $persona
         $endpoint->get('/tipos-habitacion', Publico::class . ':tiposHabitacion');
         $endpoint->get('/disponibilidad', Publico::class . ':disponibilidad');
         $endpoint->get('/tours', Publico::class . ':tours');
+        $endpoint->get('/tours/{id}', Publico::class . ':tour');
+        $endpoint->get('/tours/{id}/fotos', Publico::class . ':fotosTour');
         $endpoint->get('/horario', Horario::class . ':actual');
     });
     $api->group('/roles', function(RouteCollectorProxy $endpoint) use ($soloAdmin, $personal) {
@@ -107,6 +110,12 @@ $app->group('/api', function(RouteCollectorProxy $api) use ($soloAdmin, $persona
     });
     $api->group('/fotos', function(RouteCollectorProxy $endpoint) use ($soloAdmin) {
         $endpoint->post('',Foto::class . ':subir')->add($soloAdmin);
+    });
+    #El cliente propone fotos de un tour y el personal las aprueba o rechaza
+    $api->group('/fotos-tour', function(RouteCollectorProxy $endpoint) use ($personal, $soloCliente) {
+        $endpoint->get('/pendientes',FotoTour::class . ':pendientes')->add($personal);
+        $endpoint->post('',FotoTour::class . ':subir')->add($soloCliente);
+        $endpoint->patch('/{id}',FotoTour::class . ':resolver')->add($personal);
     });
     $api->group('/dashboard', function(RouteCollectorProxy $endpoint) use ($personal) {
         $endpoint->get('',Dashboard::class . ':resumen')->add($personal);

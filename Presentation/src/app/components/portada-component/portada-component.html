@@ -78,10 +78,13 @@
                 <span class="precio">{{ tipo.precio_noche | currency:'CRC':'symbol-narrow':'1.0-0' }}</span>
                 <span class="por">por noche</span>
                 @if (busqueda()) {
-                  <div class="total">Total {{ tipo.precio_noche * noches() | currency:'CRC':'symbol-narrow':'1.0-0' }}</div>
+                  <div class="total"><strong>{{ tipo.precio_noche * noches() | currency:'CRC':'symbol-narrow':'1.0-0' }}</strong>
+                    en total · {{ noches() }} {{ noches() === 1 ? 'noche' : 'noches' }}</div>
+                } @else {
+                  <div class="total elegir">Elija fechas para ver el total</div>
                 }
               </div>
-              <button type="button" class="boton-lleno" (click)="reservarHabitacion(tipo)">Reservar</button>
+              <button type="button" class="boton-lleno" (click)="reservarHabitacion(tipo)">{{ busqueda() ? 'Reservar' : 'Elegir fechas' }}</button>
             </div>
           </div>
         </article>
@@ -103,34 +106,56 @@
     </div>
   </div>
 
+  <div class="filtros-tours">
+    <mat-form-field appearance="outline">
+      <mat-label>Idioma del guía</mat-label>
+      <mat-select [value]="filtroIdioma()" (selectionChange)="cambiarFiltroIdioma($event.value)">
+        <mat-option value="">Cualquier idioma</mat-option>
+        @for (idioma of opcionesIdioma(); track idioma) {
+          <mat-option [value]="idioma">{{ idioma }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline" (click)="pickerTour.open()">
+      <mat-label>Fecha de salida</mat-label>
+      <input matInput readonly [matDatepicker]="pickerTour" [min]="minimo"
+        [value]="aFecha(filtroFecha())" (dateChange)="cambiarFiltroFecha($event.value)" />
+      <mat-datepicker-toggle matIconSuffix [for]="pickerTour"></mat-datepicker-toggle>
+      <mat-datepicker #pickerTour></mat-datepicker>
+    </mat-form-field>
+    @if (hayFiltroTours()) {
+      <button type="button" class="boton-borde" (click)="limpiarFiltroTours()"><mat-icon>close</mat-icon>Quitar filtros</button>
+    }
+  </div>
+
   @if (srvSitio.tours.isLoading()) {
     <div class="cargando"><mat-progress-spinner mode="indeterminate" diameter="40"></mat-progress-spinner></div>
   } @else if (srvSitio.tours.error()) {
     <p class="aviso"><mat-icon>error</mat-icon>No se pudieron cargar los tours. Intente de nuevo en un momento.</p>
   } @else {
     <div class="tarjetas">
-      @for (tour of tours(); track tour.id; let i = $index) {
+      @for (grupo of tours(); track grupo.tour.tour_id; let i = $index) {
         <article class="tarjeta">
-          <div class="tarjeta-foto" [style.background-image]="'url(' + foto(tour.foto_url, i + 1) + ')'">
-            <span class="etiqueta"><mat-icon>event</mat-icon>{{ tour.fecha_hora_inicio | fecha:'hora' }}</span>
+          <div class="tarjeta-foto" [style.background-image]="'url(' + foto(grupo.tour.foto_url, i + 1) + ')'">
+            <span class="etiqueta"><mat-icon>event</mat-icon>{{ grupo.salidas.length }} {{ grupo.salidas.length === 1 ? 'salida' : 'salidas' }}</span>
           </div>
           <div class="tarjeta-cuerpo">
-            <h3>{{ tour.tour_nombre }}</h3>
-            <p class="descripcion">{{ tour.descripcion }}</p>
-            <p class="servicios"><mat-icon>schedule</mat-icon>{{ tour.duracion_minutos | duracion }}
-              <mat-icon>place</mat-icon>{{ tour.punto_encuentro }}</p>
+            <h3>{{ grupo.tour.tour_nombre }}</h3>
+            <p class="descripcion">{{ grupo.tour.descripcion }}</p>
+            <p class="servicios"><mat-icon>schedule</mat-icon>{{ grupo.tour.duracion_minutos | duracion }}
+              <mat-icon>place</mat-icon>{{ grupo.tour.punto_encuentro }}</p>
+            <p class="servicios"><mat-icon>event</mat-icon>Próxima: {{ grupo.salidas[0].fecha_hora_inicio | fecha:'hora' }}</p>
             <div class="tarjeta-pie">
               <div>
-                <span class="precio">{{ tour.precio_persona | currency:'CRC':'symbol-narrow':'1.0-0' }}</span>
+                <span class="precio">{{ grupo.tour.precio_persona | currency:'CRC':'symbol-narrow':'1.0-0' }}</span>
                 <span class="por">por persona</span>
-                <div class="total">{{ tour.disponibles }} {{ tour.disponibles === 1 ? 'espacio' : 'espacios' }} disponibles</div>
               </div>
-              <button type="button" class="boton-lleno" (click)="reservarTour(tour)">Reservar</button>
+              <button type="button" class="boton-lleno" (click)="verTour(grupo.tour.tour_id)">Ver tour</button>
             </div>
           </div>
         </article>
       } @empty {
-        <p class="vacio"><mat-icon>sailing</mat-icon>No hay tours programados con espacio en este momento.</p>
+        <p class="vacio"><mat-icon>sailing</mat-icon>{{ hayFiltroTours() ? 'No hay salidas con esos filtros. Pruebe con otro tour u otra fecha.' : 'No hay tours programados con espacio en este momento.' }}</p>
       }
     </div>
     @if (hayMasTours()) {

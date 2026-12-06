@@ -3,7 +3,7 @@ import { HttpClient, httpResource } from '@angular/common/http';
 import { environment } from '../../../environments/environment';
 import {
   BusquedaHospedaje, RegistroCliente, ReservaHospedajeCliente, ReservaTourCliente,
-  RespuestaMisHospedajes, RespuestaMisTours, TipoPublicoModel, TourPublicoModel
+  FotoTourModel, RespuestaMisHospedajes, RespuestaMisTours, TipoPublicoModel, TourDetalleModel, TourPublicoModel
 } from '../models/sitio-model';
 
 const _SERVIDOR = environment.servidor;
@@ -17,6 +17,14 @@ export class SitioService {
   readonly tipos = httpResource<{ data: TipoPublicoModel[] }>(() => `${_SERVIDOR}/publico/tipos-habitacion`);
 
   readonly tours = httpResource<{ data: TourPublicoModel[] }>(() => `${_SERVIDOR}/publico/tours`);
+
+  private readonly tourActual = signal(0);
+
+  readonly tourDetalle = httpResource<{ data: TourDetalleModel }>(() =>
+    this.tourActual() > 0 ? `${_SERVIDOR}/publico/tours/${this.tourActual()}` : undefined);
+
+  readonly fotosTour = httpResource<{ data: FotoTourModel[] }>(() =>
+    this.tourActual() > 0 ? `${_SERVIDOR}/publico/tours/${this.tourActual()}/fotos` : undefined);
 
   readonly disponibles = httpResource<{ data: TipoPublicoModel[] }>(() => {
     const busqueda = this.busqueda();
@@ -37,6 +45,17 @@ export class SitioService {
 
   busquedaActual() {
     return this.busqueda();
+  }
+
+  verTour(id: number): void {
+    this.tourActual.set(id);
+  }
+
+  subirFotoTour(tourId: number, archivo: File) {
+    const datos = new FormData();
+    datos.append('tour_id', String(tourId));
+    datos.append('foto', archivo);
+    return this.http.post<{ data: { id: number } }>(`${_SERVIDOR}/fotos-tour`, datos);
   }
 
   buscar(busqueda: BusquedaHospedaje | null): void {
