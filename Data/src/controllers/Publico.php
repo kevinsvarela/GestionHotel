@@ -92,6 +92,16 @@ class Publico {
         return $this->json($response, ['data' => $filas], 200);
     }
 
+    public function fotosTipoHabitacion(Request $request, Response $response, array $args): Response {
+        $id = filter_var($args['id'] ?? '', FILTER_VALIDATE_INT);
+        if ($id === false || $id < 1) {
+            return $this->json($response, ['error' => 'Tipo de habitación no válido.'], 422);
+        }
+        $eloquent = $this->container->get('eloquent');
+        $filas = $eloquent->connection()->select('CALL sp_obtener_fotos_tipo_habitacion(?)', [$id]);
+        return $this->json($response, ['data' => $filas], 200);
+    }
+
     public function habitacionLibre(Request $request, Response $response, array $args): Response {
         $params = $request->getQueryParams();
         $tipo = filter_var($params['tipo'] ?? '', FILTER_VALIDATE_INT);

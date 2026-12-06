@@ -22,6 +22,7 @@ $app->group('/api', function(RouteCollectorProxy $api) use ($soloAdmin, $persona
     $api->group('/publico', function(RouteCollectorProxy $endpoint) {
         $endpoint->get('/tipos-habitacion', Publico::class . ':tiposHabitacion');
         $endpoint->get('/disponibilidad', Publico::class . ':disponibilidad');
+        $endpoint->get('/tipos-habitacion/{id}/fotos', Publico::class . ':fotosTipoHabitacion');
         $endpoint->get('/tours', Publico::class . ':tours');
         $endpoint->get('/tours/{id}', Publico::class . ':tour');
         $endpoint->get('/tours/{id}/fotos', Publico::class . ':fotosTour');
@@ -110,6 +111,11 @@ $app->group('/api', function(RouteCollectorProxy $api) use ($soloAdmin, $persona
     });
     $api->group('/fotos', function(RouteCollectorProxy $endpoint) use ($soloAdmin) {
         $endpoint->post('',Foto::class . ':subir')->add($soloAdmin);
+    });
+    #El personal sube y elimina las fotos del carrusel de cada tipo de habitación
+    $api->group('/fotos-tipo-habitacion', function(RouteCollectorProxy $endpoint) use ($personal) {
+        $endpoint->post('',FotoTipoHabitacion::class . ':subir')->add($personal);
+        $endpoint->delete('/{id}',FotoTipoHabitacion::class . ':eliminar')->add($personal);
     });
     #El cliente propone fotos de un tour y el personal las aprueba o rechaza
     $api->group('/fotos-tour', function(RouteCollectorProxy $endpoint) use ($personal, $soloCliente) {

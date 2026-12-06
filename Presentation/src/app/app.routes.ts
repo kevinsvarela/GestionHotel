@@ -102,6 +102,10 @@ export const routes: Routes = [
         loadComponent: () => import('./components/portada-component/portada-component')
           .then(m => m.PortadaComponent)
       },
+      { path: 'habitaciones/:id',
+        loadComponent: () => import('./components/habitacion-detalle-component/habitacion-detalle-component')
+          .then(m => m.HabitacionDetalleComponent)
+      },
       { path: 'tour/:id',
         loadComponent: () => import('./components/tour-detalle-component/tour-detalle-component')
           .then(m => m.TourDetalleComponent)

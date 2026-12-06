@@ -19,12 +19,16 @@ export class SitioService {
   readonly tours = httpResource<{ data: TourPublicoModel[] }>(() => `${_SERVIDOR}/publico/tours`);
 
   private readonly tourActual = signal(0);
+  private readonly tipoActual = signal(0);
 
   readonly tourDetalle = httpResource<{ data: TourDetalleModel }>(() =>
     this.tourActual() > 0 ? `${_SERVIDOR}/publico/tours/${this.tourActual()}` : undefined);
 
   readonly fotosTour = httpResource<{ data: FotoTourModel[] }>(() =>
     this.tourActual() > 0 ? `${_SERVIDOR}/publico/tours/${this.tourActual()}/fotos` : undefined);
+
+  readonly fotosTipo = httpResource<{ data: FotoTourModel[] }>(() =>
+    this.tipoActual() > 0 ? `${_SERVIDOR}/publico/tipos-habitacion/${this.tipoActual()}/fotos` : undefined);
 
   readonly disponibles = httpResource<{ data: TipoPublicoModel[] }>(() => {
     const busqueda = this.busqueda();
@@ -45,6 +49,10 @@ export class SitioService {
 
   busquedaActual() {
     return this.busqueda();
+  }
+
+  verTipo(id: number): void {
+    this.tipoActual.set(id);
   }
 
   verTour(id: number): void {

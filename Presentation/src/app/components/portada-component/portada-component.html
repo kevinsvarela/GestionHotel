@@ -84,7 +84,10 @@
                   <div class="total elegir">Elija fechas para ver el total</div>
                 }
               </div>
-              <button type="button" class="boton-lleno" (click)="reservarHabitacion(tipo)">{{ busqueda() ? 'Reservar' : 'Elegir fechas' }}</button>
+              <div class="tarjeta-botones">
+                <button type="button" class="boton-borde" (click)="verHabitacion(tipo)">Ver habitación</button>
+                <button type="button" class="boton-lleno" (click)="reservarHabitacion(tipo)">{{ busqueda() ? 'Reservar' : 'Elegir fechas' }}</button>
+              </div>
             </div>
           </div>
         </article>

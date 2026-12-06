@@ -120,3 +120,47 @@
     (page)="onPage($event)" aria-label="Seleccionar página de tipos de habitación">
   </mat-paginator>
 </section>
+
+<section class="m-6 tarjeta-tabla">
+  <header class="flex flex-wrap items-center justify-between gap-3 p-5">
+    <div class="flex items-center gap-3">
+      <span class="icono-titulo"><mat-icon>photo_library</mat-icon></span>
+      <h2 class="text-[1.15rem] font-bold text-[#352D39]">Fotos del carrusel por tipo de habitación</h2>
+    </div>
+  </header>
+
+  <div class="galeria-barra">
+    <mat-form-field class="galeria-tipo">
+      <mat-label>Tipo de habitación</mat-label>
+      <mat-select [value]="tipoGaleria()" (valueChange)="elegirTipoGaleria($event)">
+        @for (tipo of srvTipo.tipos.value()?.data ?? []; track tipo.id) {
+          <mat-option [value]="tipo.id">{{ tipo.nombre }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    @if (tipoGaleria() !== null) {
+      <label class="boton-lleno subir-foto">
+        <mat-icon>add_a_photo</mat-icon>Subir foto
+        <input type="file" accept="image/jpeg,image/png,image/webp" hidden (change)="onSubirFoto($event)" />
+      </label>
+    }
+  </div>
+
+  @if (tipoGaleria() === null) {
+    <p class="sin-fotos">Elija un tipo de habitación para ver y administrar sus fotos.</p>
+  } @else if (fotosGaleria().length === 0) {
+    <p class="sin-fotos">Este tipo aún no tiene fotos en el carrusel (JPG, PNG o WEBP, máximo 2 MB).</p>
+  } @else {
+    <div class="galeria">
+      @for (foto of fotosGaleria(); track foto.id) {
+        <figure class="galeria-foto">
+          <img [src]="urlFoto(foto.foto_url)" alt="Foto del carrusel" loading="lazy" />
+          <button type="button" mat-icon-button class="galeria-borrar" matTooltip="Eliminar foto" aria-label="Eliminar foto"
+            (click)="onEliminarFoto(foto.id)">
+            <mat-icon>delete_outline</mat-icon>
+          </button>
+        </figure>
+      }
+    </div>
+  }
+</section>

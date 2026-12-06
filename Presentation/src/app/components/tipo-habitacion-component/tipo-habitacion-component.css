@@ -1,0 +1,51 @@
+.galeria-barra {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0 1.25rem;
+}
+
+.galeria-tipo {
+  min-width: 14rem;
+}
+
+.subir-foto {
+  cursor: pointer;
+  margin-bottom: 1.25rem;
+}
+
+.sin-fotos {
+  padding: 0 1.25rem 1.5rem;
+  color: #6b6570;
+}
+
+.galeria {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: 1rem;
+  padding: 0 1.25rem 1.25rem;
+}
+
+.galeria-foto {
+  position: relative;
+  margin: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid #E6E9E4;
+}
+
+.galeria-foto img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.galeria-borrar {
+  position: absolute;
+  top: 0.25rem;
+  right: 0.25rem;
+  background: rgba(255, 255, 255, 0.92);
+  color: #b3261e;
+}

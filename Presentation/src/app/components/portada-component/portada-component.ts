@@ -221,11 +221,16 @@ export class PortadaComponent implements OnInit {
     return this.srvFoto.url(url && url !== '' ? url : FOTOS[indice % FOTOS.length]);
   }
 
+  verHabitacion(tipo: TipoPublicoModel): void {
+    this.router.navigate(['/habitaciones', tipo.id], { queryParams: this.busqueda() ?? {} });
+  }
+
   reservarHabitacion(tipo: TipoPublicoModel): void {
     const busqueda = this.busqueda();
     if (busqueda === null) {
-      this.avisar('event', 'Elija primero las fechas y la cantidad de huéspedes en el buscador para ver si hay habitaciones libres.');
-      this.desplazar('buscador');
+      //El diálogo bloquea el scroll de la página: se sube al buscador cuando se cierra
+      this.avisar('event', 'Elija primero las fechas y la cantidad de huéspedes en el buscador para ver si hay habitaciones libres.')
+        .afterClosed().subscribe(() => setTimeout(() => this.desplazar('buscador'), 50));
       return;
     }
     if (!this.puedeReservar()) {
@@ -294,8 +299,8 @@ export class PortadaComponent implements OnInit {
     });
   }
 
-  private avisar(icono: string, texto: string): void {
-    this.dialog.open(DialogoGeneral, {
+  private avisar(icono: string, texto: string) {
+    return this.dialog.open(DialogoGeneral, {
       width: '90vw',
       maxWidth: '24rem',
       data: { icono: icono, texto: texto, textoAceptar: ' Aceptar ' },

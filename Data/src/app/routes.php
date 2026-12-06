@@ -116,10 +116,15 @@ $app->group('/api', function (RouteCollectorProxy $api) {
     $api->group('/publico', function (RouteCollectorProxy $endpoint) {
         $endpoint->get('/tipos-habitacion', Publico::class . ':tiposHabitacion');
         $endpoint->get('/disponibilidad', Publico::class . ':disponibilidad');
+        $endpoint->get('/tipos-habitacion/{id}/fotos', Publico::class . ':fotosTipoHabitacion');
         $endpoint->get('/tours', Publico::class . ':tours');
         $endpoint->get('/tours/{id}', Publico::class . ':tour');
         $endpoint->get('/tours/{id}/fotos', Publico::class . ':fotosTour');
         $endpoint->get('/habitacion-libre', Publico::class . ':habitacionLibre');
+    });
+    $api->group('/fotos-tipo-habitacion', function (RouteCollectorProxy $endpoint) {
+        $endpoint->post('', FotoTipoHabitacion::class . ':create');
+        $endpoint->delete('/{id}', FotoTipoHabitacion::class . ':delete');
     });
     $api->group('/fotos-tour', function (RouteCollectorProxy $endpoint) {
         $endpoint->get('/pendientes', FotoTour::class . ':pendientes');
