@@ -28,6 +28,11 @@
         <input matInput [formField]="frmFilter.cliente">
       </mat-form-field>
 
+      <mat-form-field>
+        <mat-label>Número de habitación</mat-label>
+        <input matInput placeholder="101" [formField]="frmFilter.habitacion">
+      </mat-form-field>
+
       <mat-form-field (click)="pickerEntrada.open()">
         <mat-label>Fecha de entrada</mat-label>
         <input matInput readonly [matDatepicker]="pickerEntrada"

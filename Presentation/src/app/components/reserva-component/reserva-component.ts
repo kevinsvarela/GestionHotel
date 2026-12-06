@@ -30,6 +30,7 @@ import { HorarioService } from '../../shared/services/horario-service';
 type FilterForm = {
   codigo: string;
   cliente: string;
+  habitacion: string;
   fecha_entrada: string;
   estado: string;
 };
@@ -86,7 +87,7 @@ export class ReservaComponent implements OnInit {
   ];
 
   panelFilterState = signal(false);
-  objFilter = signal<FilterForm>({ codigo: '', cliente: '', fecha_entrada: '', estado: '' });
+  objFilter = signal<FilterForm>({ codigo: '', cliente: '', habitacion: '', fecha_entrada: '', estado: '' });
   frmFilter = form(this.objFilter);
 
   constructor() {
@@ -95,6 +96,7 @@ export class ReservaComponent implements OnInit {
       untracked(() => this.srvReserva.filtrar({
         codigo: filtro.codigo.trim().toUpperCase(),
         cliente: filtro.cliente.trim(),
+        habitacion: filtro.habitacion.trim(),
         fecha_entrada: filtro.fecha_entrada,
         estado: filtro.estado,
       }));
@@ -385,7 +387,7 @@ export class ReservaComponent implements OnInit {
 
   toggleFilterPanel(): void {
     if (this.panelFilterState()) {
-      this.objFilter.set({ codigo: '', cliente: '', fecha_entrada: '', estado: '' });
+      this.objFilter.set({ codigo: '', cliente: '', habitacion: '', fecha_entrada: '', estado: '' });
       this.panelFilterState.set(false);
     } else {
       this.panelFilterState.set(true);
@@ -395,7 +397,7 @@ export class ReservaComponent implements OnInit {
   ngOnInit(): void {
     //Si llega desde el escáner de QR, se filtra por el código de esa reserva
     const codigo = this.route.snapshot.queryParamMap.get('codigo') ?? '';
-    this.objFilter.set({ codigo, cliente: '', fecha_entrada: '', estado: '' });
+    this.objFilter.set({ codigo, cliente: '', habitacion: '', fecha_entrada: '', estado: '' });
     this.panelFilterState.set(codigo !== '');
   }
 }

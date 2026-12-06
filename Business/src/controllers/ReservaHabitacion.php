@@ -70,6 +70,7 @@ class ReservaHabitacion {
             $query = [
                 'codigo' => trim((string) ($params['codigo'] ?? '')),
                 'cliente' => trim((string) ($params['cliente'] ?? '')),
+                'habitacion' => trim((string) ($params['habitacion'] ?? '')),
                 'estado' => trim((string) ($params['estado'] ?? '')),
                 'cliente_id' => trim((string) ($params['cliente_id'] ?? '')),
                 'habitacion_id' => trim((string) ($params['habitacion_id'] ?? '')),

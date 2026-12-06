@@ -11,6 +11,9 @@ fi
 KEY="$(printf '%s' "$KEY" | tr -d '\r\n')"
 KEY_REF="$(printf '%s' "$KEY_REF" | tr -d '\r\n')"
 INTERNAL_KEY="$(printf '%s' "$INTERNAL_KEY" | tr -d '\r\n')"
+MAIL_PASS="$(printf '%s' "$MAIL_PASS" | tr -d '[:space:]')"
+MAIL_USER="$(printf '%s' "$MAIL_USER" | tr -d '\r\n')"
+MAIL_FROM="$(printf '%s' "$MAIL_FROM" | tr -d '\r\n')"
 CORS_ALLOWED_ORIGINS="${CORS_ALLOWED_ORIGINS:-$CORS_ALLOWED_ORIGIN}"
 if [ -z "$KEY" ]; then
     KEY="$(head -c 48 /dev/urandom | base64 | tr -d '\n=+/')"

@@ -163,12 +163,14 @@ class ReservaHabitacion {
         $salidaDespuesDe = trim((string) ($params['salida_despues_de'] ?? ''));
 
         $cliente = trim((string) ($params['cliente'] ?? ''));
+        $habitacion = trim((string) ($params['habitacion'] ?? ''));
 
         $filas = $eloquent->connection()->select(
-            'CALL sp_filtrar_reservas_habitacion(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            'CALL sp_filtrar_reservas_habitacion(?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
             [
                 $codigo !== '' ? $codigo : null,
                 $cliente !== '' ? $cliente : null,
+                $habitacion !== '' ? $habitacion : null,
                 $clienteId !== false ? $clienteId : null,
                 $habitacionId !== false ? $habitacionId : null,
                 $estado !== '' ? $estado : null,
