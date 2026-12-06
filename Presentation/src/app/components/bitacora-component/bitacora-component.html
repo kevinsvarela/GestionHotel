@@ -1,0 +1,149 @@
+<section class="m-6 tarjeta-tabla">
+  <header class="flex flex-wrap items-center justify-between gap-3 p-5">
+    <div class="flex items-center gap-3">
+      <span class="icono-titulo"><mat-icon>history</mat-icon></span>
+      <h1 class="text-[1.15rem] font-bold text-[#352D39]">Bitácora de acciones</h1>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <button type="button" class="boton-borde" [class.activo]="panelFilterState()" (click)="toggleFilterPanel()"
+        [attr.aria-expanded]="panelFilterState()">
+        <mat-icon>{{ panelFilterState() ? 'filter_list_off' : 'filter_list' }}</mat-icon>
+        {{ panelFilterState() ? 'Quitar filtro' : 'Filtrar' }}
+      </button>
+    </div>
+  </header>
+
+  @if (panelFilterState()) {
+    <div class="caja-filtro grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4">
+      <mat-form-field>
+        <mat-label>Usuario</mat-label>
+        <input matInput placeholder="Nombre o correo" [formField]="frmFilter.usuario">
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Módulo</mat-label>
+        <mat-select [formField]="frmFilter.modulo">
+          <mat-option value="">Todos</mat-option>
+          @for (modulo of modulos; track modulo) {
+            <mat-option [value]="modulo">{{ modulo }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Acción</mat-label>
+        <mat-select [formField]="frmFilter.accion">
+          <mat-option value="">Todas</mat-option>
+          @for (accion of acciones; track accion) {
+            <mat-option [value]="accion">{{ accion }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Resultado</mat-label>
+        <mat-select [formField]="frmFilter.resultado">
+          <mat-option value="">Todos</mat-option>
+          <mat-option value="EXITO">Exitoso</mat-option>
+          <mat-option value="FALLO">Fallido</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field (click)="pickerDesde.open()">
+        <mat-label>Desde</mat-label>
+        <input matInput readonly [matDatepicker]="pickerDesde"
+          [value]="fechaCalendario(objFilter().desde)" (dateChange)="cambiarFecha('desde', $event.value)">
+        @if (objFilter().desde) {
+          <button mat-icon-button matIconSuffix type="button" aria-label="Quitar fecha inicial"
+            (click)="cambiarFecha('desde', null); $event.stopPropagation()">
+            <mat-icon>close</mat-icon>
+          </button>
+        }
+        <mat-datepicker-toggle matIconSuffix [for]="pickerDesde"></mat-datepicker-toggle>
+        <mat-datepicker #pickerDesde></mat-datepicker>
+      </mat-form-field>
+
+      <mat-form-field (click)="pickerHasta.open()">
+        <mat-label>Hasta</mat-label>
+        <input matInput readonly [matDatepicker]="pickerHasta"
+          [value]="fechaCalendario(objFilter().hasta)" (dateChange)="cambiarFecha('hasta', $event.value)">
+        @if (objFilter().hasta) {
+          <button mat-icon-button matIconSuffix type="button" aria-label="Quitar fecha final"
+            (click)="cambiarFecha('hasta', null); $event.stopPropagation()">
+            <mat-icon>close</mat-icon>
+          </button>
+        }
+        <mat-datepicker-toggle matIconSuffix [for]="pickerHasta"></mat-datepicker-toggle>
+        <mat-datepicker #pickerHasta></mat-datepicker>
+      </mat-form-field>
+    </div>
+  }
+
+  <div class="overflow-x-auto">
+    <table mat-table [dataSource]="dataSource()" class="tabla-hotel">
+      <caption class="sr-only">Acciones registradas en el sistema</caption>
+
+      <ng-container matColumnDef="fecha">
+        <th mat-header-cell *matHeaderCellDef> Fecha </th>
+        <td mat-cell *matCellDef="let fila" class="whitespace-nowrap">
+          <div>{{ aFecha(fila.fecha_hora) | date:'dd/MM/yyyy' }}</div>
+          <div class="text-xs text-[#352D39]/60">{{ aFecha(fila.fecha_hora) | date:'h:mm:ss a' }}</div>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="usuario">
+        <th mat-header-cell *matHeaderCellDef> Usuario </th>
+        <td mat-cell *matCellDef="let fila">
+          <div>{{ fila.usuario_nombre ?? 'Desconocido' }}</div>
+          @if (fila.rol_nombre) {
+            <div class="text-xs text-[#352D39]/60">{{ fila.rol_nombre }}</div>
+          }
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="accion">
+        <th mat-header-cell *matHeaderCellDef> Acción </th>
+        <td mat-cell *matCellDef="let fila" class="whitespace-nowrap">
+          <span class="font-semibold">{{ fila.accion }}</span>
+          @if (fila.registro_id) {
+            <div class="text-xs text-[#352D39]/60">Registro n.° {{ fila.registro_id }}</div>
+          }
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="modulo">
+        <th mat-header-cell *matHeaderCellDef> Módulo </th>
+        <td mat-cell *matCellDef="let fila"> {{ fila.modulo }} </td>
+      </ng-container>
+
+      <ng-container matColumnDef="resultado">
+        <th mat-header-cell *matHeaderCellDef> Resultado </th>
+        <td mat-cell *matCellDef="let fila">
+          @if (fila.resultado === 'EXITO') {
+            <span class="estado estado-verde">Exitoso</span>
+          } @else {
+            <span class="estado estado-rojo">Fallido ({{ fila.codigo_http }})</span>
+          }
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="ip">
+        <th mat-header-cell *matHeaderCellDef> IP </th>
+        <td mat-cell *matCellDef="let fila" class="whitespace-nowrap"> {{ fila.ip }} </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;" [class.fila-fallo]="row.resultado === 'FALLO'"></tr>
+      <tr class="mat-row" *matNoDataRow>
+        <td class="sin-datos" [attr.colspan]="displayedColumns.length">
+          @if (srvBitacora.registros.isLoading()) { Cargando... } @else { No hay acciones para mostrar }
+        </td>
+      </tr>
+    </table>
+  </div>
+
+  <mat-paginator [length]="total()" [pageSize]="srvBitacora.limit()"
+    [pageIndex]="srvBitacora.offset() / srvBitacora.limit()" [pageSizeOptions]="[20, 50, 100]"
+    (page)="onPage($event)" aria-label="Seleccionar página de la bitácora">
+  </mat-paginator>
+</section>

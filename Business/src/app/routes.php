@@ -107,6 +107,7 @@ $app->group('/api', function(RouteCollectorProxy $api) use ($soloAdmin, $persona
         $endpoint->post('',ReservaHabitacion::class .':create')->add($todos);
         $endpoint->put('/{id}',ReservaHabitacion::class. ':update')->add($personal);
         $endpoint->patch('/{id}/cancelar',ReservaHabitacion::class. ':cancelar')->add($todos);
+        $endpoint->post('/{id}/correo',ReservaHabitacion::class. ':enviarComprobante')->add($todos);
         $endpoint->delete('/{id}',ReservaHabitacion::class . ':delete')->add($soloAdmin);
     });
     $api->group('/reservas-tour', function(RouteCollectorProxy $endpoint) use ($soloAdmin, $personal, $todos) {
@@ -115,6 +116,7 @@ $app->group('/api', function(RouteCollectorProxy $api) use ($soloAdmin, $persona
         $endpoint->post('',ReservaTour::class .':create')->add($todos);
         $endpoint->put('/{id}',ReservaTour::class. ':update')->add($personal);
         $endpoint->patch('/{id}/cancelar',ReservaTour::class. ':cancelar')->add($todos);
+        $endpoint->post('/{id}/correo',ReservaTour::class. ':enviarComprobante')->add($todos);
         $endpoint->delete('/{id}',ReservaTour::class . ':delete')->add($soloAdmin);
     });
     $api->group('/fotos', function(RouteCollectorProxy $endpoint) use ($soloAdmin) {
@@ -139,6 +141,10 @@ $app->group('/api', function(RouteCollectorProxy $api) use ($soloAdmin, $persona
     });
     $api->group('/reportes', function(RouteCollectorProxy $endpoint) use ($personal) {
         $endpoint->get('/{tipo}',Reporte::class . ':generar')->add($personal);
+    });
+    #Solo el administrador consulta la bitácora; no existen rutas para editarla ni borrarla
+    $api->group('/bitacora', function(RouteCollectorProxy $endpoint) use ($soloAdmin) {
+        $endpoint->get('/filter/{offset}/{limit}',Bitacora::class . ':filter')->add($soloAdmin);
     });
     $api->group('/tipo-cambio', function(RouteCollectorProxy $endpoint) use ($personal) {
         $endpoint->get('',TipoCambio::class . ':hoy')->add($personal);

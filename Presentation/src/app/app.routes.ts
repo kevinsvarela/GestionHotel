@@ -102,6 +102,13 @@ export const routes: Routes = [
       .then(m => m.ReporteComponent)
   },
 
+  //Bitácora de acciones (solo el administrador)
+  { path: 'bitacora',
+    canActivate: [authGuard], data: {roles: soloAdmin},
+    loadComponent: () => import('./components/bitacora-component/bitacora-component')
+      .then(m => m.BitacoraComponent)
+  },
+
   //Sitio web del hotel para los clientes (sin el menú del personal)
   { path: '',
     data: {sitio: true},

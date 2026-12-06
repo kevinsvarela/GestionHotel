@@ -32,6 +32,9 @@ $app->addBodyParsingMiddleware();
 require_once "routes.php";
 require_once "config.php";
 
+#La bitácora se agrega antes que el JWT para que se ejecute después de él y ya tenga el token decodificado
+$app->add(new \App\Services\BitacoraMiddleware($container->get(\App\Services\DataService::class)));
+
 $app->add(new JwtAuthentication(
     new Options(isSecure: false),
     new FirebaseDecoder(new Secret($_ENV['KEY'], 'HS256')),

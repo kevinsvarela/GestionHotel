@@ -117,6 +117,15 @@ $app->group('/api', function (RouteCollectorProxy $api) {
         $endpoint->get('/reservas', Reporte::class . ':reservas');
         $endpoint->get('/tours', Reporte::class . ':tours');
     });
+    $api->group('/correo-reservas', function (RouteCollectorProxy $endpoint) {
+        $endpoint->put('/{tipo}/{id}', CorreoReserva::class . ':reclamar');
+        $endpoint->delete('/{tipo}/{id}', CorreoReserva::class . ':liberar');
+    });
+    #La bitácora solo se escribe y se consulta: no hay rutas para editarla ni borrarla
+    $api->group('/bitacora', function (RouteCollectorProxy $endpoint) {
+        $endpoint->get('/filter/{offset}/{limit}', Bitacora::class . ':filter');
+        $endpoint->post('', Bitacora::class . ':create');
+    });
     $api->group('/publico', function (RouteCollectorProxy $endpoint) {
         $endpoint->get('/tipos-habitacion', Publico::class . ':tiposHabitacion');
         $endpoint->get('/disponibilidad', Publico::class . ':disponibilidad');

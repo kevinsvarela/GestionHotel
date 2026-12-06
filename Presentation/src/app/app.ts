@@ -103,6 +103,7 @@ export class App {
     ]},
     {titulo: 'Análisis', items: [
       {label: 'Reportes', icon: 'bar_chart', route: 'reporte', rol: [1, 2]},
+      {label: 'Bitácora', icon: 'history', route: 'bitacora', rol: [1]},
     ]},
   ];
 

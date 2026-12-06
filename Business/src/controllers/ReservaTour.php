@@ -11,6 +11,7 @@ use GuzzleHttp\Exception\RequestException;
 use App\Validators\ReservaTourValidator;
 use App\Validators\ReglaNegocioException;
 use App\Services\RolMiddleware;
+use App\Services\NotificacionReserva;
 
 class ReservaTour {
 
@@ -247,6 +248,46 @@ class ReservaTour {
             }
         }
         return sprintf('RT-%04d', $mayor + 1);
+    }
+
+    #La aplicación arma el comprobante en PDF (con el QR) al crear la reserva y lo manda aquí para enviarlo al cliente
+    public function enviarComprobante(Request $request, Response $response, array $args): Response {
+        try {
+            $request->getBody()->rewind();
+            $data = json_decode((string) $request->getBody(), true);
+            $pdf = NotificacionReserva::decodificarPdf(is_array($data) ? ($data['pdf'] ?? null) : null);
+            if ($pdf === null) {
+                return $this->json($response, ['errors' => ['pdf' => 'Debe enviar el comprobante en PDF (máximo 3 MB).']], 400);
+            }
+
+            $notificacion = $this->container->get(NotificacionReserva::class);
+            $reserva = $notificacion->buscar('reservas-tour', (string) $args['id']);
+            if ($reserva === null) {
+                return $this->json($response, ['error' => 'Reserva no encontrada.'], 404);
+            }
+
+            if (!NotificacionReserva::estadoPermitido($reserva)) {
+                return $this->json($response, ['error' => 'Solo se envía el comprobante de reservas vigentes.'], 409);
+            }
+
+            #El cliente solo puede pedir el correo de sus propias reservas
+            if (RolMiddleware::rolDe($request) === RolMiddleware::CLIENTE
+                && (int) $reserva['cliente_id'] !== RolMiddleware::usuarioDe($request)) {
+                return $this->json($response, ['error' => 'No tiene permisos para realizar esta acción.'], 403);
+            }
+
+            #El destinatario siempre es el correo del cliente de la reserva, leído en la base de datos
+            $resultado = $notificacion->tour($reserva, $pdf);
+            if ($resultado === 'ya_enviado') {
+                return $this->json($response, ['error' => 'El comprobante de esta reserva ya se envió.'], 409);
+            }
+            return $this->json($response, ['enviado' => $resultado === 'enviado'], 200);
+        }catch (ConnectException){
+            return $this->json($response, ['error' => 'El servicio de datos no está disponible'], 502);
+        }
+        catch (RequestException){
+            return $this->json($response, ['error' => 'No se pudo consultar el servicio de datos'], 502);
+        }
     }
 
     private function json(Response $response, array $payload, int $status): Response{
