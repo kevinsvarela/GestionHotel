@@ -32,6 +32,7 @@ class Publico {
             return $this->json($response, ['error' => 'Debe indicar entrada, salida (AAAA-MM-DD) y huéspedes.'], 422);
         }
         $eloquent = $this->container->get('eloquent');
+        ReservaHabitacion::marcarNoShows();
         $filas = $eloquent->connection()->select('CALL sp_obtener_tipos_disponibles(?, ?, ?)', [$entrada, $salida, $huespedes]);
         $tipos = [];
         foreach ($filas as $fila) {
@@ -111,6 +112,7 @@ class Publico {
             return $this->json($response, ['error' => 'Debe indicar tipo, entrada y salida.'], 422);
         }
         $eloquent = $this->container->get('eloquent');
+        ReservaHabitacion::marcarNoShows();
         $habitacion = $eloquent->connection()->selectOne('CALL sp_obtener_habitacion_libre(?, ?, ?)', [$tipo, $entrada, $salida]);
         if ($habitacion === null) {
             return $this->json($response, ['error' => 'No hay habitaciones libres de ese tipo en esas fechas.'], 404);

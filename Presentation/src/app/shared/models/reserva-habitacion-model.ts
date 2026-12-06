@@ -1,4 +1,4 @@
-export type EstadoReservaHabitacion = 'PENDIENTE' | 'CONFIRMADA' | 'EN_CURSO' | 'FINALIZADA' | 'CANCELADA';
+export type EstadoReservaHabitacion = 'PENDIENTE' | 'CONFIRMADA' | 'EN_CURSO' | 'FINALIZADA' | 'CANCELADA' | 'NO_SE_PRESENTO';
 
 export interface ReservaHabitacionModel {
   id?: number;

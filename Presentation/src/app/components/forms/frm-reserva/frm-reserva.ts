@@ -83,6 +83,7 @@ export class FrmReserva implements OnInit {
     { valor: 'EN_CURSO', texto: 'En curso (hospedado)' },
     { valor: 'FINALIZADA', texto: 'Finalizada' },
     { valor: 'CANCELADA', texto: 'Cancelada' },
+    { valor: 'NO_SE_PRESENTO', texto: 'No se presentó' },
   ];
 
   objReserva = signal<ReservaHabitacionInput>({

@@ -70,8 +70,8 @@ final class ReservaHabitacionValidator {
                 'regla' => v::stringType()
                 ->notBlank()
                 ->length(v::between(8,10))
-                ->regex('/^(PENDIENTE|CONFIRMADA|EN_CURSO|FINALIZADA|CANCELADA)$/'),
-                'mensaje' => 'El estado debe ser PENDIENTE, CONFIRMADA, EN_CURSO, FINALIZADA o CANCELADA.',
+                ->regex('/^(PENDIENTE|CONFIRMADA|EN_CURSO|FINALIZADA|CANCELADA|NO_SE_PRESENTO)$/'),
+                'mensaje' => 'El estado debe ser PENDIENTE, CONFIRMADA, EN_CURSO, FINALIZADA, CANCELADA o NO_SE_PRESENTO.',
             ],
             'checkin_at' => [
                 'regla' => v::stringType()
@@ -113,7 +113,7 @@ final class ReservaHabitacionValidator {
 
     #----- Reglas de negocio: se revisan contra la capa de datos después de validar el formato -----
     #Estados que ya no ocupan la habitación
-    private const ESTADOS_LIBERADOS = ['CANCELADA', 'FINALIZADA'];
+    private const ESTADOS_LIBERADOS = ['CANCELADA', 'FINALIZADA', 'NO_SE_PRESENTO'];
 
 
     #$reserva: datos completos de la reserva (en una actualización, lo que había más los cambios)

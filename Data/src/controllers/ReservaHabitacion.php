@@ -3,6 +3,7 @@
 namespace App\controllers;
  
 use App\Models\ReservaHabitacionModel;
+use Illuminate\Database\Capsule\Manager as Capsule;
 use Illuminate\Database\QueryException;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -17,6 +18,7 @@ class ReservaHabitacion {
  
     public function read(Request $request, Response $response, array $args): Response {
         $this->container->get('eloquent');
+        self::marcarNoShows();
         if(isset($args['id'])){
             $reserva = ReservaHabitacionModel::query()
                 ->select(['id', 'codigo', 'cliente_id', 'habitacion_id', 'registrada_por', 'fecha_entrada', 'fecha_salida', 'huespedes', 'precio_noche', 'total', 'estado', 'checkin_at', 'checkout_at'])
@@ -138,6 +140,7 @@ class ReservaHabitacion {
     }
     public function filter(Request $request, Response $response, array $args): Response {
         $eloquent = $this->container->get('eloquent');
+        self::marcarNoShows();
 
         $offset = filter_var($args['offset'] ?? 0, FILTER_VALIDATE_INT);
         $limit = filter_var($args['limit'] ?? 20, FILTER_VALIDATE_INT);
@@ -200,6 +203,7 @@ class ReservaHabitacion {
  
     public function update(Request $request, Response $response, array $args): Response {
         $eloquent = $this->container->get('eloquent');
+        self::marcarNoShows();
         if (isset($args['id'])) {
             $reserva = ReservaHabitacionModel::find($args['id']);
  
@@ -351,6 +355,13 @@ class ReservaHabitacion {
         }
     }
  
+    #Las reservas sin check-in cuyo día de llegada ya terminó pasan a "No se presentó"
+    public static function marcarNoShows(): void {
+        $hoy = (new \DateTimeImmutable('now', new \DateTimeZone('America/Costa_Rica')))->format('Y-m-d');
+
+        Capsule::connection()->statement('CALL sp_marcar_no_show(?)', [$hoy]);
+    }
+
     private function json(Response $response, array $payload, int $status): Response{
     $response->getBody()->write(json_encode($payload,
         JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));

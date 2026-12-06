@@ -52,7 +52,7 @@ const enteros = new Intl.NumberFormat('es-CR', { maximumFractionDigits: 0 });
 
 const METODOS: Record<string, string> = { EFECTIVO: 'Efectivo', TARJETA: 'Tarjeta', SINPE: 'SINPE Móvil' };
 const ESTADOS: Record<string, string> = {
-  PENDIENTE: 'Pendiente', CONFIRMADA: 'Confirmada', EN_CURSO: 'En curso', FINALIZADA: 'Finalizada', CANCELADA: 'Cancelada'
+  PENDIENTE: 'Pendiente', CONFIRMADA: 'Confirmada', EN_CURSO: 'En curso', FINALIZADA: 'Finalizada', CANCELADA: 'Cancelada', NO_SE_PRESENTO: 'No se presentó'
 };
 
 function num(valor: unknown): number {

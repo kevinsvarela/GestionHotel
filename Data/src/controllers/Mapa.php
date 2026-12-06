@@ -25,6 +25,7 @@ class Mapa {
         }
 
         $eloquent = $this->container->get('eloquent');
+        ReservaHabitacion::marcarNoShows();
         $habitaciones = $eloquent->connection()->select('CALL sp_mapa_habitaciones()');
         $reservas = $eloquent->connection()->select('CALL sp_mapa_reservas(?, ?)', [$desde, $hasta]);
 

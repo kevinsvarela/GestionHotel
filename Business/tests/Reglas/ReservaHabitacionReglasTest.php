@@ -57,6 +57,17 @@ final class ReservaHabitacionReglasTest extends TestCase
         self::assertSame(90000.0, $reserva['total']);
     }
 
+    public function testANoShowReservationDoesNotBlockTheRoom(): void
+    {
+        $datos = $this->dataService($this->habitacionLibre([
+            ['id' => 9, 'codigo' => 'RH-0009', 'estado' => 'NO_SE_PRESENTO', 'fecha_entrada' => '2027-01-10', 'fecha_salida' => '2027-01-12'],
+        ]));
+
+        $reserva = $this->validator->aplicarReglas($datos, $this->reserva('+10 days', '+12 days'));
+
+        self::assertSame(90000.0, $reserva['total']);
+    }
+
     public function testRejectsMoreGuestsThanTheRoomCapacity(): void
     {
         $datos = $this->dataService($this->habitacionLibre([]));

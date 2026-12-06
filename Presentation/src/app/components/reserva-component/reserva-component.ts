@@ -82,6 +82,7 @@ export class ReservaComponent implements OnInit {
     { valor: 'EN_CURSO', texto: 'Hospedado', clase: 'estado-verde' },
     { valor: 'FINALIZADA', texto: 'Finalizada', clase: 'estado-gris' },
     { valor: 'CANCELADA', texto: 'Cancelada', clase: 'estado-rojo' },
+    { valor: 'NO_SE_PRESENTO', texto: 'No se presentó', clase: 'estado-rojo' },
   ];
 
   panelFilterState = signal(false);

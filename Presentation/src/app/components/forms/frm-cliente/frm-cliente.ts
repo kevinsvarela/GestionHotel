@@ -129,6 +129,7 @@ export class FrmCliente implements OnInit {
       case 'ANULADO': return 'estado-rojo';
       case 'PENDIENTE': return 'estado-amarillo';
       case 'FINALIZADA': return 'estado-gris';
+      case 'NO_SE_PRESENTO': return 'estado-rojo';
       default: return 'estado-verde';
     }
   }

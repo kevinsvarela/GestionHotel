@@ -22,6 +22,7 @@ const ESTADOS: Record<string, { texto: string; clase: string }> = {
   EN_CURSO: { texto: 'Hospedado', clase: 'estado-verde' },
   FINALIZADA: { texto: 'Finalizada', clase: 'estado-gris' },
   CANCELADA: { texto: 'Cancelada', clase: 'estado-rojo' },
+  NO_SE_PRESENTO: { texto: 'No se presentó', clase: 'estado-rojo' },
 };
 
 function dinero(valor: unknown): string {
